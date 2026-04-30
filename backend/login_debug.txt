@@ -1,0 +1,288 @@
+[2025-12-06T13:12:02.112Z] Login Attempt: Email=smgroups@antigravity.com, PasswordProvided=true
+[2025-12-06T13:12:02.113Z] User Found: ID=69342b8696e6b41d43cdb46c, Role=SPOCAdmin, EmailVerified=true, HasPass=true
+[2025-12-06T13:12:02.205Z] Password Match: true
+[2025-12-07T05:23:53.747Z] Login Attempt: Email=demo@superadmin.com, PasswordProvided=true
+[2025-12-07T05:23:53.747Z] User Found: ID=6933e703a10595ba5b53538d, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T05:23:53.984Z] Password Match: true
+[2025-12-07T05:49:48.452Z] Login Attempt: Email=prakash@antigravity.com, PasswordProvided=true
+[2025-12-07T05:49:48.454Z] User Found: ID=6935156c4e94a83c9a56428f, Role=SPOCAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T05:49:48.568Z] Password Match: true
+[2025-12-07T05:50:42.261Z] Login Attempt: Email=smgroupsh@gmail.com, PasswordProvided=true
+[2025-12-07T05:50:42.262Z] User Found: ID=6932df383502ae9cd1b330c3, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-07T05:50:42.346Z] Password Match: true
+[2025-12-07T06:55:35.253Z] Login Attempt: Email=123@gmail.com, PasswordProvided=true
+[2025-12-07T06:55:35.264Z] User Found: ID=693524b64e94a83c9a564a0e, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-07T06:55:35.348Z] Password Match: true
+[2025-12-07T07:47:42.311Z] Login Attempt: Email=demo@spoc.com, PasswordProvided=true
+[2025-12-07T07:47:42.340Z] User Found: ID=6933ddd30f3cca4c83bc14a9, Role=SPOCAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T07:47:42.523Z] Password Match: true
+[2025-12-07T07:58:27.661Z] Login Attempt: Email=demo@spoc.com, PasswordProvided=true
+[2025-12-07T07:58:27.676Z] User Found: ID=6933ddd30f3cca4c83bc14a9, Role=SPOCAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T07:58:27.809Z] Password Match: true
+[2025-12-07T08:11:52.492Z] Login Attempt: Email=demo@spoc.com, PasswordProvided=true
+[2025-12-07T08:11:52.506Z] User Found: ID=6933ddd30f3cca4c83bc14a9, Role=SPOCAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T08:11:52.645Z] Password Match: true
+[2025-12-07T08:21:57.261Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-07T08:21:57.275Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T08:21:57.483Z] Password Match: true
+[2025-12-07T08:24:01.996Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-07T08:24:01.997Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T08:24:02.219Z] Password Match: true
+[2025-12-07T08:25:55.164Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-07T08:25:55.179Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T08:25:55.359Z] Password Match: true
+[2025-12-07T08:27:32.325Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-07T08:27:32.326Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T08:27:32.500Z] Password Match: true
+[2025-12-07T08:46:20.407Z] Login Attempt: Email=spoc@gmail.com, PasswordProvided=true
+[2025-12-07T08:46:20.930Z] User Found: ID=693286d1c5391aa15163fc91, Role=SPOCAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T08:46:22.201Z] Password Match: true
+[2025-12-07T09:05:29.728Z] Login Attempt: Email=spoc@gmail.com, PasswordProvided=true
+[2025-12-07T09:05:30.039Z] User Found: ID=693286d1c5391aa15163fc91, Role=SPOCAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T09:05:30.530Z] Password Match: true
+[2025-12-07T09:14:31.763Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-07T09:14:31.799Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T09:14:32.305Z] Password Match: true
+[2025-12-07T09:22:27.815Z] Login Attempt: Email=smgroups@antigravity.com, PasswordProvided=true
+[2025-12-07T09:22:27.831Z] User Found: ID=693547244e94a83c9a564f26, Role=SPOCAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T09:22:27.913Z] Password Match: true
+[2025-12-07T09:28:50.555Z] Login Attempt: Email=spoc@gmail.com, PasswordProvided=true
+[2025-12-07T09:28:50.906Z] User Found: ID=693286d1c5391aa15163fc91, Role=SPOCAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T09:28:51.157Z] Password Match: true
+[2025-12-07T09:50:58.615Z] Login Attempt: Email=demo@spoc.com, PasswordProvided=true
+[2025-12-07T09:50:58.631Z] User Found: ID=6933ddd30f3cca4c83bc14a9, Role=SPOCAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T09:50:58.746Z] Password Match: true
+[2025-12-07T09:56:23.409Z] Login Attempt: Email=demo@spoc.com, PasswordProvided=true
+[2025-12-07T09:56:23.427Z] User Found: ID=6933ddd30f3cca4c83bc14a9, Role=SPOCAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T09:56:23.543Z] Password Match: true
+[2025-12-07T09:59:23.261Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-07T09:59:23.277Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T09:59:23.398Z] Password Match: true
+[2025-12-07T10:05:54.758Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-07T10:05:54.761Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T10:05:54.864Z] Password Match: true
+[2025-12-07T10:06:47.863Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-07T10:06:47.865Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T10:06:47.988Z] Password Match: true
+[2025-12-07T10:12:01.138Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-07T10:12:01.183Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T10:12:01.376Z] Password Match: true
+[2025-12-07T10:12:28.915Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-07T10:12:28.916Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T10:12:29.008Z] Password Match: true
+[2025-12-07T10:13:05.741Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-07T10:13:05.743Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T10:13:05.845Z] Password Match: true
+[2025-12-07T10:20:42.204Z] Login Attempt: Email=spoc@gmail.com, PasswordProvided=true
+[2025-12-07T10:20:42.218Z] User Found: ID=693286d1c5391aa15163fc91, Role=SPOCAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T10:20:42.334Z] Password Match: true
+[2025-12-07T10:33:03.035Z] Login Attempt: Email=spoc@gmail.com, PasswordProvided=true
+[2025-12-07T10:33:03.075Z] User Found: ID=693286d1c5391aa15163fc91, Role=SPOCAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T10:33:03.195Z] Password Match: true
+[2025-12-07T10:33:24.179Z] Login Attempt: Email=spoc@gmail.com, PasswordProvided=true
+[2025-12-07T10:33:24.182Z] User Found: ID=693286d1c5391aa15163fc91, Role=SPOCAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T10:33:24.284Z] Password Match: true
+[2025-12-07T10:34:18.052Z] Login Attempt: Email=spoc@gmail.com, PasswordProvided=true
+[2025-12-07T10:34:18.054Z] User Found: ID=693286d1c5391aa15163fc91, Role=SPOCAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T10:34:18.173Z] Password Match: true
+[2025-12-07T10:50:44.948Z] Login Attempt: Email=123@gmail.com, PasswordProvided=true
+[2025-12-07T10:50:44.953Z] User Found: ID=693524b64e94a83c9a564a0e, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-07T10:50:45.077Z] Password Match: true
+[2025-12-07T10:52:18.709Z] Login Attempt: Email=thesmgroupsnm@gmail.com, PasswordProvided=true
+[2025-12-07T10:52:18.710Z] User Found: ID=6932c864f13899a1297c9065, Role=Trainer, EmailVerified=true, HasPass=false
+[2025-12-07T10:52:18.711Z] FAIL: No password set
+[2025-12-07T10:52:44.027Z] Login Attempt: Email=demo@superadmin.com, PasswordProvided=true
+[2025-12-07T10:52:44.028Z] User Found: ID=6933e703a10595ba5b53538d, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T10:52:44.116Z] Password Match: true
+[2025-12-07T11:28:23.491Z] Login Attempt: Email=verified.trainer@test.com, PasswordProvided=true
+[2025-12-07T11:28:23.525Z] User Found: ID=693554da5cbeed664bc44a5d, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-07T11:28:23.630Z] Password Match: false
+[2025-12-07T11:29:00.464Z] Login Attempt: Email=verified.trainer@test.com, PasswordProvided=true
+[2025-12-07T11:29:00.465Z] User Found: ID=693554da5cbeed664bc44a5d, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-07T11:29:00.563Z] Password Match: false
+[2025-12-07T11:29:48.388Z] Login Attempt: Email=verified.trainer@test.com, PasswordProvided=true
+[2025-12-07T11:29:48.390Z] User Found: ID=693554da5cbeed664bc44a5d, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-07T11:29:48.482Z] Password Match: false
+[2025-12-07T11:31:29.650Z] Login Attempt: Email=verified.trainer@test.com, PasswordProvided=true
+[2025-12-07T11:31:29.651Z] User Found: ID=693554da5cbeed664bc44a5d, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-07T11:31:29.749Z] Password Match: true
+[2025-12-07T11:32:12.212Z] Login Attempt: Email=verified.trainer@test.com, PasswordProvided=true
+[2025-12-07T11:32:12.214Z] User Found: ID=693554da5cbeed664bc44a5d, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-07T11:32:12.313Z] Password Match: true
+[2025-12-07T11:33:38.586Z] Login Attempt: Email=verified.trainer@test.com, PasswordProvided=true
+[2025-12-07T11:33:38.587Z] User Found: ID=693554da5cbeed664bc44a5d, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-07T11:33:38.684Z] Password Match: true
+[2025-12-07T11:35:13.785Z] Login Attempt: Email=verified.trainer@test.com, PasswordProvided=true
+[2025-12-07T11:35:13.787Z] User Found: ID=693554da5cbeed664bc44a5d, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-07T11:35:13.903Z] Password Match: true
+[2025-12-07T11:37:13.342Z] Login Attempt: Email=verified.trainer@test.com, PasswordProvided=true
+[2025-12-07T11:37:13.355Z] User Found: ID=693554da5cbeed664bc44a5d, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-07T11:37:13.473Z] Password Match: true
+[2025-12-07T11:37:47.577Z] Login Attempt: Email=verified.trainer@test.com, PasswordProvided=true
+[2025-12-07T11:37:47.585Z] User Found: ID=693554da5cbeed664bc44a5d, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-07T11:37:47.700Z] Password Match: true
+[2025-12-07T11:37:49.517Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-07T11:37:49.519Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-07T11:37:49.610Z] Password Match: true
+[2025-12-07T11:50:16.707Z] Login Attempt: Email=verified.trainer@test.com, PasswordProvided=true
+[2025-12-07T11:50:16.719Z] User Found: ID=693554da5cbeed664bc44a5d, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-07T11:50:16.815Z] Password Match: false
+[2025-12-07T11:50:16.863Z] Login Attempt: Email=verified.trainer@test.com, PasswordProvided=true
+[2025-12-07T11:50:16.864Z] User Found: ID=693554da5cbeed664bc44a5d, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-07T11:50:16.951Z] Password Match: false
+[2025-12-07T11:51:55.216Z] Login Attempt: Email=verified.trainer@test.com, PasswordProvided=true
+[2025-12-07T11:51:55.218Z] User Found: ID=693554da5cbeed664bc44a5d, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-07T11:51:55.317Z] Password Match: false
+[2025-12-07T11:51:55.372Z] Login Attempt: Email=verified.trainer@test.com, PasswordProvided=true
+[2025-12-07T11:51:55.373Z] User Found: ID=693554da5cbeed664bc44a5d, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-07T11:51:55.458Z] Password Match: false
+[2025-12-07T11:52:26.607Z] Login Attempt: Email=verified.trainer@test.com, PasswordProvided=true
+[2025-12-07T11:52:26.608Z] User Found: ID=693554da5cbeed664bc44a5d, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-07T12:13:28.988Z] Login Attempt: Email=123@gmail.com, PasswordProvided=true
+[2025-12-07T12:13:29.000Z] User Found: ID=693524b64e94a83c9a564a0e, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-07T12:14:21.723Z] Login Attempt: Email=123@gmail.com, PasswordProvided=true
+[2025-12-07T12:14:21.724Z] User Found: ID=693524b64e94a83c9a564a0e, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-07T12:14:28.155Z] Login Attempt: Email=123@gmail.com, PasswordProvided=true
+[2025-12-07T12:14:28.156Z] User Found: ID=693524b64e94a83c9a564a0e, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-07T12:14:37.675Z] Login Attempt: Email=123@gmail.com, PasswordProvided=true
+[2025-12-07T12:14:37.676Z] User Found: ID=693524b64e94a83c9a564a0e, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-07T12:15:17.684Z] Login Attempt: Email=123@gmail.com, PasswordProvided=true
+[2025-12-07T12:15:17.685Z] User Found: ID=693524b64e94a83c9a564a0e, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-07T12:37:12.314Z] Login Attempt: Email=123@gmail.com, PasswordProvided=true
+[2025-12-07T12:37:12.325Z] User Found: ID=693524b64e94a83c9a564a0e, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-08T03:17:36.116Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-08T03:17:36.124Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-08T03:19:11.799Z] Login Attempt: Email=123@gmail.com, PasswordProvided=true
+[2025-12-08T03:19:11.799Z] User Found: ID=693524b64e94a83c9a564a0e, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-08T03:22:41.656Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:41.656Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:48.279Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:48.280Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:49.054Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:49.054Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:49.279Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:49.279Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:49.469Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:49.470Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:49.687Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:49.687Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:49.894Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:49.895Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:50.670Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:50.671Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:50.846Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:50.846Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:51.038Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:51.039Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:51.518Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:51.518Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:52.190Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:52.190Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:52.446Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:52.446Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:52.645Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:52.646Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:53.054Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:53.055Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:53.349Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:53.350Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:53.509Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:53.509Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:53.893Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:53.893Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:54.078Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:54.078Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:54.454Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:54.454Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:54.630Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:54.631Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:54.982Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:54.982Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:55.526Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:55.526Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:55.701Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:55.701Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:56.038Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:56.039Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:56.205Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:56.205Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:56.534Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:56.534Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:56.701Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:56.701Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:22:57.047Z] Login Attempt: Email=spoc@antigravity.com, PasswordProvided=true
+[2025-12-08T03:22:57.047Z] FAIL: User not found for spoc@antigravity.com
+[2025-12-08T03:23:06.871Z] Login Attempt: Email=spoc@gmail.com, PasswordProvided=true
+[2025-12-08T03:23:06.871Z] User Found: ID=693286d1c5391aa15163fc91, Role=SPOCAdmin, EmailVerified=true, HasPass=true
+[2025-12-08T03:23:54.150Z] Login Attempt: Email=spoc@gmail.com, PasswordProvided=true
+[2025-12-08T03:23:54.150Z] User Found: ID=693286d1c5391aa15163fc91, Role=SPOCAdmin, EmailVerified=true, HasPass=true
+[2025-12-08T03:47:51.279Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-08T03:47:51.296Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-08T06:38:56.729Z] Login Attempt: Email=verified.trainer@test.com, PasswordProvided=true
+[2025-12-08T06:38:57.433Z] User Found: ID=693554da5cbeed664bc44a5d, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-08T06:42:21.502Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-08T06:42:21.661Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-08T09:33:57.510Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-08T09:33:57.526Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-08T09:34:13.185Z] Login Attempt: Email=demo@spoc.com, PasswordProvided=true
+[2025-12-08T09:34:13.191Z] User Found: ID=6933ddd30f3cca4c83bc14a9, Role=SPOCAdmin, EmailVerified=true, HasPass=true
+[2025-12-08T09:34:18.834Z] Login Attempt: Email=demo@spoc.com, PasswordProvided=true
+[2025-12-08T09:34:18.835Z] User Found: ID=6933ddd30f3cca4c83bc14a9, Role=SPOCAdmin, EmailVerified=true, HasPass=true
+[2025-12-08T09:34:19.778Z] Login Attempt: Email=demo@spoc.com, PasswordProvided=true
+[2025-12-08T09:34:19.779Z] User Found: ID=6933ddd30f3cca4c83bc14a9, Role=SPOCAdmin, EmailVerified=true, HasPass=true
+[2025-12-08T09:34:23.675Z] Login Attempt: Email=demo@spoc.com, PasswordProvided=true
+[2025-12-08T09:34:23.676Z] User Found: ID=6933ddd30f3cca4c83bc14a9, Role=SPOCAdmin, EmailVerified=true, HasPass=true
+[2025-12-08T09:34:30.290Z] Login Attempt: Email=demo@spoc.com, PasswordProvided=true
+[2025-12-08T09:34:30.297Z] User Found: ID=6933ddd30f3cca4c83bc14a9, Role=SPOCAdmin, EmailVerified=true, HasPass=true
+[2025-12-08T09:34:56.362Z] Login Attempt: Email=123@gmail.com, PasswordProvided=true
+[2025-12-08T09:34:56.362Z] User Found: ID=693524b64e94a83c9a564a0e, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-08T09:35:01.006Z] Login Attempt: Email=123@gmail.com, PasswordProvided=true
+[2025-12-08T09:35:01.006Z] User Found: ID=693524b64e94a83c9a564a0e, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-08T09:35:04.534Z] Login Attempt: Email=123@gmail.com, PasswordProvided=true
+[2025-12-08T09:35:04.534Z] User Found: ID=693524b64e94a83c9a564a0e, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-08T09:35:14.766Z] Login Attempt: Email=123@gmail.com, PasswordProvided=true
+[2025-12-08T09:35:14.767Z] User Found: ID=693524b64e94a83c9a564a0e, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-08T11:14:31.478Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-08T11:14:31.497Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-08T11:36:21.941Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-08T11:36:21.958Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-08T11:39:45.001Z] Login Attempt: Email=super@admin.com, PasswordProvided=true
+[2025-12-08T11:39:45.015Z] FAIL: User not found for super@admin.com
+[2025-12-08T11:40:12.616Z] Login Attempt: Email=super@admin.com, PasswordProvided=true
+[2025-12-08T11:40:12.619Z] FAIL: User not found for super@admin.com
+[2025-12-08T11:40:35.623Z] Login Attempt: Email=superadmin@admin.com, PasswordProvided=true
+[2025-12-08T11:40:35.624Z] FAIL: User not found for superadmin@admin.com
+[2025-12-08T11:42:42.827Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-08T11:42:42.857Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-08T11:48:18.202Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-08T11:48:18.217Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-08T12:05:14.794Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-08T12:05:14.798Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-08T12:16:10.825Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-08T12:16:10.842Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-08T12:17:45.350Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-08T12:17:45.366Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-08T12:26:46.157Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-08T12:26:46.243Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-08T13:00:30.093Z] Login Attempt: Email=123@gmail.com, PasswordProvided=true
+[2025-12-08T13:00:30.104Z] User Found: ID=693524b64e94a83c9a564a0e, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-09T04:07:48.476Z] Login Attempt: Email=test@example.com, PasswordProvided=true
+[2025-12-09T04:07:48.501Z] FAIL: User not found for test@example.com
+[2025-12-09T05:24:49.616Z] Login Attempt: Email=verified.trainer@test.com, PasswordProvided=true
+[2025-12-09T05:24:49.629Z] User Found: ID=693554da5cbeed664bc44a5d, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-09T05:28:30.628Z] Login Attempt: Email=verified.trainer@test.com, PasswordProvided=true
+[2025-12-09T05:28:30.656Z] User Found: ID=693554da5cbeed664bc44a5d, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-09T05:29:53.355Z] Login Attempt: Email=verified.trainer@test.com, PasswordProvided=true
+[2025-12-09T05:29:53.357Z] User Found: ID=693554da5cbeed664bc44a5d, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-09T05:31:46.088Z] Login Attempt: Email=verified.trainer@test.com, PasswordProvided=true
+[2025-12-09T05:31:46.102Z] User Found: ID=693554da5cbeed664bc44a5d, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-09T05:32:56.332Z] Login Attempt: Email=verified.trainer@test.com, PasswordProvided=true
+[2025-12-09T05:32:56.333Z] User Found: ID=6937b478df79c80c48e10f00, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-09T05:34:34.626Z] Login Attempt: Email=verified.trainer@test.com, PasswordProvided=true
+[2025-12-09T05:34:34.627Z] User Found: ID=6937b478df79c80c48e10f00, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-09T05:45:03.306Z] Login Attempt: Email=verified.trainer@test.com, PasswordProvided=true
+[2025-12-09T05:45:03.307Z] User Found: ID=6937b478df79c80c48e10f00, Role=Trainer, EmailVerified=true, HasPass=true
+[2025-12-09T05:48:52.305Z] Login Attempt: Email=smgroups@gmail.com, PasswordProvided=true
+[2025-12-09T05:48:52.308Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2025-12-09T05:52:44.114Z] Login Attempt: Email=super.admin@test.com, PasswordProvided=true
+[2025-12-09T05:52:44.117Z] User Found: ID=6937b9091987270e2e078626, Role=SuperAdmin, EmailVerified=true, HasPass=true

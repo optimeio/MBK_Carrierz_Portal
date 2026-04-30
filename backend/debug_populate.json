@@ -1,0 +1,287 @@
+{
+  "count": 2,
+  "sample": [
+    {
+      "_id": "6935670c75b6a1734ebfc7e7",
+      "scheduleId": {
+        "_id": "6935530d825d86dce6fd212b",
+        "trainerId": "693554da5cbeed664bc44a60",
+        "companyId": "6935530d825d86dce6fd2120",
+        "courseId": {
+          "_id": "6935530d825d86dce6fd2123"
+        },
+        "collegeId": "6935530d825d86dce6fd2127",
+        "dayNumber": 1,
+        "scheduledDate": "2025-12-07T10:33:25.030Z",
+        "startTime": "09:00",
+        "endTime": "17:00",
+        "subject": "Intro to React",
+        "status": "completed",
+        "createdBy": null,
+        "isActive": true,
+        "dayOfWeek": null,
+        "__v": 0,
+        "createdAt": "2025-12-07T10:12:29.442Z",
+        "updatedAt": "2025-12-07T11:37:49.439Z"
+      },
+      "trainerId": {
+        "documents": {
+          "aadhar": {
+            "front": null,
+            "back": null,
+            "verified": false,
+            "verifiedAt": null,
+            "verifiedBy": null,
+            "rejectionReason": null
+          },
+          "pan": {
+            "file": null,
+            "number": null,
+            "verified": false,
+            "verifiedAt": null,
+            "verifiedBy": null,
+            "rejectionReason": null
+          },
+          "degreeCertificate": {
+            "file": null,
+            "verified": false,
+            "verifiedAt": null,
+            "verifiedBy": null,
+            "rejectionReason": null
+          },
+          "bank": {
+            "accountNumber": null,
+            "ifscCode": null,
+            "branchName": null,
+            "passbook": null,
+            "verified": false,
+            "verifiedAt": null,
+            "verifiedBy": null,
+            "rejectionReason": null
+          },
+          "resume": {
+            "file": null,
+            "verified": false,
+            "verifiedAt": null,
+            "verifiedBy": null,
+            "rejectionReason": null
+          }
+        },
+        "stats": {
+          "totalDaysAssigned": 0,
+          "totalDaysPresent": 0,
+          "totalDaysAbsent": 0,
+          "totalDaysLate": 0,
+          "lastAttendanceDate": null
+        },
+        "_id": "693554da5cbeed664bc44a60",
+        "userId": {
+          "_id": "693554da5cbeed664bc44a5d",
+          "name": "BARTHI",
+          "email": "verified.trainer@test.com"
+        },
+        "phone": "1234567890",
+        "address": null,
+        "specialization": "Full Stack",
+        "experience": 0,
+        "bio": null,
+        "profilePicture": "/uploads/trainer-documents/file-1765175973123-160677554.png",
+        "verificationStatus": "verified",
+        "createdBy": null,
+        "createdAt": "2025-12-07T10:20:10.385Z",
+        "updatedAt": "2025-12-08T06:39:33.878Z",
+        "trainerId": "TSMGS002",
+        "__v": 0
+      },
+      "collegeId": {
+        "_id": "6935530d825d86dce6fd2127",
+        "name": "Backend Test College",
+        "latitude": null,
+        "longitude": null,
+        "companyId": {
+          "_id": "6935530d825d86dce6fd2120",
+          "name": "Backend Test Company"
+        }
+      },
+      "courseId": null,
+      "dayNumber": 1,
+      "area": null,
+      "date": "2025-12-07T11:37:48.554Z",
+      "status": "Present",
+      "studentsPresent": 20,
+      "studentsAbsent": 0,
+      "verificationStatus": "approved",
+      "geoVerificationStatus": "pending",
+      "verifiedBy": null,
+      "verifiedAt": "2025-12-08T05:34:02.876Z",
+      "verificationComment": "",
+      "approvedBy": "prakash",
+      "attendancePdfUrl": "uploads\\attendance\\pdfs\\attendancePdf-1765107468169-587994753.pdf",
+      "studentsPhotoUrl": null,
+      "signatureUrl": "uploads\\attendance\\signatures\\checkOutSignature-1765107469349-659590350.jpg",
+      "activityPhotos": [],
+      "activityVideos": [],
+      "latitude": 12.9716,
+      "longitude": 77.5946,
+      "locationCapturedAt": null,
+      "location": null,
+      "imageUrl": null,
+      "checkOutGeoImageUrl": "uploads\\attendance\\images\\checkOutGeoImage-1765107469349-862811713.jpg",
+      "checkOutGeoImageUrls": [
+        "uploads\\attendance\\images\\checkOutGeoImage-1765107469349-862811713.jpg"
+      ],
+      "uploadedBy": "trainer",
+      "remarks": null,
+      "isManualEntry": false,
+      "checkInTime": "09:00",
+      "checkOutTime": "17:00",
+      "createdAt": "2025-12-07T11:37:48.556Z",
+      "updatedAt": "2025-12-08T05:34:02.889Z",
+      "__v": 1
+    },
+    {
+      "_id": "69355c26e1c0a6642f426f0b",
+      "scheduleId": {
+        "_id": "69355bc3e1c0a6642f426e98",
+        "trainerId": "693524b64e94a83c9a564a10",
+        "companyId": "693558bf8bab1ed3b6a288e3",
+        "courseId": {
+          "_id": "693559168bab1ed3b6a28976"
+        },
+        "collegeId": "69355b64e1c0a6642f426e6b",
+        "dayNumber": 1,
+        "scheduledDate": "2025-12-07T00:00:00.000Z",
+        "startTime": "10:00",
+        "endTime": "14:00",
+        "subject": "demo",
+        "status": "completed",
+        "createdBy": "693286d1c5391aa15163fc91",
+        "isActive": true,
+        "dayOfWeek": null,
+        "__v": 0,
+        "createdAt": "2025-12-07T10:49:39.750Z",
+        "updatedAt": "2025-12-07T10:58:38.206Z"
+      },
+      "trainerId": {
+        "documents": {
+          "aadhar": {
+            "front": null,
+            "back": null,
+            "verified": false,
+            "verifiedAt": null,
+            "verifiedBy": null,
+            "rejectionReason": null
+          },
+          "pan": {
+            "file": null,
+            "number": null,
+            "verified": false,
+            "verifiedAt": null,
+            "verifiedBy": null,
+            "rejectionReason": null
+          },
+          "degreeCertificate": {
+            "file": null,
+            "verified": false,
+            "verifiedAt": null,
+            "verifiedBy": null,
+            "rejectionReason": null
+          },
+          "bank": {
+            "accountNumber": null,
+            "ifscCode": null,
+            "branchName": null,
+            "passbook": null,
+            "verified": false,
+            "verifiedAt": null,
+            "verifiedBy": null,
+            "rejectionReason": null
+          },
+          "resume": {
+            "file": null,
+            "verified": false,
+            "verifiedAt": null,
+            "verifiedBy": null,
+            "rejectionReason": null
+          }
+        },
+        "stats": {
+          "totalDaysAssigned": 0,
+          "totalDaysPresent": 0,
+          "totalDaysAbsent": 0,
+          "totalDaysLate": 0,
+          "lastAttendanceDate": null
+        },
+        "_id": "693524b64e94a83c9a564a10",
+        "userId": {
+          "_id": "693524b64e94a83c9a564a0e",
+          "name": "PRAKASH B",
+          "email": "123@gmail.com"
+        },
+        "phone": "00000000",
+        "address": null,
+        "specialization": "CSE",
+        "experience": 0,
+        "bio": null,
+        "profilePicture": "/uploads/trainer-documents/file-1765111576909-708083701.png",
+        "verificationStatus": "verified",
+        "createdBy": null,
+        "createdAt": "2025-12-07T06:54:46.845Z",
+        "updatedAt": "2025-12-08T04:24:22.396Z",
+        "trainerId": "TSMGS001",
+        "__v": 0
+      },
+      "collegeId": {
+        "_id": "69355b64e1c0a6642f426e6b",
+        "name": "MAMC2",
+        "latitude": null,
+        "longitude": null,
+        "companyId": {
+          "_id": "693558bf8bab1ed3b6a288e3",
+          "name": "Sree Tech"
+        }
+      },
+      "courseId": null,
+      "dayNumber": 1,
+      "area": null,
+      "date": "2025-12-07T10:51:18.038Z",
+      "status": "Present",
+      "studentsPresent": 10,
+      "studentsAbsent": 0,
+      "verificationStatus": "approved",
+      "geoVerificationStatus": "approved",
+      "verifiedBy": null,
+      "verifiedAt": "2025-12-07T11:02:38.772Z",
+      "verificationComment": "",
+      "approvedBy": "PRAKASH",
+      "attendancePdfUrl": "uploads\\attendance\\pdfs\\attendancePdf-1765104977210-192677407.pdf",
+      "studentsPhotoUrl": null,
+      "signatureUrl": "uploads\\attendance\\signatures\\checkOutSignature-1765105117978-951539724.png",
+      "activityPhotos": [
+        "uploads\\attendance\\photos\\activityPhotos-1765105117978-589180843.png"
+      ],
+      "activityVideos": [
+        "uploads\\attendance\\videos\\activityVideos-1765105118057-428134922.mp4"
+      ],
+      "latitude": 11.6766,
+      "longitude": 78.1418,
+      "locationCapturedAt": null,
+      "location": null,
+      "imageUrl": null,
+      "checkOutGeoImageUrl": "uploads\\attendance\\images\\checkOutGeoImage-1765105117840-69259348.png",
+      "checkOutGeoImageUrls": [
+        "uploads\\attendance\\images\\checkOutGeoImage-1765105117840-69259348.png",
+        "uploads\\attendance\\images\\checkOutGeoImage-1765105117898-41155477.png",
+        "uploads\\attendance\\images\\checkOutGeoImage-1765105117939-279115958.png"
+      ],
+      "uploadedBy": "trainer",
+      "remarks": null,
+      "isManualEntry": false,
+      "checkInTime": "16:25",
+      "checkOutTime": "16:27",
+      "createdAt": "2025-12-07T10:51:18.040Z",
+      "updatedAt": "2025-12-07T11:02:38.773Z",
+      "__v": 1
+    }
+  ]
+}

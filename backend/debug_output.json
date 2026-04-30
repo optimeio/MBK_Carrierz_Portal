@@ -1,0 +1,103 @@
+{
+  "count": 2,
+  "records": [
+    {
+      "_id": "69355c26e1c0a6642f426f0b",
+      "scheduleId": "69355bc3e1c0a6642f426e98",
+      "trainerId": {
+        "_id": "693524b64e94a83c9a564a10"
+      },
+      "collegeId": {
+        "_id": "69355b64e1c0a6642f426e6b",
+        "name": "MAMC2"
+      },
+      "courseId": null,
+      "dayNumber": 1,
+      "area": null,
+      "date": "2025-12-07T10:51:18.038Z",
+      "status": "Present",
+      "studentsPresent": 10,
+      "studentsAbsent": 0,
+      "verificationStatus": "approved",
+      "geoVerificationStatus": "approved",
+      "verifiedBy": null,
+      "verifiedAt": "2025-12-07T11:02:38.772Z",
+      "verificationComment": "",
+      "approvedBy": "PRAKASH",
+      "attendancePdfUrl": "uploads\\attendance\\pdfs\\attendancePdf-1765104977210-192677407.pdf",
+      "studentsPhotoUrl": null,
+      "signatureUrl": "uploads\\attendance\\signatures\\checkOutSignature-1765105117978-951539724.png",
+      "activityPhotos": [
+        "uploads\\attendance\\photos\\activityPhotos-1765105117978-589180843.png"
+      ],
+      "activityVideos": [
+        "uploads\\attendance\\videos\\activityVideos-1765105118057-428134922.mp4"
+      ],
+      "latitude": 11.6766,
+      "longitude": 78.1418,
+      "locationCapturedAt": null,
+      "location": null,
+      "imageUrl": null,
+      "checkOutGeoImageUrl": "uploads\\attendance\\images\\checkOutGeoImage-1765105117840-69259348.png",
+      "checkOutGeoImageUrls": [
+        "uploads\\attendance\\images\\checkOutGeoImage-1765105117840-69259348.png",
+        "uploads\\attendance\\images\\checkOutGeoImage-1765105117898-41155477.png",
+        "uploads\\attendance\\images\\checkOutGeoImage-1765105117939-279115958.png"
+      ],
+      "uploadedBy": "trainer",
+      "remarks": null,
+      "isManualEntry": false,
+      "checkInTime": "16:25",
+      "checkOutTime": "16:27",
+      "createdAt": "2025-12-07T10:51:18.040Z",
+      "updatedAt": "2025-12-07T11:02:38.773Z",
+      "__v": 1
+    },
+    {
+      "_id": "6935670c75b6a1734ebfc7e7",
+      "scheduleId": "6935530d825d86dce6fd212b",
+      "trainerId": {
+        "_id": "693554da5cbeed664bc44a60"
+      },
+      "collegeId": {
+        "_id": "6935530d825d86dce6fd2127",
+        "name": "Backend Test College"
+      },
+      "courseId": null,
+      "dayNumber": 1,
+      "area": null,
+      "date": "2025-12-07T11:37:48.554Z",
+      "status": "Present",
+      "studentsPresent": 20,
+      "studentsAbsent": 0,
+      "verificationStatus": "approved",
+      "geoVerificationStatus": "pending",
+      "verifiedBy": null,
+      "verifiedAt": "2025-12-08T05:34:02.876Z",
+      "verificationComment": "",
+      "approvedBy": "prakash",
+      "attendancePdfUrl": "uploads\\attendance\\pdfs\\attendancePdf-1765107468169-587994753.pdf",
+      "studentsPhotoUrl": null,
+      "signatureUrl": "uploads\\attendance\\signatures\\checkOutSignature-1765107469349-659590350.jpg",
+      "activityPhotos": [],
+      "activityVideos": [],
+      "latitude": 12.9716,
+      "longitude": 77.5946,
+      "locationCapturedAt": null,
+      "location": null,
+      "imageUrl": null,
+      "checkOutGeoImageUrl": "uploads\\attendance\\images\\checkOutGeoImage-1765107469349-862811713.jpg",
+      "checkOutGeoImageUrls": [
+        "uploads\\attendance\\images\\checkOutGeoImage-1765107469349-862811713.jpg"
+      ],
+      "uploadedBy": "trainer",
+      "remarks": null,
+      "isManualEntry": false,
+      "checkInTime": "09:00",
+      "checkOutTime": "17:00",
+      "createdAt": "2025-12-07T11:37:48.556Z",
+      "updatedAt": "2025-12-08T05:34:02.889Z",
+      "__v": 1
+    }
+  ]
+}

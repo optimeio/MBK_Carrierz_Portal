@@ -1,0 +1,141 @@
+.rb-hero-shell {
+    position: relative;
+    isolation: isolate;
+    inline-size: 100vw;
+    margin-inline: calc(50% - 50vw);
+    min-block-size: 600px;
+    overflow: hidden;
+    padding: clamp(18px, 3vw, 30px);
+    display: grid;
+    place-items: center;
+    background:
+        radial-gradient(circle at 50% 22%, rgba(82, 141, 188, 0.42) 0%, rgba(32, 78, 114, 0.16) 30%, rgba(15, 54, 86, 0.92) 58%),
+        linear-gradient(180deg, #0f3656 0%, #0a2d49 58%, #08263f 100%);
+    border-block-end: 1px solid rgba(143, 185, 221, 0.24);
+}
+
+.rb-hero-shell::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 50% 38%, rgba(188, 230, 255, 0.15) 0%, rgba(49, 118, 164, 0.06) 38%, rgba(9, 30, 47, 0) 66%),
+        linear-gradient(180deg, rgba(4, 18, 29, 0.12) 0%, rgba(5, 21, 34, 0.4) 100%);
+}
+
+.rb-hero-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+}
+
+.rb-hero-canvas .orb-coNDAiner {
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+.rb-hero-orb-fallback {
+    inline-size: 100%;
+    block-size: 100%;
+    background:
+        radial-gradient(circle at 52% 42%, rgba(95, 175, 230, 0.3) 0%, rgba(48, 109, 157, 0.16) 35%, rgba(14, 43, 67, 0) 70%),
+        linear-gradient(180deg, rgba(10, 33, 53, 0.55) 0%, rgba(8, 29, 47, 0.75) 100%);
+}
+
+.rb-hero-content {
+    position: relative;
+    z-index: 3;
+    inline-size: min(100%, 680px);
+    margin-inline: auto;
+    text-align: center;
+    display: grid;
+    gap: 18px;
+    justify-items: center;
+}
+
+.rb-hero-content h1 {
+    margin: 0;
+    max-inline-size: 17ch;
+    color: #f5fbff;
+    font-family: 'Poppins', 'Trebuchet MS', sans-serif;
+    font-size: clamp(2rem, 5.2vw, 3.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+    text-wrap: balance;
+    text-shadow: 0 10px 34px rgba(4, 19, 33, 0.46);
+}
+
+.rb-hero-cta-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.rb-hero-cta {
+    border-radius: 999px;
+    border: 1px solid transparent;
+    min-inline-size: 150px;
+    padding: 12px 20px;
+    font-family: inherit;
+    font-size: 0.94rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.rb-hero-cta:hover {
+    transform: translateY(-1px);
+}
+
+.rb-hero-cta-primary {
+    color: #152e47;
+    background: linear-gradient(135deg, #eff4fd 0%, #dde8f8 100%);
+    box-shadow: 0 10px 18px rgba(6, 22, 38, 0.3);
+}
+
+.rb-hero-cta-secondary {
+    color: #edf6ff;
+    border-color: rgba(177, 210, 240, 0.35);
+    background: rgba(8, 33, 53, 0.52);
+}
+
+@media (max-width: 900px) {
+    .rb-hero-shell {
+        min-block-size: 620px;
+    }
+
+    .rb-hero-content h1 {
+        font-size: clamp(1.9rem, 8vw, 3rem);
+    }
+}
+
+@media (max-width: 640px) {
+    .rb-hero-shell {
+        min-block-size: 640px;
+        padding: 14px 10px 20px;
+    }
+
+    .rb-hero-content {
+        gap: 16px;
+    }
+
+    .rb-hero-content h1 {
+        max-inline-size: 12ch;
+        font-size: clamp(1.72rem, 10vw, 2.5rem);
+    }
+
+    .rb-hero-cta-row {
+        inline-size: 100%;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .rb-hero-cta {
+        inline-size: 100%;
+        min-inline-size: 0;
+    }
+}

@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "updatedAt": "2026-04-03",
+  "flows": [
+    {
+      "flow": "auth_and_role_routing",
+      "classification": "active_production_flow",
+      "sourceOfTruth": {
+        "frontend": [
+          "M-client/src/context/AuthContext.jsx",
+          "M-client/src/components/common/ProtectedRoute.jsx",
+          "M-client/src/features/auth/components/RoleBasedRedirect.jsx"
+        ],
+        "backend": [
+          "M-server/routes/authRoutes.js",
+          "M-server/routes/userRoutes.js"
+        ]
+      }
+    },
+    {
+      "flow": "trainer_onboarding",
+      "classification": "duplicate_overlapping_flow",
+      "sourceOfTruth": {
+        "canonical": "invite-based onboarding",
+        "primaryEndpoints": [
+          "/api/company-invite/validate/:token",
+          "/api/company-invite/complete"
+        ],
+        "legacyOrParallelSurfaces": [
+          "/trainer-signup",
+          "company onboarding variants"
+        ]
+      }
+    },
+    {
+      "flow": "spoc_scheduling",
+      "classification": "active_production_flow",
+      "sourceOfTruth": {
+        "frontend": [
+          "M-client/src/portals/spoc/Scheduler.jsx",
+          "M-client/src/portals/spoc/TrainerAnalytics.jsx"
+        ],
+        "backend": [
+          "M-server/routes/scheduleRoutes.js"
+        ]
+      }
+    },
+    {
+      "flow": "trainer_attendance_checkin_checkout",
+      "classification": "active_production_flow",
+      "sourceOfTruth": {
+        "canonicalEndpoints": [
+          "/api/attendance/check-in",
+          "/api/attendance/check-out",
+          "/api/attendance/:id/verify"
+        ],
+        "compatibilityAdapter": "/api/attendance/submit"
+      }
+    },
+    {
+      "flow": "geo_verification",
+      "classification": "active_production_flow",
+      "sourceOfTruth": {
+        "backend": [
+          "M-server/routes/attendanceRoutes.js",
+          "M-server/utils/verify.js",
+          "M-server/utils/exif.js"
+        ],
+        "statuses": [
+          "PENDING_CHECKOUT",
+          "AUTO_VERIFIED",
+          "MANUAL_REVIEW_REQUIRED",
+          "REJECTED"
+        ]
+      }
+    },
+    {
+      "flow": "trainer_documents",
+      "classification": "active_production_flow",
+      "sourceOfTruth": {
+        "frontend": [
+          "M-client/src/portals/admin/TrainerDocuments.jsx"
+        ],
+        "backend": [
+          "M-server/routes/trainerDocumentRoutes.js"
+        ]
+      }
+    },
+    {
+      "flow": "salary_and_finance",
+      "classification": "duplicate_overlapping_flow",
+      "sourceOfTruth": {
+        "canonical": "v1 finance families",
+        "primaryEndpoints": [
+          "/api/v1/finance/*",
+          "/api/v1/finance/salaries/*"
+        ],
+        "legacyRoutes": [
+          "/api/salaries/*",
+          "/api/financials/*"
+        ]
+      }
+    },
+    {
+      "flow": "complaints",
+      "classification": "active_production_flow",
+      "sourceOfTruth": {
+        "canonicalEndpoints": [
+          "/api/v1/complaints/*"
+        ],
+        "legacyRoutes": [
+          "/api/complaints/*"
+        ]
+      }
+    },
+    {
+      "flow": "pdf_generation_upload_sync",
+      "classification": "duplicate_overlapping_flow",
+      "sourceOfTruth": {
+        "targetSplit": [
+          "upload",
+          "generate",
+          "sync"
+        ],
+        "backendTouchpoints": [
+          "M-server/utils/generateNtaPdf.js",
+          "M-server/utils/generateNdaPdf.js",
+          "M-server/services/dailyTrainerReportService.js",
+          "M-server/jobs/queues/fileWorkflowQueue.js"
+        ]
+      }
+    }
+  ]
+}
+

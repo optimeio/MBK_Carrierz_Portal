@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>PDF Workflow Audit</title>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      color: #111;
+      background: #f3f0e8;
+    }
+    .page {
+      width: 794px;
+      margin: 24px auto;
+      background: #fffdf8;
+      padding: 56px 64px;
+      box-sizing: border-box;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+    }
+    h1, h2, h3 {
+      margin: 0 0 12px;
+      line-height: 1.2;
+      page-break-after: avoid;
+    }
+    h1 {
+      font-size: 28px;
+      border-bottom: 2px solid #c9b27c;
+      padding-bottom: 10px;
+    }
+    h2 {
+      font-size: 21px;
+      margin-top: 28px;
+      color: #53361a;
+    }
+    h3 {
+      font-size: 16px;
+      margin-top: 18px;
+      color: #6a4a2d;
+    }
+    p, li {
+      font-size: 13.5px;
+      line-height: 1.55;
+      margin: 0 0 8px;
+      word-break: break-word;
+    }
+    ul {
+      margin: 0 0 8px 20px;
+      padding: 0;
+    }
+    pre {
+      background: #f6f1e7;
+      border: 1px solid #e4d7be;
+      padding: 12px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .spacer {
+      height: 6px;
+    }
+    @media print {
+      body {
+        background: #fff;
+      }
+      .page {
+        width: auto;
+        margin: 0;
+        box-shadow: none;
+        padding: 40px 48px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <h1>PDF Workflow Audit</h1>
+<div class="spacer"></div>
+<p>Generated on: 2026-04-01</p>
+<div class="spacer"></div>
+<h2>Scope</h2>
+<div class="spacer"></div>
+<p>This audit maps every PDF-related workflow I found across:</p>
+<div class="spacer"></div>
+<ul>
+<li>current frontend: `M-client`</li>
+<li>current backend: `M-server`</li>
+<li>legacy frontend: `frontend`</li>
+<li>legacy backend: `backend`</li>
+<li>webhook and worker surfaces that could affect PDF delivery or background processing</li>
+</ul>
+<div class="spacer"></div>
+<p>This document separates:</p>
+<div class="spacer"></div>
+<ul>
+<li>real end-to-end PDF flows</li>
+<li>client-side only PDF exports</li>
+<li>upload and storage flows for PDF files</li>
+<li>legacy or incomplete flows</li>
+<li>webhook and background worker paths that are adjacent but not actually generating PDFs</li>
+</ul>
+<div class="spacer"></div>
+<h2>High-Level Architecture</h2>
+<div class="spacer"></div>
+<ul>
+<li>The active monorepo is the workspace root package with workspaces `M-client` and `M-server`.</li>
+<li>Default backend startup uses `M-server/package.json:7-8`, which starts `server.mjs`.</li>
+<li>API routes are mounted under `/api` in `M-server/server.mjs:123`.</li>
+<li>Uploaded files are exposed through static aliases in `M-server/server.mjs:118-120`.</li>
+<li>Route mounting is centralized in `M-server/routes/index.mjs:51-76`.</li>
+</ul>
+<div class="spacer"></div>
+<h2>Current Stack: PDF Flow Inventory</h2>
+<div class="spacer"></div>
+<h3>1. Trainer attendance PDF check-in flow</h3>
+<div class="spacer"></div>
+<p>Status: active end-to-end</p>
+<div class="spacer"></div>
+<p>Purpose:</p>
+<div class="spacer"></div>
+<ul>
+<li>A trainer can either upload an existing attendance PDF or scan multiple images and convert them into a PDF before check-in.</li>
+<li>The PDF is stored on the server and then pushed into the training day Google Drive hierarchy.</li>
+</ul>
+<div class="spacer"></div>
+<p>Frontend path:</p>
+<div class="spacer"></div>
+<ul>
+<li>The check-in modal is opened from `M-client/src/portals/trainer/TrainerSchedule.jsx:668`.</li>
+<li>PDF creation from scanned images happens in `M-client/src/portals/trainer/TrainerSchedule/CheckInModal.jsx:88-148`.</li>
+<li>The generated blob is wrapped as `attendancePdf` in `M-client/src/portals/trainer/TrainerSchedule/CheckInModal.jsx:141-148`.</li>
+<li>Check-in submission is handled in `M-client/src/portals/trainer/TrainerSchedule.jsx:758-816`.</li>
+<li>The frontend refuses check-in if no PDF is attached in `M-client/src/portals/trainer/TrainerSchedule.jsx:767-769`.</li>
+<li>The file is appended as `attendancePdf` in `M-client/src/portals/trainer/TrainerSchedule.jsx:813`.</li>
+<li>The request goes to `/api/attendance/check-in` in `M-client/src/portals/trainer/TrainerSchedule.jsx:816`.</li>
+</ul>
+<div class="spacer"></div>
+<p>Backend/API path:</p>
+<div class="spacer"></div>
+<ul>
+<li>The route lives at `M-server/routes/attendanceRoutes.js:1312`.</li>
+<li>The stored PDF path is read from `req.files.attendancePdf[0].path` in `M-server/routes/attendanceRoutes.js:1410`.</li>
+<li>The attendance record stores the PDF in `attendance.attendancePdfUrl` in `M-server/routes/attendanceRoutes.js:1440` and `M-server/routes/attendanceRoutes.js:1497`.</li>
+<li>After save, the backend queues Drive sync in `M-server/routes/attendanceRoutes.js:1513-1516`.</li>
+<li>The queue helper is `queueStoredAttendanceDriveSync` in `M-server/routes/attendanceRoutes.js:1113-1137`.</li>
+<li>The queued sync eventually calls `syncStoredAttendanceFilesToDrive` defined at `M-server/routes/attendanceRoutes.js:1098`.</li>
+</ul>
+<div class="spacer"></div>
+<p>Upload config and storage:</p>
+<div class="spacer"></div>
+<ul>
+<li>PDF upload field is declared in `M-server/config/upload.js:5`.</li>
+<li>The PDF directory is `uploads/attendance/pdfs` from `M-server/config/upload.js:37`.</li>
+<li>Multer field registration is in `M-server/config/upload.js:152-164`.</li>
+</ul>
+<div class="spacer"></div>
+<p>Drive sync and foldering:</p>
+<div class="spacer"></div>
+<ul>
+<li>Attendance and geotag subfolders are created under each day folder inside the Drive sync logic at `M-server/routes/attendanceRoutes.js:1193-1240`.</li>
+<li>For check-in, the flow is asynchronous queue-based, not webhook-based.</li>
+</ul>
+<div class="spacer"></div>
+<p>View and download surfaces:</p>
+<div class="spacer"></div>
+<ul>
+<li>SPOC attendance verification links to `/api/uploads/attendance/pdfs/...` in `M-client/src/portals/spoc/AttendanceVerification.jsx:557-559` and `M-client/src/portals/spoc/AttendanceVerification.jsx:901-903`.</li>
+<li>Day details modal exposes open and download links for the stored PDF in `M-client/src/components/modals/DayDetailsModal.jsx:809` and `M-client/src/components/modals/DayDetailsModal.jsx:834-842`.</li>
+</ul>
+<div class="spacer"></div>
+<p>Important note:</p>
+<div class="spacer"></div>
+<ul>
+<li>Files are served by static middleware in `M-server/server.mjs:118-120`.</li>
+<li>The frontend appends `?token=...` to some file URLs, but static serving itself is handled by Express static, not by a PDF-specific controller.</li>
+</ul>
+<div class="spacer"></div>
+<h3>2. Unified trainer attendance submit flow</h3>
+<div class="spacer"></div>
+<p>Status: active end-to-end, separate from the trainer check-in/check-out UI</p>
+<div class="spacer"></div>
+<p>Purpose:</p>
+<div class="spacer"></div>
+<ul>
+<li>This is the one-shot attendance submission route where the trainer can upload the attendance PDF plus attendance data and evidence in one request.</li>
+</ul>
+<div class="spacer"></div>
+<p>Frontend callers:</p>
+<div class="spacer"></div>
+<ul>
+<li>`M-client/src/services/attendanceService.js` posts multipart data to `/attendance/submit`.</li>
+<li>Legacy-style trainer submission pages also post here:</li>
+<li>`frontend/src/pages/trainer/TrainerAttendanceSubmit.jsx`</li>
+<li>`frontend/src/pages/trainer/AttendanceSubmit.jsx`</li>
+</ul>
+<div class="spacer"></div>
+<p>Backend/API path:</p>
+<div class="spacer"></div>
+<ul>
+<li>The route lives at `M-server/routes/attendanceRoutes.js:3260`.</li>
+<li>The uploaded attendance PDF is read in `M-server/routes/attendanceRoutes.js:3366`.</li>
+<li>If student rows exist, the backend also auto-generates an Excel sheet in `M-server/routes/attendanceRoutes.js:3376-3415`.</li>
+<li>Direct Drive sync is performed in `M-server/routes/attendanceRoutes.js:3422-3434`.</li>
+</ul>
+<div class="spacer"></div>
+<p>What this flow stores:</p>
+<div class="spacer"></div>
+<ul>
+<li>`attendancePdfUrl`</li>
+<li>`attendanceExcelUrl`</li>
+<li>signature</li>
+<li>activity photos</li>
+<li>activity videos</li>
+<li>student attendance list</li>
+</ul>
+<div class="spacer"></div>
+<p>Difference from the check-in flow:</p>
+<div class="spacer"></div>
+<ul>
+<li>`/attendance/check-in` queues sync after save.</li>
+<li>`/attendance/submit` performs the Drive sync inside the request lifecycle.</li>
+<li>`/attendance/submit` also auto-generates an Excel attachment when student rows are present.</li>
+</ul>
+<div class="spacer"></div>
+<h3>3. Check-out workflow</h3>
+<div class="spacer"></div>
+<p>Status: active, but not a PDF generation flow</p>
+<div class="spacer"></div>
+<p>Purpose:</p>
+<div class="spacer"></div>
+<ul>
+<li>Completes the attendance lifecycle with geotagged photo evidence.</li>
+</ul>
+<div class="spacer"></div>
+<p>Key points:</p>
+<div class="spacer"></div>
+<ul>
+<li>Route is `M-server/routes/attendanceRoutes.js:1812`.</li>
+<li>This flow handles geo images, signature, activity photos, and activity videos.</li>
+<li>It does not generate or require a new PDF.</li>
+<li>It is included here because it is part of the end-to-end attendance workflow surrounding the stored attendance PDF.</li>
+</ul>
+<div class="spacer"></div>
+<p>Conclusion:</p>
+<div class="spacer"></div>
+<ul>
+<li>The PDF belongs to check-in or submit.</li>
+<li>Check-out is evidence completion, not PDF creation.</li>
+</ul>
+<div class="spacer"></div>
+<h3>4. Day Details report PDF</h3>
+<div class="spacer"></div>
+<p>Status: active, client-side only</p>
+<div class="spacer"></div>
+<p>Purpose:</p>
+<div class="spacer"></div>
+<ul>
+<li>Generates a human-readable PDF summary for a specific day record from the SPOC/admin modal.</li>
+</ul>
+<div class="spacer"></div>
+<p>Frontend path:</p>
+<div class="spacer"></div>
+<ul>
+<li>Generator entry point is `M-client/src/components/modals/DayDetailsModal.jsx:147`.</li>
+<li>The PDF is built with jsPDF in `M-client/src/components/modals/DayDetailsModal.jsx:149`.</li>
+<li>The final file is saved in `M-client/src/components/modals/DayDetailsModal.jsx:281`.</li>
+</ul>
+<div class="spacer"></div>
+<p>What it contains:</p>
+<div class="spacer"></div>
+<ul>
+<li>trainer and schedule overview</li>
+<li>attendance counts</li>
+<li>check-in/check-out timing</li>
+<li>geo information</li>
+<li>embedded evidence images when available</li>
+</ul>
+<div class="spacer"></div>
+<p>Stored PDF interaction in same modal:</p>
+<div class="spacer"></div>
+<ul>
+<li>Existing attendance PDF presence is shown in `M-client/src/components/modals/DayDetailsModal.jsx:569`.</li>
+<li>Existing server-stored PDF cards are rendered in `M-client/src/components/modals/DayDetailsModal.jsx:809`.</li>
+<li>Open and download URLs are built in `M-client/src/components/modals/DayDetailsModal.jsx:834-842`.</li>
+</ul>
+<div class="spacer"></div>
+<p>Conclusion:</p>
+<div class="spacer"></div>
+<ul>
+<li>This PDF is generated entirely in the browser.</li>
+<li>It is separate from the uploaded attendance evidence PDF.</li>
+</ul>
+<div class="spacer"></div>
+<h3>5. SPOC schedule export PDFs</h3>
+<div class="spacer"></div>
+<p>Status: active, client-side only</p>
+<div class="spacer"></div>
+<p>Purpose:</p>
+<div class="spacer"></div>
+<ul>
+<li>Exports schedule views as PDFs for SPOC users.</li>
+</ul>
+<div class="spacer"></div>
+<p>Frontend path:</p>
+<div class="spacer"></div>
+<ul>
+<li>Shared lazy PDF import helper is `M-client/src/portals/spoc/Scheduler.jsx:49`.</li>
+<li>Session overview PDF saves at `M-client/src/portals/spoc/Scheduler.jsx:528`.</li>
+<li>Training itinerary PDF saves at `M-client/src/portals/spoc/Scheduler.jsx:654`.</li>
+</ul>
+<div class="spacer"></div>
+<p>Conclusion:</p>
+<div class="spacer"></div>
+<ul>
+<li>No backend endpoint is involved.</li>
+<li>These are on-demand browser exports of data already loaded into the page.</li>
+</ul>
+<div class="spacer"></div>
+<h3>6. Admin trainer activity PDF</h3>
+<div class="spacer"></div>
+<p>Status: active, client-side only</p>
+<div class="spacer"></div>
+<p>Purpose:</p>
+<div class="spacer"></div>
+<ul>
+<li>Exports the trainer activity table to PDF.</li>
+</ul>
+<div class="spacer"></div>
+<p>Frontend path:</p>
+<div class="spacer"></div>
+<ul>
+<li>Entry point is `M-client/src/portals/admin/TrainerActivity.jsx:69`.</li>
+<li>jsPDF instance is created at `M-client/src/portals/admin/TrainerActivity.jsx:71`.</li>
+<li>Output is saved at `M-client/src/portals/admin/TrainerActivity.jsx:92`.</li>
+</ul>
+<div class="spacer"></div>
+<p>Conclusion:</p>
+<div class="spacer"></div>
+<ul>
+<li>Browser-generated only.</li>
+<li>No backend PDF route exists for this report.</li>
+</ul>
+<div class="spacer"></div>
+<h3>7. Admin overall attendance PDF</h3>
+<div class="spacer"></div>
+<p>Status: active, client-side only</p>
+<div class="spacer"></div>
+<p>Purpose:</p>
+<div class="spacer"></div>
+<ul>
+<li>Exports the overall attendance table to PDF.</li>
+</ul>
+<div class="spacer"></div>
+<p>Frontend path:</p>
+<div class="spacer"></div>
+<ul>
+<li>Entry point is `M-client/src/portals/admin/TrainerOverallAttendance.jsx:185`.</li>
+<li>jsPDF instance is created at `M-client/src/portals/admin/TrainerOverallAttendance.jsx:187`.</li>
+<li>Output is saved at `M-client/src/portals/admin/TrainerOverallAttendance.jsx:208`.</li>
+</ul>
+<div class="spacer"></div>
+<p>Conclusion:</p>
+<div class="spacer"></div>
+<ul>
+<li>Browser-generated only.</li>
+<li>Separate from the uploaded attendance evidence PDF.</li>
+</ul>
+<div class="spacer"></div>
+<h3>8. Admin trainer hub PDF</h3>
+<div class="spacer"></div>
+<p>Status: active, client-side only</p>
+<div class="spacer"></div>
+<p>Purpose:</p>
+<div class="spacer"></div>
+<ul>
+<li>Exports trainer queue data from the Trainer Hub screen.</li>
+</ul>
+<div class="spacer"></div>
+<p>Frontend path:</p>
+<div class="spacer"></div>
+<ul>
+<li>Entry point is `M-client/src/portals/admin/TrainerList.jsx:600`.</li>
+<li>jsPDF instance is created at `M-client/src/portals/admin/TrainerList.jsx:607`.</li>
+<li>Output is saved at `M-client/src/portals/admin/TrainerList.jsx:639-640`.</li>
+</ul>
+<div class="spacer"></div>
+<p>Conclusion:</p>
+<div class="spacer"></div>
+<ul>
+<li>Browser-generated only.</li>
+</ul>
+<div class="spacer"></div>
+<h3>9. Salary payslip PDF</h3>
+<div class="spacer"></div>
+<p>Status: active in admin UI, client-side only</p>
+<div class="spacer"></div>
+<p>Purpose:</p>
+<div class="spacer"></div>
+<ul>
+<li>Generates a trainer payslip PDF from salary records.</li>
+</ul>
+<div class="spacer"></div>
+<p>Frontend path:</p>
+<div class="spacer"></div>
+<ul>
+<li>Entry point is `M-client/src/portals/admin/SalaryCalculation.jsx:89`.</li>
+<li>jsPDF instance is created at `M-client/src/portals/admin/SalaryCalculation.jsx:91`.</li>
+<li>The final file is saved at `M-client/src/portals/admin/SalaryCalculation.jsx:140`.</li>
+</ul>
+<div class="spacer"></div>
+<p>Backend/API relationship:</p>
+<div class="spacer"></div>
+<ul>
+<li>Salary data is fetched from `/api/salaries`.</li>
+<li>Salary records are calculated and paid via the backend in `M-server/routes/salaryRoutes.js`.</li>
+<li>The backend does not generate or store the payslip PDF.</li>
+</ul>
+<div class="spacer"></div>
+<p>Conclusion:</p>
+<div class="spacer"></div>
+<ul>
+<li>The payslip PDF exists only in the admin browser session.</li>
+<li>There is no persisted payslip file path or payslip download API in the current server.</li>
+</ul>
+<div class="spacer"></div>
+<h3>10. NDA agreement PDF</h3>
+<div class="spacer"></div>
+<p>Status: active backend-generated PDF flow</p>
+<div class="spacer"></div>
+<p>Purpose:</p>
+<div class="spacer"></div>
+<ul>
+<li>Generates the official signed NDA/NTA agreement PDF for trainer onboarding and approval workflows.</li>
+</ul>
+<div class="spacer"></div>
+<p>Backend generator:</p>
+<div class="spacer"></div>
+<ul>
+<li>The Drive sync helper is `syncTrainerNdaAgreementPdfToDrive` in `M-server/routes/trainerRoutes.js:155`.</li>
+<li>It generates the PDF through `generateNdaPdf`.</li>
+<li>The PDF generator implementation is in `M-server/utils/generateNtaPdf.js`.</li>
+<li>The alias export file is `M-server/utils/generateNdaPdf.js`.</li>
+</ul>
+<div class="spacer"></div>
+<p>When it is generated:</p>
+<div class="spacer"></div>
+<ul>
+<li>During final legacy registration submit in `M-server/routes/trainerRoutes.js:1130`.</li>
+<li>The actual NDA generation call happens in `M-server/routes/trainerRoutes.js:1207-1209`.</li>
+<li>When document verification fully approves the trainer, the NDA is regenerated in `M-server/routes/trainerRoutes.js:1668` and `M-server/routes/trainerRoutes.js:1761-1764`.</li>
+</ul>
+<div class="spacer"></div>
+<p>What the PDF includes:</p>
+<div class="spacer"></div>
+<ul>
+<li>trainer identity details</li>
+<li>agreement content from NDA template</li>
+<li>signature block</li>
+<li>QR verification payload</li>
+<li>approval hash and approval stamp logic</li>
+<li>output to `uploads/NDA/&lt;trainerId&gt;.pdf` before Drive upload</li>
+</ul>
+<div class="spacer"></div>
+<p>Where it is stored afterward:</p>
+<div class="spacer"></div>
+<ul>
+<li>Uploaded to the trainer documents Drive folder</li>
+<li>Saved into trainer document fields such as `ndaAgreementPdf`</li>
+<li>Reflected in trainer-facing and admin-facing views</li>
+</ul>
+<div class="spacer"></div>
+<p>Frontend surfaces:</p>
+<div class="spacer"></div>
+<ul>
+<li>Trainer profile reads `ndaAgreementPdf` in `M-client/src/portals/trainer/TrainerProfile.jsx:941-963`.</li>
+<li>Admin NDA management reads agreement PDF fields in `M-client/src/portals/admin/NdaManagement.jsx:124`.</li>
+<li>Admin trainer document views also surface the agreement PDF in `M-client/src/portals/admin/TrainerDocuments.jsx`.</li>
+</ul>
+<div class="spacer"></div>
+<p>Related registration route:</p>
+<div class="spacer"></div>
+<ul>
+<li>`M-server/routes/trainerRoutes.js:1434` is `submit-registration`.</li>
+<li>This route moves the trainer into review status, but the actual NDA PDF generation in the current code path is tied to `/trainers/submit` and later approval regeneration.</li>
+</ul>
+<div class="spacer"></div>
+<h3>11. Daily company trainer report PDF</h3>
+<div class="spacer"></div>
+<p>Status: implemented backend PDF flow, but startup wiring is not on the default server path</p>
+<div class="spacer"></div>
+<p>Purpose:</p>
+<div class="spacer"></div>
+<ul>
+<li>Generates a company summary PDF and emails it as a daily report attachment.</li>
+</ul>
+<div class="spacer"></div>
+<p>Backend path:</p>
+<div class="spacer"></div>
+<ul>
+<li>PDF helper import is in `M-server/services/dailyTrainerReportService.js:13`.</li>
+<li>Main job function is in `M-server/services/dailyTrainerReportService.js:104`.</li>
+<li>The PDF file is created in `M-server/services/dailyTrainerReportService.js:142`.</li>
+<li>The cron schedule is defined in `M-server/services/dailyTrainerReportService.js:199`.</li>
+</ul>
+<div class="spacer"></div>
+<p>Output characteristics:</p>
+<div class="spacer"></div>
+<ul>
+<li>Temporary PDF file in `M-server/temp`</li>
+<li>Attached to outbound email</li>
+<li>Deleted after send attempt</li>
+</ul>
+<div class="spacer"></div>
+<p>Important startup note:</p>
+<div class="spacer"></div>
+<ul>
+<li>Default startup is `node server.mjs` from `M-server/package.json:7-8`.</li>
+<li>`server.mjs` does not initialize `dailyTrainerReportService`.</li>
+<li>The service is initialized in `M-server/fix_server.cjs:182-183`.</li>
+</ul>
+<div class="spacer"></div>
+<p>Conclusion:</p>
+<div class="spacer"></div>
+<ul>
+<li>The PDF generation code exists and is complete.</li>
+<li>The scheduled daily report may not run under the current default startup path unless another runtime initializes it.</li>
+</ul>
+<div class="spacer"></div>
+<h3>12. Backend test PDF endpoint</h3>
+<div class="spacer"></div>
+<p>Status: implemented, but not mounted on the default server path</p>
+<div class="spacer"></div>
+<p>Purpose:</p>
+<div class="spacer"></div>
+<ul>
+<li>Simple PDFKit-based health check endpoint for verifying server-side PDF generation.</li>
+</ul>
+<div class="spacer"></div>
+<p>Backend path:</p>
+<div class="spacer"></div>
+<ul>
+<li>Route is `M-server/routes/testRoutes.js:7`.</li>
+<li>It uses the generic `generatePDF` helper from `M-server/utils/pdfGenerator.js`.</li>
+</ul>
+<div class="spacer"></div>
+<p>Frontend caller:</p>
+<div class="spacer"></div>
+<ul>
+<li>`M-client/src/features/auth/pages/VerificationPage.jsx:54-55` opens `${API_BASE_URL}/test/pdf`.</li>
+</ul>
+<div class="spacer"></div>
+<p>Important mounting note:</p>
+<div class="spacer"></div>
+<ul>
+<li>`testRoutes` is not mounted in `M-server/routes/index.mjs`.</li>
+<li>It is mounted in `M-server/fix_server.cjs:175`.</li>
+</ul>
+<div class="spacer"></div>
+<p>Conclusion:</p>
+<div class="spacer"></div>
+<ul>
+<li>The endpoint exists in code.</li>
+<li>Under the default `server.mjs` startup path, `/api/test/pdf` is not currently mounted.</li>
+</ul>
+<div class="spacer"></div>
+<h2>API and File Endpoint Inventory</h2>
+<div class="spacer"></div>
+<h3>Active current-stack endpoints</h3>
+<div class="spacer"></div>
+<ul>
+<li>`POST /api/attendance/check-in`</li>
+<li>`POST /api/attendance/check-out`</li>
+<li>`POST /api/attendance/submit`</li>
+<li>`GET /api/attendance/:id/export-excel`</li>
+<li>`POST /api/trainers/submit`</li>
+<li>`POST /api/trainers/submit-registration`</li>
+<li>`PUT /api/trainers/:id/verify-doc-detail`</li>
+<li>`GET /api/uploads/...`</li>
+<li>`GET /uploads/...`</li>
+</ul>
+<div class="spacer"></div>
+<h3>Implemented but not mounted on default startup</h3>
+<div class="spacer"></div>
+<ul>
+<li>`GET /api/test/pdf`</li>
+</ul>
+<div class="spacer"></div>
+<h3>File fields used for current attendance uploads</h3>
+<div class="spacer"></div>
+<ul>
+<li>`attendancePdf`</li>
+<li>`attendanceExcel`</li>
+<li>`studentsPhoto`</li>
+<li>`signature`</li>
+<li>`photo`</li>
+<li>`photos`</li>
+<li>`image`</li>
+<li>`images`</li>
+<li>`checkOutGeoImage`</li>
+<li>`activityPhotos`</li>
+<li>`activityVideos`</li>
+<li>`checkOutSignature`</li>
+</ul>
+<div class="spacer"></div>
+<p>Source:</p>
+<div class="spacer"></div>
+<ul>
+<li>`M-server/config/upload.js:152-164`</li>
+</ul>
+<div class="spacer"></div>
+<h2>Webhook and Worker Inventory</h2>
+<div class="spacer"></div>
+<h3>Current webhook route</h3>
+<div class="spacer"></div>
+<p>Status: active, but unrelated to PDFs</p>
+<div class="spacer"></div>
+<ul>
+<li>Mounted at `/api/webhooks` in `M-server/routes/index.mjs:76`.</li>
+<li>Stream webhook receiver is `M-server/routes/streamWebhookRoute.mjs:17`.</li>
+<li>It publishes chat events through `publishEvent('chat_events', ...)` in `M-server/routes/streamWebhookRoute.mjs:33`.</li>
+</ul>
+<div class="spacer"></div>
+<p>Conclusion:</p>
+<div class="spacer"></div>
+<ul>
+<li>This webhook path is for chat events only.</li>
+<li>It does not create, attach, queue, or distribute PDFs.</li>
+</ul>
+<div class="spacer"></div>
+<h3>Event worker</h3>
+<div class="spacer"></div>
+<p>Status: active, but unrelated to PDFs</p>
+<div class="spacer"></div>
+<ul>
+<li>`M-server/workers/analyticsWorker.js` subscribes to `chat_events`.</li>
+<li>It handles chat notifications, not PDF processing.</li>
+</ul>
+<div class="spacer"></div>
+<h3>Redis webhook queue helper</h3>
+<div class="spacer"></div>
+<p>Status: present, appears unused by current routes</p>
+<div class="spacer"></div>
+<ul>
+<li>Helper exists in `M-server/services/webhookQueue.js`.</li>
+<li>Worker exists in `M-server/workers/webhookWorker.js`.</li>
+<li>No current caller was found for `pushWebhookEvent`.</li>
+</ul>
+<div class="spacer"></div>
+<p>Conclusion:</p>
+<div class="spacer"></div>
+<ul>
+<li>There is no PDF-specific webhook worker in the current repo.</li>
+<li>Attendance PDF processing uses direct services and Drive sync helpers, not webhook delivery.</li>
+</ul>
+<div class="spacer"></div>
+<h2>Legacy Stack Inventory</h2>
+<div class="spacer"></div>
+<h3>Legacy backend attendance PDF handling</h3>
+<div class="spacer"></div>
+<p>Status: storage flow only, no PDF generation</p>
+<div class="spacer"></div>
+<ul>
+<li>Legacy check-in route exists in `backend/routes/attendanceRoutes.js`.</li>
+<li>Legacy check-out route exists in `backend/routes/attendanceRoutes.js`.</li>
+<li>Legacy admin upload path also stores `attendancePdfUrl`.</li>
+<li>Legacy upload config stores attendance PDFs under `uploads/attendance/pdfs`.</li>
+</ul>
+<div class="spacer"></div>
+<p>Conclusion:</p>
+<div class="spacer"></div>
+<ul>
+<li>The legacy backend accepts and stores attendance PDFs.</li>
+<li>It does not generate PDFs server-side.</li>
+</ul>
+<div class="spacer"></div>
+<h3>Legacy frontend trainer attendance upload pages</h3>
+<div class="spacer"></div>
+<p>Status: upload-only</p>
+<div class="spacer"></div>
+<p>Pages:</p>
+<div class="spacer"></div>
+<ul>
+<li>`frontend/src/pages/trainer/TrainerAttendanceSubmit.jsx`</li>
+<li>`frontend/src/pages/trainer/TrainerAttendanceForm.jsx`</li>
+<li>`frontend/src/pages/trainer/AttendanceSubmit.jsx`</li>
+</ul>
+<div class="spacer"></div>
+<p>Behavior:</p>
+<div class="spacer"></div>
+<ul>
+<li>These pages attach `attendancePdf` and post multipart attendance payloads.</li>
+<li>They are part of the older attendance submission experience.</li>
+</ul>
+<div class="spacer"></div>
+<h3>Legacy trainer payslip pages</h3>
+<div class="spacer"></div>
+<p>Status: incomplete placeholder</p>
+<div class="spacer"></div>
+<p>Files:</p>
+<div class="spacer"></div>
+<ul>
+<li>`frontend/src/pages/trainer/TrainerPaySlips.jsx`</li>
+<li>`M-client/src/portals/trainer/TrainerPaySlips.jsx`</li>
+</ul>
+<div class="spacer"></div>
+<p>Observation:</p>
+<div class="spacer"></div>
+<ul>
+<li>Both pages show pay slip UI.</li>
+<li>Both are mock or TODO implementations and do not currently download a real PDF from the backend.</li>
+</ul>
+<div class="spacer"></div>
+<h3>Legacy and current ID card downloads</h3>
+<div class="spacer"></div>
+<p>Status: export exists, but it is PNG image export, not PDF</p>
+<div class="spacer"></div>
+<p>Files:</p>
+<div class="spacer"></div>
+<ul>
+<li>`frontend/src/components/modals/IDCardModal.jsx:38-41`</li>
+<li>`M-client/src/utils/downloadIDCard.js:8`</li>
+</ul>
+<div class="spacer"></div>
+<p>Behavior:</p>
+<div class="spacer"></div>
+<ul>
+<li>Both use `html2canvas`.</li>
+<li>Output is image-based export, not PDF generation.</li>
+</ul>
+<div class="spacer"></div>
+<h2>Complete End-to-End Summary</h2>
+<div class="spacer"></div>
+<h3>A. Attendance evidence PDF flow</h3>
+<div class="spacer"></div>
+<p>1. Trainer opens check-in.</p>
+<p>2. Trainer uploads a PDF or scans pages into a PDF in the browser.</p>
+<p>3. Frontend submits multipart form with `attendancePdf`.</p>
+<p>4. Backend stores the file path in `attendancePdfUrl`.</p>
+<p>5. Backend syncs the stored file to the day-specific Drive folder structure.</p>
+<p>6. SPOC/admin users later view or download the stored PDF from static file URLs.</p>
+<div class="spacer"></div>
+<p>Current code path:</p>
+<div class="spacer"></div>
+<ul>
+<li>`M-client/src/portals/trainer/TrainerSchedule/CheckInModal.jsx`</li>
+<li>`M-client/src/portals/trainer/TrainerSchedule.jsx`</li>
+<li>`M-server/routes/attendanceRoutes.js`</li>
+<li>`M-server/config/upload.js`</li>
+<li>`M-client/src/portals/spoc/AttendanceVerification.jsx`</li>
+<li>`M-client/src/components/modals/DayDetailsModal.jsx`</li>
+</ul>
+<div class="spacer"></div>
+<h3>B. One-shot trainer attendance submission flow</h3>
+<div class="spacer"></div>
+<p>1. Trainer fills older or alternate attendance form.</p>
+<p>2. Frontend posts to `/api/attendance/submit`.</p>
+<p>3. Backend stores attendance PDF and supporting evidence.</p>
+<p>4. Backend optionally generates attendance Excel from student rows.</p>
+<p>5. Backend syncs uploaded files to Drive.</p>
+<div class="spacer"></div>
+<h3>C. NDA agreement PDF flow</h3>
+<div class="spacer"></div>
+<p>1. Trainer completes agreement step and final registration.</p>
+<p>2. Backend generates official NDA PDF using PDFKit.</p>
+<p>3. Backend uploads the PDF to the trainer documents Drive folder.</p>
+<p>4. The Drive file URL is saved into trainer document fields.</p>
+<p>5. Trainer/admin pages surface that stored NDA PDF later.</p>
+<p>6. On final approval, backend regenerates the PDF with approval stamp and updated metadata.</p>
+<div class="spacer"></div>
+<h3>D. Browser-only report export flow</h3>
+<div class="spacer"></div>
+<p>1. User opens report screen already backed by table data.</p>
+<p>2. Frontend creates a jsPDF document in the browser.</p>
+<p>3. Frontend saves the file locally with `doc.save(...)`.</p>
+<div class="spacer"></div>
+<p>Screens in this group:</p>
+<div class="spacer"></div>
+<ul>
+<li>trainer activity</li>
+<li>overall attendance</li>
+<li>trainer hub</li>
+<li>salary payslip</li>
+<li>scheduler exports</li>
+<li>day details report</li>
+</ul>
+<div class="spacer"></div>
+<h3>E. Backend-generated email attachment flow</h3>
+<div class="spacer"></div>
+<p>1. Daily report service builds company metrics.</p>
+<p>2. Backend generates a PDF file in temp storage.</p>
+<p>3. Backend emails the PDF as an attachment.</p>
+<p>4. Temp file is cleaned up.</p>
+<div class="spacer"></div>
+<h2>Gaps and Important Findings</h2>
+<div class="spacer"></div>
+<ul>
+<li>There is no webhook-driven PDF generation flow in the current codebase.</li>
+<li>Attendance PDF movement to Drive is service-based, not webhook-based.</li>
+<li>`GET /api/test/pdf` exists in code but is not mounted by the default `server.mjs` startup path.</li>
+<li>Daily report PDF generation exists, but scheduled initialization is wired in `fix_server.cjs`, not in the default `server.mjs` entrypoint.</li>
+<li>Trainer pay slip download pages are still incomplete on the trainer-facing side.</li>
+<li>Some current and legacy screens coexist, so both stacks need to be considered during maintenance.</li>
+</ul>
+<div class="spacer"></div>
+<h2>Final Answer</h2>
+<div class="spacer"></div>
+<p>If the goal is "find every PDF workflow across frontend, backend, API, and webhook surfaces without missing any," the complete set is:</p>
+<div class="spacer"></div>
+<ul>
+<li>trainer attendance evidence PDF upload and Drive sync</li>
+<li>alternate one-shot attendance submit PDF upload flow</li>
+<li>browser-generated day details PDF</li>
+<li>browser-generated SPOC scheduler PDFs</li>
+<li>browser-generated admin trainer activity PDF</li>
+<li>browser-generated admin overall attendance PDF</li>
+<li>browser-generated admin trainer hub PDF</li>
+<li>browser-generated admin salary payslip PDF</li>
+<li>backend-generated trainer NDA agreement PDF</li>
+<li>backend-generated daily company report PDF attachment</li>
+<li>backend test PDF endpoint that is implemented but not mounted by default</li>
+<li>legacy attendance PDF upload/storage flows</li>
+<li>non-PDF but adjacent ID card image export flows</li>
+<li>webhook routes that exist for chat only and do not process PDFs</li>
+</ul>
+<div class="spacer"></div>
+  </main>
+</body>
+</html>

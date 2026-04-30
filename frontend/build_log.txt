@@ -1,0 +1,28 @@
+
+> frontend@0.0.0 build
+> vite build
+
+[36mvite v7.2.2 [32mbuilding client environment for production...[36m[39m
+transforming...
+[32m✓[39m 2611 modules transformed.
+[31m✗[39m Build failed in 4.03s
+[31merror during build:
+[31msrc/pages/trainer/TrainerPaySlips.jsx (2:29): "CurrencyRupeeIcon" is not exported by "node_modules/lucide-react/dist/esm/lucide-react.js", imported by "src/pages/trainer/TrainerPaySlips.jsx".[31m
+file: [36mG:/antigravity/frontend/src/pages/trainer/TrainerPaySlips.jsx:2:29[31m
+[33m
+1: import { useState } from 'react';
+2: import { Download, Calendar, CurrencyRupeeIcon } from 'lucide-react';
+                                ^
+3: 
+4: const TrainerPaySlips = () => {
+[31m
+    at getRollupError (file:///G:/antigravity/frontend/node_modules/rollup/dist/es/shared/parseAst.js:401:41)
+    at error (file:///G:/antigravity/frontend/node_modules/rollup/dist/es/shared/parseAst.js:397:42)
+    at Module.error (file:///G:/antigravity/frontend/node_modules/rollup/dist/es/shared/node-entry.js:16956:16)
+    at Module.traceVariable (file:///G:/antigravity/frontend/node_modules/rollup/dist/es/shared/node-entry.js:17412:29)
+    at ModuleScope.findVariable (file:///G:/antigravity/frontend/node_modules/rollup/dist/es/shared/node-entry.js:15076:39)
+    at ReturnValueScope.findVariable (file:///G:/antigravity/frontend/node_modules/rollup/dist/es/shared/node-entry.js:5649:38)
+    at FunctionBodyScope.findVariable (file:///G:/antigravity/frontend/node_modules/rollup/dist/es/shared/node-entry.js:5649:38)
+    at Identifier.bind (file:///G:/antigravity/frontend/node_modules/rollup/dist/es/shared/node-entry.js:5423:40)
+    at CallExpression.bind (file:///G:/antigravity/frontend/node_modules/rollup/dist/es/shared/node-entry.js:2809:28)
+    at CallExpression.bind (file:///G:/antigravity/frontend/node_modules/rollup/dist/es/shared/node-entry.js:12123:15)[39m

@@ -1,0 +1,925 @@
+import { useState, useEffect, useCallback } from 'react';
+import { UserCircleIcon, DocumeNDArrowUpIcon, CheckCircleIcon, XCircleIcon, ClockIcon, BanknotesIcon, CloudArrowUpIcon, DocumentTextIcon, IdentificationIcon, AcademicCapIcon, BuildingLibraryIcon } from '@heroicons/react/24/outline';
+import { uploadDocument, getTrainerProfile } from '../../services/trainerService';
+
+const TrainerProfile = () => {
+    const [activeTab, setActiveTab] = useState('details');
+    const [profile, setProfile] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [uploadingDoc, setUploadingDoc] = useState(null);
+    const [draggedOver, setDraggedOver] = useState(null);
+
+    useEffect(() => {
+        const fetchProfile = async () => {
+            try {
+                const response = await getTrainerProfile();
+                if (response.data) {
+                    const data = response.data;
+                    setProfile(data);
+
+                    // Populate documents state
+                    if (data.documents) {
+                        setDocuments({
+                            aadharFront: data.documents.aadhar?.front ? {
+                                url: data.documents.aadhar.front,
+                                name: 'Aadhar Front',
+                                status: data.documents.aadhar.verified ? 'Verified' : 'Pending'
+                            } : null,
+                            aadharBack: data.documents.aadhar?.back ? {
+                                url: data.documents.aadhar.back,
+                                name: 'Aadhar Back',
+                                status: data.documents.aadhar.verified ? 'Verified' : 'Pending'
+                            } : null,
+                            panFront: data.documents.pan?.file ? {
+                                url: data.documents.pan.file,
+                                name: 'PAN Card',
+                                status: data.documents.pan.verified ? 'Verified' : 'Pending'
+                            } : null,
+                            degreeCertificate: data.documents.degreeCertificate?.file ? {
+                                url: data.documents.degreeCertificate.file,
+                                name: 'Degree Certificate',
+                                status: data.documents.degreeCertificate.verified ? 'Verified' : 'Pending'
+                            } : null,
+                            bankDocument: data.documents.bank?.passbook ? {
+                                url: data.documents.bank.passbook,
+                                name: 'Bank Document',
+                                status: data.documents.bank.verified ? 'Verified' : 'Pending'
+                            } : null,
+                        });
+
+                        // Populate bank details
+                        if (data.documents.bank) {
+                            setBankDetails({
+                                accountNumber: data.documents.bank.accountNumber || '',
+                                bankName: data.documents.bank.branchName || '',
+                                ifscCode: data.documents.bank.ifscCode || ''
+                            });
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching profile:', error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchProfile();
+    }, []);
+
+    // Document state
+    const [documents, setDocuments] = useState({
+        aadharFront: null,
+        aadharBack: null,
+        panFront: null,
+        degreeCertificate: null,
+        bankDocument: null,
+    });
+
+    // Bank details state
+    const [bankDetails, setBankDetails] = useState({
+        accountHolderName: '',
+        accountNumber: '',
+        bankName: '',
+        ifscCode: ''
+    });
+
+    // Bank validation state
+    const [bankValidation, setBankValidation] = useState({
+        accountHolderName: { valid: null, error: '' },
+        accountNumber: { valid: null, error: '', warning: '' },
+        bankName: { valid: null, error: '' },
+        ifscCode: { valid: null, error: '', verifying: false, bankInfo: null }
+    });
+
+    // Verify IFSC Code
+    const verifyIFSC = async (ifsc) => {
+        if (!ifsc || ifsc.length < 11) {
+            setBankValidation(prev => ({
+                ...prev,
+                ifscCode: { valid: null, error: '', verifying: false, bankInfo: null }
+            }));
+            return;
+        }
+
+        setBankValidation(prev => ({
+            ...prev,
+            ifscCode: { ...prev.ifscCode, verifying: true }
+        }));
+
+        try {
+            const response = await fetch(`https://ifsc.razorpay.com/${ifsc.toUpperCase()}`);
+
+            if (response.status === 404) {
+                setBankValidation(prev => ({
+                    ...prev,
+                    ifscCode: { valid: false, error: 'IFSC code not found', verifying: false, bankInfo: null }
+                }));
+                return;
+            }
+
+            if (!response.ok) {
+                setBankValidation(prev => ({
+                    ...prev,
+                    ifscCode: { valid: false, error: 'Unable to verify IFSC code', verifying: false, bankInfo: null }
+                }));
+                return;
+            }
+
+            const data = await response.json();
+
+            // Auto-fill bank name
+            setBankDetails(prev => ({
+                ...prev,
+                bankName: data.BANK
+            }));
+
+            setBankValidation(prev => ({
+                ...prev,
+                ifscCode: {
+                    valid: true,
+                    error: '',
+                    verifying: false,
+                    bankInfo: {
+                        bank: data.BANK,
+                        branch: data.BRANCH,
+                        city: data.CITY,
+                        state: data.STATE
+                    }
+                },
+                bankName: { valid: true, error: '' }  // Mark bank name as valid since it's auto-filled
+            }));
+        } catch (error) {
+            console.error('IFSC verification error:', error);
+            setBankValidation(prev => ({
+                ...prev,
+                ifscCode: { valid: false, error: 'Network error during verification', verifying: false, bankInfo: null }
+            }));
+        }
+    };
+
+    // Validate account number
+    const validateAccountNumber = (accountNumber) => {
+        if (!accountNumber) {
+            setBankValidation(prev => ({
+                ...prev,
+                accountNumber: { valid: null, error: '', warning: '' }
+            }));
+            return;
+        }
+
+        const cleaned = accountNumber.replace(/\s/g, '');
+
+        if (cleaned.length < 9 || cleaned.length > 18) {
+            setBankValidation(prev => ({
+                ...prev,
+                accountNumber: { valid: false, error: 'Must be 9-18 characters', warning: '' }
+            }));
+            return;
+        }
+
+        const alphanumericRegex = /^[A-Z0-9]+$/i;
+        if (!alphanumericRegex.test(cleaned)) {
+            setBankValidation(prev => ({
+                ...prev,
+                accountNumber: { valid: false, error: 'Only letters and numbers allowed', warning: '' }
+            }));
+            return;
+        }
+
+        const numericRegex = /^\d+$/;
+        if (!numericRegex.test(cleaned)) {
+            setBankValidation(prev => ({
+                ...prev,
+                accountNumber: { valid: true, error: '', warning: 'Alphanumeric account numbers are rare. Please verify.' }
+            }));
+            return;
+        }
+
+        setBankValidation(prev => ({
+            ...prev,
+            accountNumber: { valid: true, error: '', warning: '' }
+        }));
+    };
+
+    const handleBankDetailsChange = (e) => {
+        const { name, value } = e.target;
+        setBankDetails(prev => ({
+            ...prev,
+            [name]: value
+        }));
+
+        // Real-time validation
+        if (name === 'accountHolderName') {
+            if (value.trim().length === 0) {
+                setBankValidation(prev => ({
+                    ...prev,
+                    accountHolderName: { valid: null, error: '' }
+                }));
+            } else if (value.trim().length < 3) {
+                setBankValidation(prev => ({
+                    ...prev,
+                    accountHolderName: { valid: false, error: 'Name too short' }
+                }));
+            } else if (!/^[a-zA-Z\s.]+$/.test(value)) {
+                setBankValidation(prev => ({
+                    ...prev,
+                    accountHolderName: { valid: false, error: 'Only letters, spaces, and dots allowed' }
+                }));
+            } else {
+                setBankValidation(prev => ({
+                    ...prev,
+                    accountHolderName: { valid: true, error: '' }
+                }));
+            }
+        } else if (name === 'ifscCode') {
+            if (value.length === 11) {
+                verifyIFSC(value);
+            } else {
+                setBankValidation(prev => ({
+                    ...prev,
+                    ifscCode: { valid: null, error: '', verifying: false, bankInfo: null }
+                }));
+            }
+        } else if (name === 'accountNumber') {
+            validateAccountNumber(value);
+        } else if (name === 'bankName') {
+            if (value.trim().length === 0) {
+                setBankValidation(prev => ({
+                    ...prev,
+                    bankName: { valid: null, error: '' }
+                }));
+            } else if (value.trim().length < 3) {
+                setBankValidation(prev => ({
+                    ...prev,
+                    bankName: { valid: false, error: 'Bank name too short' }
+                }));
+            } else {
+                setBankValidation(prev => ({
+                    ...prev,
+                    bankName: { valid: true, error: '' }
+                }));
+            }
+        }
+    };
+
+    const handleFileUpload = async (file, docType) => {
+        if (!file) return;
+
+        setUploadingDoc(docType);
+
+        // Map frontend doc types to backend expected types
+        let backendDocType = docType;
+        if (docType === 'aadharFront') backendDocType = 'aadhar_front';
+        if (docType === 'aadharBack') backendDocType = 'aadhar_back';
+        if (docType === 'panFront') backendDocType = 'pan';
+        if (docType === 'bankDocument') backendDocType = 'bank_passbook';
+
+        const formData = new FormData();
+        formData.append('document', file);
+        formData.append('documentType', backendDocType);
+
+        // Add bank details if it's bank document
+        if (docType === 'bankDocument') {
+            formData.append('accountHolderName', bankDetails.accountHolderName);
+            formData.append('accountNumber', bankDetails.accountNumber);
+            formData.append('bankName', bankDetails.bankName);
+            formData.append('ifscCode', bankDetails.ifscCode);
+        }
+
+        try {
+            const response = await uploadDocument(formData);
+
+            if (response.success) {
+                // Update local state with uploaded document
+                const fileUrl = URL.createObjectURL(file);
+                setDocuments(prev => ({
+                    ...prev,
+                    [docType]: {
+                        file,
+                        url: fileUrl,
+                        name: file.name,
+                        uploadDate: new Date().toISOString().split('T')[0],
+                        status: response.data.verificationStatus
+                    }
+                }));
+            } else {
+                alert('Failed to upload document: ' + (response.message || 'Unknown error'));
+            }
+        } catch (error) {
+            console.error('Error uploading document:', error);
+            alert('Error uploading document');
+        } finally {
+            setUploadingDoc(null);
+        }
+    };
+
+    const handleDrop = useCallback((e, docType) => {
+        e.preventDefault();
+        setDraggedOver(null);
+        const file = e.dataTransfer.files[0];
+        if (file) {
+            handleFileUpload(file, docType);
+        }
+    }, []);
+
+    const handleDragOver = useCallback((e, docType) => {
+        e.preventDefault();
+        setDraggedOver(docType);
+    }, []);
+
+    const handleDragLeave = useCallback(() => {
+        setDraggedOver(null);
+    }, []);
+
+    // Document configuration
+    const documentConfigs = [
+        { key: 'aadharFront', title: 'Aadhar Card (Front)', icon: IdentificationIcon, color: 'from-blue-500 to-cyan-500' },
+        { key: 'aadharBack', title: 'Aadhar Card (Back)', icon: IdentificationIcon, color: 'from-blue-500 to-cyan-500' },
+        { key: 'panFront', title: 'PAN Card', icon: DocumentTextIcon, color: 'from-purple-500 to-pink-500' },
+        { key: 'degreeCertificate', title: 'Degree Certificate', icon: AcademicCapIcon, color: 'from-green-500 to-emerald-500' },
+        { key: 'bankDocument', title: 'Bank Document', icon: BuildingLibraryIcon, color: 'from-orange-500 to-red-500' },
+    ];
+
+    const getStatusBadge = (status) => {
+        switch (status) {
+            case 'Verified':
+                return (
+                    <div className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-green-500/10 to-emerald-500/10 border border-green-500/20 rounded-full">
+                        <CheckCircleIcon className="h-4 w-4 text-green-600" />
+                        <span className="text-xs font-semibold text-green-700">Verified</span>
+                    </div>
+                );
+            case 'Rejected':
+                return (
+                    <div className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-red-500/10 to-pink-500/10 border border-red-500/20 rounded-full">
+                        <XCircleIcon className="h-4 w-4 text-red-600" />
+                        <span className="text-xs font-semibold text-red-700">Rejected</span>
+                    </div>
+                );
+            default:
+                return (
+                    <div className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-amber-500/10 to-yellow-500/10 border border-amber-500/20 rounded-full animate-pulse">
+                        <ClockIcon className="h-4 w-4 text-amber-600" />
+                        <span className="text-xs font-semibold text-amber-700">Pending</span>
+                    </div>
+                );
+        }
+    };
+
+    return (
+        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 px-3 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24 sm:pb-8">
+            {/* Header */}
+            <div className="mb-8">
+                <div className="flex items-center gap-3">
+                    <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
+                        <UserCircleIcon className="h-7 w-7 text-white" />
+                    </div>
+                    <div>
+                        <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
+                            My Profile
+                        </h1>
+                        <p className="text-sm text-gray-600 mt-0.5">Manage your documents and information</p>
+                    </div>
+                </div>
+            </div>
+
+            {/* Tabs */}
+            <div className="mb-8">
+                <div className="bg-white/60 backdrop-blur-xl rounded-2xl p-1.5 shadow-lg border border-white/20 inline-flex">
+                    <button
+                        onClick={() => setActiveTab('details')}
+                        className={`${activeTab === 'details'
+                            ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg'
+                            : 'text-gray-600 hover:text-gray-900'
+                            } px-6 py-2.5 rounded-xl font-medium text-sm transition-all duration-300`}
+                    >
+                        Details
+                    </button>
+                    <button
+                        onClick={() => setActiveTab('documents')}
+                        className={`${activeTab === 'documents'
+                            ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg'
+                            : 'text-gray-600 hover:text-gray-900'
+                            } px-6 py-2.5 rounded-xl font-medium text-sm transition-all duration-300`}
+                    >
+                        Documents
+                    </button>
+                </div>
+            </div>
+
+            {/* Content */}
+            {activeTab === 'details' ? (
+                <div className="bg-white/60 backdrop-blur-xl rounded-3xl shadow-xl border border-white/20 overflow-hidden">
+                    <div className="px-6 py-5 border-b border-gray-200/50 bg-gradient-to-r from-indigo-500/5 to-purple-500/5">
+                        <h3 className="text-lg font-bold text-gray-900">Personal Information</h3>
+                    </div>
+                    <div className="p-6">
+                        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div className="p-4 rounded-xl bg-gradient-to-br from-gray-50 to-gray-100/50 border border-gray-200/50">
+                                <dt className="text-sm font-medium text-gray-500 mb-2">Full Name</dt>
+                                <dd className="text-base font-semibold text-gray-900">{profile?.name || 'N/A'}</dd>
+                            </div>
+                            <div className="p-4 rounded-xl bg-gradient-to-br from-gray-50 to-gray-100/50 border border-gray-200/50">
+                                <dt className="text-sm font-medium text-gray-500 mb-2">Email</dt>
+                                <dd className="text-base font-semibold text-gray-900">{profile?.email || 'N/A'}</dd>
+                            </div>
+                            <div className="p-4 rounded-xl bg-gradient-to-br from-gray-50 to-gray-100/50 border border-gray-200/50">
+                                <dt className="text-sm font-medium text-gray-500 mb-2">Phone</dt>
+                                <dd className="text-base font-semibold text-gray-900">{profile?.phone || 'N/A'}</dd>
+                            </div>
+                            <div className="p-4 rounded-xl bg-gradient-to-br from-gray-50 to-gray-100/50 border border-gray-200/50">
+                                <dt className="text-sm font-medium text-gray-500 mb-2">Specialization</dt>
+                                <dd className="text-base font-semibold text-gray-900">{profile?.specialization || 'N/A'}</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+            ) : (
+                <div className="space-y-8">
+                    {/* Document Cards Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {documentConfigs.map((config) => {
+                            const doc = documents[config.key];
+                            const isUploading = uploadingDoc === config.key;
+                            const isDragging = draggedOver === config.key;
+                            const Icon = config.icon;
+
+                            return (
+                                <div
+                                    key={config.key}
+                                    onDrop={(e) => handleDrop(e, config.key)}
+                                    onDragOver={(e) => handleDragOver(e, config.key)}
+                                    onDragLeave={handleDragLeave}
+                                    className={`group relative bg-white/60 backdrop-blur-xl rounded-3xl border-2 transition-all duration-300 hover:shadow-2xl hover:scale-[1.02] ${isDragging
+                                        ? 'border-indigo-500 shadow-2xl scale-[1.02] bg-indigo-50/50'
+                                        : doc
+                                            ? 'border-white/20 shadow-lg'
+                                            : 'border-dashed border-gray-300 shadow-md hover:border-indigo-400'
+                                        }`}
+                                >
+                                    {/* Gradient Top Bar */}
+                                    <div className={`h-2 rounded-t-3xl bg-gradient-to-r ${config.color}`} />
+
+                                    <div className="p-6">
+                                        {/* Header */}
+                                        <div className="flex items-start justify-between mb-4">
+                                            <div className="flex items-center gap-3">
+                                                <div className={`h-12 w-12 rounded-2xl bg-gradient-to-br ${config.color} flex items-center justify-center shadow-lg`}>
+                                                    <Icon className="h-6 w-6 text-white" />
+                                                </div>
+                                                <div>
+                                                    <h3 className="font-bold text-gray-900 text-sm">{config.title}</h3>
+                                                    {doc && (
+                                                        <p className="text-xs text-gray-500 mt-0.5 truncate max-w-[140px]">
+                                                            {doc.name}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            {doc && getStatusBadge(doc.status)}
+                                        </div>
+
+                                        {/* Content Area */}
+                                        {doc ? (
+                                            <div className="space-y-4">
+                                                {/* Preview */}
+                                                <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-gray-100 border border-gray-200/50 group">
+                                                    <img
+                                                        src={doc.url}
+                                                        alt={config.title}
+                                                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                                    />
+                                                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                                                </div>
+
+                                                {/* Change Button */}
+                                                <label className="block cursor-pointer">
+                                                    <div className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-medium text-sm hover:shadow-lg transition-all duration-300 hover:scale-[1.02]">
+                                                        <CloudArrowUpIcon className="h-5 w-5" />
+                                                        <span>Change</span>
+                                                    </div>
+                                                    <input
+                                                        type="file"
+                                                        accept="image/*,application/pdf"
+                                                        className="hidden"
+                                                        onChange={(e) => handleFileUpload(e.target.files[0], config.key)}
+                                                    />
+                                                </label>
+                                            </div>
+                                        ) : (
+                                            <div className="space-y-4">
+                                                {/* Drop Zone */}
+                                                <div className={`relative aspect-[4/3] rounded-2xl border-2 border-dashed flex flex-col items-center justify-center transition-all duration-300 ${isDragging
+                                                    ? 'border-indigo-500 bg-indigo-50/50'
+                                                    : 'border-gray-300 bg-gray-50/50 hover:border-indigo-400 hover:bg-indigo-50/30'
+                                                    }`}>
+                                                    {isUploading ? (
+                                                        <div className="flex flex-col items-center gap-3">
+                                                            <div className="animate-spin rounded-full h-12 w-12 border-4 border-indigo-200 border-t-indigo-600" />
+                                                            <p className="text-sm font-medium text-indigo-600">Uploading...</p>
+                                                        </div>
+                                                    ) : (
+                                                        <>
+                                                            <CloudArrowUpIcon className={`h-16 w-16 mb-3 transition-colors duration-300 ${isDragging ? 'text-indigo-600' : 'text-gray-400'
+                                                                }`} />
+                                                            <p className={`text-sm font-medium transition-colors duration-300 ${isDragging ? 'text-indigo-600' : 'text-gray-600'
+                                                                }`}>
+                                                                {isDragging ? 'Drop to upload' : 'Drop file here'}
+                                                            </p>
+                                                            <p className="text-xs text-gray-400 mt-1">or click below</p>
+                                                        </>
+                                                    )}
+                                                </div>
+
+                                                {/* Upload Button */}
+                                                {!isUploading && (
+                                                    <label className="block cursor-pointer">
+                                                        <div className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-medium text-sm hover:shadow-lg transition-all duration-300 hover:scale-[1.02]">
+                                                            <DocumeNDArrowUpIcon className="h-5 w-5" />
+                                                            <span>Select File</span>
+                                                        </div>
+                                                        <input
+                                                            type="file"
+                                                            accept="image/*,application/pdf"
+                                                            className="hidden"
+                                                            onChange={(e) => handleFileUpload(e.target.files[0], config.key)}
+                                                        />
+                                                    </label>
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    {/* Bank Details Section - Only show if bank document is uploaded or being uploaded */}
+                    {documents.bankDocument && (
+                        <div className="bg-white/60 backdrop-blur-xl rounded-3xl shadow-xl border border-white/20 overflow-hidden">
+                            <div className="px-6 py-5 border-b border-gray-200/50 bg-gradient-to-r from-orange-500/5 to-red-500/5">
+                                <div className="flex items-center gap-3">
+                                    <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center shadow-lg">
+                                        <BanknotesIcon className="h-6 w-6 text-white" />
+                                    </div>
+                                    <h3 className="text-lg font-bold text-gray-900">Bank Details</h3>
+                                </div>
+                            </div>
+                            <div className="p-6 space-y-6">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                                    {/* Account Holder Name */}
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">Account Holder Name</label>
+                                        <div className="relative">
+                                            <input
+                                                type="text"
+                                                name="accountHolderName"
+                                                value={bankDetails.accountHolderName}
+                                                onChange={handleBankDetailsChange}
+                                                placeholder="Enter full name"
+                                                className={`w-full px-4 py-3 rounded-xl border transition-all duration-200 bg-white/50 backdrop-blur-sm pr-12 ${bankValidation.accountHolderName.valid === true
+                                                    ? 'border-green-500 focus:ring-2 focus:ring-green-500'
+                                                    : bankValidation.accountHolderName.valid === false
+                                                        ? 'border-red-500 focus:ring-2 focus:ring-red-500'
+                                                        : 'border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent'
+                                                    }`}
+                                            />
+                                            {bankValidation.accountHolderName.valid === true && (
+                                                <CheckCircleIcon className="absolute right-3 top-3.5 h-6 w-6 text-green-600" />
+                                            )}
+                                            {bankValidation.accountHolderName.valid === false && (
+                                                <XCircleIcon className="absolute right-3 top-3.5 h-6 w-6 text-red-600" />
+                                            )}
+                                        </div>
+                                        {bankValidation.accountHolderName.error && (
+                                            <p className="mt-1.5 text-xs text-red-600 font-medium flex items-center gap-1">
+                                                <XCircleIcon className="h-3.5 w-3.5" />
+                                                {bankValidation.accountHolderName.error}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    {/* Account Number */}
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">Account Number</label>
+                                        <div className="relative">
+                                            <input
+                                                type="text"
+                                                name="accountNumber"
+                                                value={bankDetails.accountNumber}
+                                                onChange={handleBankDetailsChange}
+                                                placeholder="Enter account number"
+                                                className={`w-full px-4 py-3 rounded-xl border transition-all duration-200 bg-white/50 backdrop-blur-sm pr-12 ${bankValidation.accountNumber.valid === true
+                                                    ? 'border-green-500 focus:ring-2 focus:ring-green-500'
+                                                    : bankValidation.accountNumber.valid === false
+                                                        ? 'border-red-500 focus:ring-2 focus:ring-red-500'
+                                                        : 'border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent'
+                                                    }`}
+                                            />
+                                            {bankValidation.accountNumber.valid === true && (
+                                                <CheckCircleIcon className="absolute right-3 top-3.5 h-6 w-6 text-green-600" />
+                                            )}
+                                            {bankValidation.accountNumber.valid === false && (
+                                                <XCircleIcon className="absolute right-3 top-3.5 h-6 w-6 text-red-600" />
+                                            )}
+                                        </div>
+                                        {bankValidation.accountNumber.error && (
+                                            <p className="mt-1.5 text-xs text-red-600 font-medium flex items-center gap-1">
+                                                <XCircleIcon className="h-3.5 w-3.5" />
+                                                {bankValidation.accountNumber.error}
+                                            </p>
+                                        )}
+                                        {bankValidation.accountNumber.warning && (
+                                            <p className="mt-1.5 text-xs text-amber-600 font-medium flex items-center gap-1">
+                                                <ClockIcon className="h-3.5 w-3.5" />
+                                                {bankValidation.accountNumber.warning}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    {/* IFSC Code */}
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">IFSC Code</label>
+                                        <div className="relative">
+                                            <input
+                                                type="text"
+                                                name="ifscCode"
+                                                value={bankDetails.ifscCode}
+                                                onChange={handleBankDetailsChange}
+                                                placeholder="Enter IFSC code"
+                                                maxLength={11}
+                                                className={`w-full px-4 py-3 rounded-xl border transition-all duration-200 bg-white/50 backdrop-blur-sm pr-12 uppercase ${bankValidation.ifscCode.valid === true
+                                                    ? 'border-green-500 focus:ring-2 focus:ring-green-500'
+                                                    : bankValidation.ifscCode.valid === false
+                                                        ? 'border-red-500 focus:ring-2 focus:ring-red-500'
+                                                        : 'border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent'
+                                                    }`}
+                                            />
+                                            {bankValidation.ifscCode.verifying && (
+                                                <div className="absolute right-3 top-3.5">
+                                                    <div className="animate-spin rounded-full h-6 w-6 border-2 border-indigo-200 border-t-indigo-600" />
+                                                </div>
+                                            )}
+                                            {!bankValidation.ifscCode.verifying && bankValidation.ifscCode.valid === true && (
+                                                <CheckCircleIcon className="absolute right-3 top-3.5 h-6 w-6 text-green-600" />
+                                            )}
+                                            {!bankValidation.ifscCode.verifying && bankValidation.ifscCode.valid === false && (
+                                                <XCircleIcon className="absolute right-3 top-3.5 h-6 w-6 text-red-600" />
+                                            )}
+                                        </div>
+                                        {bankValidation.ifscCode.error && (
+                                            <p className="mt-1.5 text-xs text-red-600 font-medium flex items-center gap-1">
+                                                <XCircleIcon className="h-3.5 w-3.5" />
+                                                {bankValidation.ifscCode.error}
+                                            </p>
+                                        )}
+                                        {bankValidation.ifscCode.bankInfo && (
+                                            <div className="mt-2 p-3 bg-green-50 border border-green-200 rounded-lg">
+                                                <p className="text-xs font-semibold text-green-900 mb-1">✓ Verified</p>
+                                                <p className="text-xs text-green-700">
+                                                    <span className="font-medium">{bankValidation.ifscCode.bankInfo.branch}</span>
+                                                    <br />
+                                                    {bankValidation.ifscCode.bankInfo.city}, {bankValidation.ifscCode.bankInfo.state}
+                                                </p>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Bank Name */}
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">Bank Name</label>
+                                        <div className="relative">
+                                            <input
+                                                type="text"
+                                                name="bankName"
+                                                value={bankDetails.bankName}
+                                                onChange={handleBankDetailsChange}
+                                                placeholder="Auto-filled from IFSC"
+                                                className={`w-full px-4 py-3 rounded-xl border transition-all duration-200 bg-white/50 backdrop-blur-sm pr-12 ${bankValidation.bankName.valid === true
+                                                    ? 'border-green-500 focus:ring-2 focus:ring-green-500'
+                                                    : bankValidation.bankName.valid === false
+                                                        ? 'border-red-500 focus:ring-2 focus:ring-red-500'
+                                                        : 'border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent'
+                                                    }`}
+                                            />
+                                            {bankValidation.bankName.valid === true && (
+                                                <CheckCircleIcon className="absolute right-3 top-3.5 h-6 w-6 text-green-600" />
+                                            )}
+                                            {bankValidation.bankName.valid === false && (
+                                                <XCircleIcon className="absolute right-3 top-3.5 h-6 w-6 text-red-600" />
+                                            )}
+                                        </div>
+                                        <div className="flex flex-col items-center gap-3">
+                                            <div className="animate-spin rounded-full h-12 w-12 border-4 border-indigo-200 border-t-indigo-600" />
+                                            <p className="text-sm font-medium text-indigo-600">Uploading...</p>
+                                        </div>
+                                        ) : (
+                                        <>
+                                            <CloudArrowUpIcon className={`h-16 w-16 mb-3 transition-colors duration-300 ${isDragging ? 'text-indigo-600' : 'text-gray-400'
+                                                }`} />
+                                            <p className={`text-sm font-medium transition-colors duration-300 ${isDragging ? 'text-indigo-600' : 'text-gray-600'
+                                                }`}>
+                                                {isDragging ? 'Drop to upload' : 'Drop file here'}
+                                            </p>
+                                            <p className="text-xs text-gray-400 mt-1">or click below</p>
+                                        </>
+                                                    )}
+                                    </div>
+
+                                    {/* Upload Button */}
+                                    {!isUploading && (
+                                        <label className="block cursor-pointer">
+                                            <div className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-medium text-sm hover:shadow-lg transition-all duration-300 hover:scale-[1.02]">
+                                                <DocumeNDArrowUpIcon className="h-5 w-5" />
+                                                <span>Select File</span>
+                                            </div>
+                                            <input
+                                                type="file"
+                                                accept="image/*,application/pdf"
+                                                className="hidden"
+                                                onChange={(e) => handleFileUpload(e.target.files[0], config.key)}
+                                            />
+                                        </label>
+                                    )}
+                                </div>
+                                        )}
+                            </div>
+                        </div>
+                    );
+                        })}
+                </div>
+
+                    {/* Bank Details Section - Only show if bank document is uploaded or being uploaded */}
+            {documents.bankDocument && (
+                <div className="bg-white/60 backdrop-blur-xl rounded-3xl shadow-xl border border-white/20 overflow-hidden">
+                    <div className="px-6 py-5 border-b border-gray-200/50 bg-gradient-to-r from-orange-500/5 to-red-500/5">
+                        <div className="flex items-center gap-3">
+                            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center shadow-lg">
+                                <BanknotesIcon className="h-6 w-6 text-white" />
+                            </div>
+                            <h3 className="text-lg font-bold text-gray-900">Bank Details</h3>
+                        </div>
+                    </div>
+                    <div className="p-6 space-y-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                            {/* Account Holder Name */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">Account Holder Name</label>
+                                <div className="relative">
+                                    <input
+                                        type="text"
+                                        name="accountHolderName"
+                                        value={bankDetails.accountHolderName}
+                                        onChange={handleBankDetailsChange}
+                                        placeholder="Enter full name"
+                                        className={`w-full px-4 py-3 rounded-xl border transition-all duration-200 bg-white/50 backdrop-blur-sm pr-12 ${bankValidation.accountHolderName.valid === true
+                                            ? 'border-green-500 focus:ring-2 focus:ring-green-500'
+                                            : bankValidation.accountHolderName.valid === false
+                                                ? 'border-red-500 focus:ring-2 focus:ring-red-500'
+                                                : 'border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent'
+                                            }`}
+                                    />
+                                    {bankValidation.accountHolderName.valid === true && (
+                                        <CheckCircleIcon className="absolute right-3 top-3.5 h-6 w-6 text-green-600" />
+                                    )}
+                                    {bankValidation.accountHolderName.valid === false && (
+                                        <XCircleIcon className="absolute right-3 top-3.5 h-6 w-6 text-red-600" />
+                                    )}
+                                </div>
+                                {bankValidation.accountHolderName.error && (
+                                    <p className="mt-1.5 text-xs text-red-600 font-medium flex items-center gap-1">
+                                        <XCircleIcon className="h-3.5 w-3.5" />
+                                        {bankValidation.accountHolderName.error}
+                                    </p>
+                                )}
+                            </div>
+
+                            {/* Account Number */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">Account Number</label>
+                                <div className="relative">
+                                    <input
+                                        type="text"
+                                        name="accountNumber"
+                                        value={bankDetails.accountNumber}
+                                        onChange={handleBankDetailsChange}
+                                        placeholder="Enter account number"
+                                        className={`w-full px-4 py-3 rounded-xl border transition-all duration-200 bg-white/50 backdrop-blur-sm pr-12 ${bankValidation.accountNumber.valid === true
+                                            ? 'border-green-500 focus:ring-2 focus:ring-green-500'
+                                            : bankValidation.accountNumber.valid === false
+                                                ? 'border-red-500 focus:ring-2 focus:ring-red-500'
+                                                : 'border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent'
+                                            }`}
+                                    />
+                                    {bankValidation.accountNumber.valid === true && (
+                                        <CheckCircleIcon className="absolute right-3 top-3.5 h-6 w-6 text-green-600" />
+                                    )}
+                                    {bankValidation.accountNumber.valid === false && (
+                                        <XCircleIcon className="absolute right-3 top-3.5 h-6 w-6 text-red-600" />
+                                    )}
+                                </div>
+                                {bankValidation.accountNumber.error && (
+                                    <p className="mt-1.5 text-xs text-red-600 font-medium flex items-center gap-1">
+                                        <XCircleIcon className="h-3.5 w-3.5" />
+                                        {bankValidation.accountNumber.error}
+                                    </p>
+                                )}
+                                {bankValidation.accountNumber.warning && (
+                                    <p className="mt-1.5 text-xs text-amber-600 font-medium flex items-center gap-1">
+                                        <ClockIcon className="h-3.5 w-3.5" />
+                                        {bankValidation.accountNumber.warning}
+                                    </p>
+                                )}
+                            </div>
+
+                            {/* IFSC Code */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">IFSC Code</label>
+                                <div className="relative">
+                                    <input
+                                        type="text"
+                                        name="ifscCode"
+                                        value={bankDetails.ifscCode}
+                                        onChange={handleBankDetailsChange}
+                                        placeholder="Enter IFSC code"
+                                        maxLength={11}
+                                        className={`w-full px-4 py-3 rounded-xl border transition-all duration-200 bg-white/50 backdrop-blur-sm pr-12 uppercase ${bankValidation.ifscCode.valid === true
+                                            ? 'border-green-500 focus:ring-2 focus:ring-green-500'
+                                            : bankValidation.ifscCode.valid === false
+                                                ? 'border-red-500 focus:ring-2 focus:ring-red-500'
+                                                : 'border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent'
+                                            }`}
+                                    />
+                                    {bankValidation.ifscCode.verifying && (
+                                        <div className="absolute right-3 top-3.5">
+                                            <div className="animate-spin rounded-full h-6 w-6 border-2 border-indigo-200 border-t-indigo-600" />
+                                        </div>
+                                    )}
+                                    {!bankValidation.ifscCode.verifying && bankValidation.ifscCode.valid === true && (
+                                        <CheckCircleIcon className="absolute right-3 top-3.5 h-6 w-6 text-green-600" />
+                                    )}
+                                    {!bankValidation.ifscCode.verifying && bankValidation.ifscCode.valid === false && (
+                                        <XCircleIcon className="absolute right-3 top-3.5 h-6 w-6 text-red-600" />
+                                    )}
+                                </div>
+                                {bankValidation.ifscCode.error && (
+                                    <p className="mt-1.5 text-xs text-red-600 font-medium flex items-center gap-1">
+                                        <XCircleIcon className="h-3.5 w-3.5" />
+                                        {bankValidation.ifscCode.error}
+                                    </p>
+                                )}
+                                {bankValidation.ifscCode.bankInfo && (
+                                    <div className="mt-2 p-3 bg-green-50 border border-green-200 rounded-lg">
+                                        <p className="text-xs font-semibold text-green-900 mb-1">✓ Verified</p>
+                                        <p className="text-xs text-green-700">
+                                            <span className="font-medium">{bankValidation.ifscCode.bankInfo.branch}</span>
+                                            <br />
+                                            {bankValidation.ifscCode.bankInfo.city}, {bankValidation.ifscCode.bankInfo.state}
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Bank Name */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">Bank Name</label>
+                                <div className="relative">
+                                    <input
+                                        type="text"
+                                        name="bankName"
+                                        value={bankDetails.bankName}
+                                        onChange={handleBankDetailsChange}
+                                        placeholder="Auto-filled from IFSC"
+                                        className={`w-full px-4 py-3 rounded-xl border transition-all duration-200 bg-white/50 backdrop-blur-sm pr-12 ${bankValidation.bankName.valid === true
+                                            ? 'border-green-500 focus:ring-2 focus:ring-green-500'
+                                            : bankValidation.bankName.valid === false
+                                                ? 'border-red-500 focus:ring-2 focus:ring-red-500'
+                                                : 'border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent'
+                                            }`}
+                                    />
+                                    {bankValidation.bankName.valid === true && (
+                                        <CheckCircleIcon className="absolute right-3 top-3.5 h-6 w-6 text-green-600" />
+                                    )}
+                                    {bankValidation.bankName.valid === false && (
+                                        <XCircleIcon className="absolute right-3 top-3.5 h-6 w-6 text-red-600" />
+                                    )}
+                                </div>
+                                {bankValidation.bankName.error && (
+                                    <p className="mt-1.5 text-xs text-red-600 font-medium flex items-center gap-1">
+                                        <XCircleIcon className="h-3.5 w-3.5" />
+                                        {bankValidation.bankName.error}
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    )
+}
+        </div >
+    );
+};
+
+export default TrainerProfile;

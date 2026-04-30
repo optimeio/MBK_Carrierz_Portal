@@ -1,0 +1,16 @@
+{
+    "createdBy": "bcc198b6-661c-4477-8bd6-930b2a1bc388",
+    "schedules": [
+        {
+            "trainerId": "71d35f2d-af19-4347-a308-49536b52067e",
+            "companyId": 1,
+            "courseId": 1,
+            "collegeId": "8922d834-6219-442c-b317-5c0a093e2992",
+            "dayNumber": 1,
+            "scheduledDate": "2025-11-26",
+            "startTime": "09:00",
+            "endTime": "12:00",
+            "subject": "React Development"
+        }
+    ]
+}

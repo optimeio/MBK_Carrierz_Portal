@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aadhaar Selfie Verification</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="app-header">
+        <h1>Aadhaar Selfie Verification</h1>
+        <p>Secure face match between Aadhaar photo and live selfie.</p>
+      </header>
+
+      <ol class="steps" id="steps">
+        <li data-step="1" class="active">Upload Aadhaar</li>
+        <li data-step="2">Open Camera</li>
+        <li data-step="3">Align Face</li>
+        <li data-step="4">Capture Selfie</li>
+        <li data-step="5">Verify</li>
+        <li data-step="6">Result</li>
+      </ol>
+
+      <section class="panel-grid">
+        <section class="panel">
+          <h2>Step 1: Upload Aadhaar</h2>
+          <label class="upload-box" for="aadhaarInput">
+            <input id="aadhaarInput" type="file" accept="image/jpeg,image/png" />
+            <span>Choose Aadhaar image (JPG/PNG)</span>
+            <small>Max size: 5 MB</small>
+          </label>
+          <img id="aadhaarPreview" class="preview hidden" alt="Aadhaar preview" />
+        </section>
+
+        <section class="panel">
+          <h2>Step 2-4: Live Camera & Capture</h2>
+          <div class="camera-shell">
+            <video id="video" autoplay playsinline muted></video>
+            <div class="oval-guide" aria-hidden="true"></div>
+          </div>
+          <canvas id="captureCanvas" class="hidden"></canvas>
+          <div class="actions">
+            <button id="startCameraBtn" type="button">Open Front Camera</button>
+            <button id="captureBtn" type="button" disabled>Capture Selfie</button>
+            <button id="retakeBtn" type="button" disabled>Retake</button>
+          </div>
+          <img id="selfiePreview" class="preview hidden" alt="Selfie preview" />
+        </section>
+      </section>
+
+      <section class="panel verify-panel">
+        <h2>Step 5-6: Face Match Verification</h2>
+        <div class="actions">
+          <button id="verifyBtn" type="button" disabled>Verify Face</button>
+        </div>
+        <p id="statusText" class="status-text">Upload Aadhaar and capture selfie to continue.</p>
+        <div id="resultCard" class="result-card hidden">
+          <p>
+            Match Score:
+            <strong id="matchScoreValue">0%</strong>
+          </p>
+          <span id="statusBadge" class="badge">PENDING</span>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./faceMatch.js"></script>
+  </body>
+</html>

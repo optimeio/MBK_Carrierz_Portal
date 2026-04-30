@@ -1,0 +1,92 @@
+﻿Initializing Email Service with: {
+  host: 'smtp.gmail.com',
+  user: 'mbktechnology8@gmail.com',
+  passLength: 16
+}
+Running attendance validation unit tests...
+  - Parity: String ID vs ObjectId in schedule ... PASS
+  - Parity: ObjectId in request vs ObjectId in schedule ... PASS
+  - Parity: Populated object with _id vs ObjectId ... PASS
+  - Parity: Populated object with id vs ObjectId ... PASS
+  - Parity: dayNumber String vs Number ... PASS
+node : [OBS] {"ts":"2026-04-07T09:20:01.945Z","level
+":"warn","service":"attendance","component":"drive-s
+ync","correlationId":null,"stage":"validate_upload_a
+ccess","trainerId":"507f1f77bcf86cd799439013","docum
+entId":null,"scheduleId":"69d4cc412e0925078b2868e2",
+"attendanceId":null,"status":"auth_failure","attempt
+":null,"outcome":"forbidden","cleanupMode":null,"rea
+son":"Trainer Mismatch: 
+provided=507f1f77bcf86cd799439013, expected=507f1f77
+bcf86cd799439011","contextLabel":"UPLOAD_ACCESS_ERRO
+R"}
+At line:1 char:1
++ node "d:\Master V\M-server\tests\unit\attendance-v
+alidation.test.mjs" ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([OBS]  
+   {"ts":"20..._ACCESS_ERROR"}:String) [], RemoteE  
+  xception
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[OBS] {"ts":"2026-04-07T09:20:01.946Z","level":"warn
+","service":"attendance","component":"drive-sync","c
+orrelationId":null,"stage":"checkin_validation_rejec
+tion","trainerId":"507f1f77bcf86cd799439013","docume
+ntId":null,"scheduleId":"69d4cc412e0925078b2868e2","
+attendanceId":null,"status":"rejection","attempt":nu
+ll,"outcome":"denied","cleanupMode":null,"reason":"B
+RANCH=attendanceRoutes_validateAssignedScheduleUploa
+d;providedTrainer=507f1f77bcf86cd799439013;type=stri
+ng;expectedTrainer=507f1f77bcf86cd799439011;type=obj
+ect;providedCollege=507f1f77bcf86cd799439012;type=st
+ring;expectedCollege=507f1f77bcf86cd799439012;type=o
+bject;providedDay=5;type=number;expectedDay=5;type=n
+umber;rejectionEnum=TRAINER_MISMATCH","contextLabel"
+:"validateAssignedScheduleUpload"}
+  - Reject: Mismatched Trainer ID ... PASS
+  - Reject: Mismatched College ID ... PASS
+[OBS] {"ts":"2026-04-07T09:20:01.946Z","level":"warn
+","service":"attendance","component":"drive-sync","c
+orrelationId":null,"stage":"checkin_validation_rejec
+tion","trainerId":"507f1f77bcf86cd799439011","docume
+ntId":null,"scheduleId":"69d4cc412e0925078b2868e2","
+attendanceId":null,"status":"rejection","attempt":nu
+ll,"outcome":"denied","cleanupMode":null,"reason":"B
+RANCH=attendanceRoutes_validateAssignedScheduleUploa
+d_college;providedTrainer=507f1f77bcf86cd799439011;e
+xpectedTrainer=507f1f77bcf86cd799439011;providedColl
+ege=507f1f77bcf86cd799439014;type=string;expectedCol
+lege=507f1f77bcf86cd799439012;type=object;rejectionE
+num=COLLEGE_MISMATCH","contextLabel":"validateAssign
+edScheduleUpload"}
+[OBS] {"ts":"2026-04-07T09:20:01.946Z","level":"warn
+","service":"attendance","component":"drive-sync","c
+orrelationId":null,"stage":"checkin_validation_rejec
+tion","trainerId":"507f1f77bcf86cd799439011","docume
+ntId":null,"scheduleId":"69d4cc412e0925078b2868e2","
+attendanceId":null,"status":"rejection","attempt":nu
+ll,"outcome":"denied","cleanupMode":null,"reason":"B
+RANCH=attendanceRoutes_validateAssignedScheduleUploa
+d_day;providedTrainer=507f1f77bcf86cd799439011;provi
+dedDay=6;type=number;expectedDay=5;type=number;rejec
+tionEnum=DAY_MISMATCH","contextLabel":"validateAssig
+nedScheduleUpload"}
+[OBS] {"ts":"2026-04-07T09:20:01.946Z","level":"warn
+","service":"attendance","component":"drive-sync","c
+orrelationId":null,"stage":"validate_upload_access",
+"trainerId":"507f1f77bcf86cd799439011","documentId":
+null,"scheduleId":"69d4cc412e0925078b2868e2","attend
+anceId":null,"status":"day_failure","attempt":null,"
+outcome":"forbidden","cleanupMode":null,"reason":"Da
+y Mismatch: provided=6, 
+expected=5","contextLabel":"UPLOAD_ACCESS_ERROR"}
+  - Reject: Mismatched Day Number ... PASS
+  - Reject: Unassigned trainer in schedule ... PASS
+All attendance validation unit tests passed!
+(node:21088) [DEP0040] DeprecationWarning: The 
+`punycode` module is deprecated. Please use a 
+userland alternative instead.
+(Use `node --trace-deprecation ...` to show where 
+the warning was created)

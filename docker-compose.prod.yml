@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  # MongoDB Database
+  mongo:
+    image: mongo:latest
+    container_name: mbkcarrierz_mongo_prod
+    restart: always
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_ROOT_USER:-admin}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_ROOT_PASS:-password}
+    volumes:
+      - mongo_prod_data:/data/db
+    networks:
+      - portal-network
+
+  # Backend API
+  M-server:
+    image: optime2025/mbk-server-m:latest
+    container_name: mbkcarrierz_server_prod
+    restart: always
+    env_file:
+      - .env.production
+    depends_on:
+      - mongo
+    networks:
+      - portal-network
+
+  # Frontend App
+  M-client:
+    image: optime2025/mbk-client-m:latest
+    container_name: mbkcarrierz_client_prod
+    restart: always
+    env_file:
+      - .env.production
+    depends_on:
+      - M-server
+    networks:
+      - portal-network
+
+networks:
+  portal-network:
+    driver: bridge
+
+volumes:
+  mongo_prod_data:
