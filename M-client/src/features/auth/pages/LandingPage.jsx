@@ -143,12 +143,11 @@ const LandingPageContent = ({ initialLoginOpen = false }) => {
     const router = useRouter();
     const { currentUser, loading, setAuthUser } = useAuth();
     const [menuOpen, setMenuOpen] = useState(false);
-    const [loginModalOpen, setLoginModalOpen] = useState(false);
+    const [loginModalOpen, setLoginModalOpen] = useState(Boolean(initialLoginOpen));
 
     useEffect(() => {
+        // If prop was set to open login initially, clean up the URL query param without causing cascading renders
         if (initialLoginOpen) {
-            setLoginModalOpen(true);
-
             const url = new URL(window.location.href);
             url.searchParams.delete('login');
             const nextSearch = url.searchParams.toString();

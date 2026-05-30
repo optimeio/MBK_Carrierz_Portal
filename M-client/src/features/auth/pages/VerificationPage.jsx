@@ -9,19 +9,19 @@ import { API_BASE_URL } from '@/services/api'; // Ensure this matches your API c
 
 const { Title, Paragraph } = Typography;
 
+// Mock events for Calendar
+const events = [
+    { title: 'Test Event 1', date: new Date().toISOString().split('T')[0] },
+    { title: 'Test Event 2', date: new Date(Date.now() + 86400000).toISOString().split('T')[0] }
+];
+
+// Mock markers for Map
+const markers = [
+    { position: { lat: 20.5937, lng: 78.9629 }, title: 'India Center' }
+];
+
 const VerificationPage = () => {
     const [uploading, setUploading] = useState(false);
-
-    // Mock events for Calendar
-    const events = [
-        { title: 'Test Event 1', date: new Date().toISOString().split('T')[0] },
-        { title: 'Test Event 2', date: new Date(Date.now() + 86400000).toISOString().split('T')[0] }
-    ];
-
-    // Mock markers for Map
-    const markers = [
-        { position: { lat: 20.5937, lng: 78.9629 }, title: 'India Center' }
-    ];
 
     // Handle File Upload Verification
     const handleUpload = async (info) => {

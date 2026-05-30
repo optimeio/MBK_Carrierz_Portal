@@ -9,10 +9,6 @@ const AccouNDAntBankDetails = () => {
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
 
-    useEffect(() => {
-        fetchTrainers();
-    }, []);
-
     const fetchTrainers = async () => {
         try {
             setLoading(true);
@@ -28,6 +24,10 @@ const AccouNDAntBankDetails = () => {
             setLoading(false);
         }
     };
+
+    useEffect(() => {
+        fetchTrainers();
+    }, []);
 
     const filteredTrainers = trainers.filter(trainer => 
         trainer.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||

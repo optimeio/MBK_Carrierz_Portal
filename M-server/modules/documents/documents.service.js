@@ -685,62 +685,107 @@ const uploadTrainerDocumentFeed = async ({
     documentTypeCandidates: getTrainerDocumentTypeCandidates(normalizedDocType),
   });
 
-  const hierarchy = await ensureTrainerDocumentHierarchyLoader({
-    trainer,
-    persistTrainer: false,
-    syncExistingDocuments: true,
-  });
-  const trainerDriveFolder = hierarchy.trainerFolder;
-  const trainerDocumentsFolder = hierarchy.documentsFolder;
-  trainer.driveFolderId = trainerDriveFolder.id;
-  trainer.driveFolderName = trainerDriveFolder.name;
+  let fileLink;
+  let documentData;
+  let driveUpload = null;
+  let trainerDocumentsFolder = null;
+  let fixedDriveFileName = null;
 
-  const fixedDriveFileName = buildFixedTrainerDocumentFileNameLoader(
-    normalizedDocType,
-    resolvedMimeType,
-    file.originalname,
-  );
+  try {
+    const hierarchy = await ensureTrainerDocumentHierarchyLoader({
+      trainer,
+      persistTrainer: false,
+      syncExistingDocuments: true,
+    });
+    const trainerDriveFolder = hierarchy.trainerFolder;
+    trainerDocumentsFolder = hierarchy.documentsFolder;
+    trainer.driveFolderId = trainerDriveFolder.id;
+    trainer.driveFolderName = trainerDriveFolder.name;
 
-  const driveUpload = await uploadToDriveLoader({
-    fileBuffer: file.buffer,
-    mimeType: resolvedMimeType,
-    originalName: file.originalname,
-    folderId: trainerDocumentsFolder.id,
-    fileName: fixedDriveFileName,
-    replaceExistingFile: false,
-    cleanupDuplicateFiles: false,
-  });
+    fixedDriveFileName = buildFixedTrainerDocumentFileNameLoader(
+      normalizedDocType,
+      resolvedMimeType,
+      file.originalname,
+    );
 
-  const fileLink = driveUpload.fileUrl;
-  logUploadTelemetry("info", {
-    ...baseTelemetry,
-    stage: "drive_upload_succeeded",
-    trainerId: String(trainer._id),
-    documentType: normalizedDocType,
-    driveFileId: driveUpload.fileId,
-    status: "drive_upload",
-    outcome: "succeeded",
-    attempt: 1,
-  });
+    driveUpload = await uploadToDriveLoader({
+      fileBuffer: file.buffer,
+      mimeType: resolvedMimeType,
+      originalName: file.originalname,
+      folderId: trainerDocumentsFolder.id,
+      fileName: fixedDriveFileName,
+      replaceExistingFile: false,
+      cleanupDuplicateFiles: false,
+    });
+
+    fileLink = driveUpload.fileUrl;
+    logUploadTelemetry("info", {
+      ...baseTelemetry,
+      stage: "drive_upload_succeeded",
+      trainerId: String(trainer._id),
+      documentType: normalizedDocType,
+      driveFileId: driveUpload.fileId,
+      status: "drive_upload",
+      outcome: "succeeded",
+      attempt: 1,
+    });
+
+    documentData = {
+      trainerId: trainer._id,
+      documentType: normalizedDocType,
+      fileName: fixedDriveFileName,
+      filePath: fileLink,
+      driveFileId: driveUpload.fileId,
+      driveViewLink: driveUpload.webViewLink,
+      driveDownloadLink: driveUpload.downloadLink,
+      driveFolderId: trainerDocumentsFolder.id,
+      driveFolderName: trainerDocumentsFolder.name,
+      fileSize: file.size,
+      mimeType: resolvedMimeType,
+      verificationStatus: "PENDING",
+      verifiedAt: null,
+      verificationComment: null,
+    };
+  } catch (driveError) {
+    console.warn("Google Drive upload failed, falling back to local file storage:", driveError.message);
+    
+    const localFileName = `${trainer.trainerId || trainer._id}-${normalizedDocType}-${Date.now()}${path.extname(file?.originalname || "")}`;
+    const localUploadDir = path.resolve(process.cwd(), "uploads", "trainer-documents");
+    await fs.mkdir(localUploadDir, { recursive: true });
+    
+    await fs.writeFile(path.join(localUploadDir, localFileName), file.buffer);
+    fileLink = `/uploads/trainer-documents/${localFileName}`;
+
+    logUploadTelemetry("info", {
+      ...baseTelemetry,
+      stage: "local_fallback_succeeded",
+      trainerId: String(trainer._id),
+      documentType: normalizedDocType,
+      status: "local_fallback",
+      outcome: "succeeded",
+    });
+
+    documentData = {
+      trainerId: trainer._id,
+      documentType: normalizedDocType,
+      fileName: localFileName,
+      filePath: fileLink,
+      driveFileId: null,
+      driveViewLink: fileLink,
+      driveDownloadLink: fileLink,
+      driveFolderId: null,
+      driveFolderName: null,
+      fileSize: file.size,
+      mimeType: resolvedMimeType,
+      verificationStatus: "PENDING",
+      verifiedAt: null,
+      verificationComment: null,
+    };
+  }
+
   const previousDriveFileId = existingDoc?.driveFileId || null;
   const previousFilePath = existingDoc?.filePath || null;
 
-  const documentData = {
-    trainerId: trainer._id,
-    documentType: normalizedDocType,
-    fileName: fixedDriveFileName,
-    filePath: fileLink,
-    driveFileId: driveUpload.fileId,
-    driveViewLink: driveUpload.webViewLink,
-    driveDownloadLink: driveUpload.downloadLink,
-    driveFolderId: trainerDocumentsFolder.id,
-    driveFolderName: trainerDocumentsFolder.name,
-    fileSize: file.size,
-    mimeType: resolvedMimeType,
-    verificationStatus: "PENDING",
-    verifiedAt: null,
-    verificationComment: null,
-  };
 
   if (normalizedDocType === "passbook") {
     documentData.accountNumber = accountNumber;
@@ -820,29 +865,31 @@ const uploadTrainerDocumentFeed = async ({
       outcome: "succeeded",
     });
 
-    try {
-      await cleanupDuplicateDriveFilesByNameLoader({
-        folderId: trainerDocumentsFolder.id,
-        fileName: fixedDriveFileName,
-        keepFileId: driveUpload.fileId,
-      });
-    } catch (driveDuplicateCleanupError) {
-      logUploadTelemetry("warn", {
-        ...baseTelemetry,
-        stage: "drive_duplicate_cleanup_failed",
-        trainerId: String(trainer._id),
-        documentType: normalizedDocType,
-        driveFileId: driveUpload.fileId,
-        status: "cleanup",
-        outcome: "failed",
-        cleanupMode: "drive_duplicate",
-        reason: driveDuplicateCleanupError.message,
-      });
+    if (driveUpload) {
+      try {
+        await cleanupDuplicateDriveFilesByNameLoader({
+          folderId: trainerDocumentsFolder.id,
+          fileName: fixedDriveFileName,
+          keepFileId: driveUpload.fileId,
+        });
+      } catch (driveDuplicateCleanupError) {
+        logUploadTelemetry("warn", {
+          ...baseTelemetry,
+          stage: "drive_duplicate_cleanup_failed",
+          trainerId: String(trainer._id),
+          documentType: normalizedDocType,
+          driveFileId: driveUpload.fileId,
+          status: "cleanup",
+          outcome: "failed",
+          cleanupMode: "drive_duplicate",
+          reason: driveDuplicateCleanupError.message,
+        });
+      }
     }
 
     if (existingDoc) {
       try {
-        if (previousDriveFileId && previousDriveFileId !== driveUpload.fileId) {
+        if (previousDriveFileId && previousDriveFileId !== driveUpload?.fileId) {
           queueTrainerDocumentCleanupLoader({
             driveFileId: previousDriveFileId,
             contextLabel: "trainer-document-replaced",

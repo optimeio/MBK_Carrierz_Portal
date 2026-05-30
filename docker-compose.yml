@@ -4,7 +4,7 @@ services:
   # MongoDB Database
   mongo:
     image: mongo:latest
-    coNDAiner_name: mbkcarrierz_mongo
+    container_name: mbkcarrierz_mongo
     restart: always
     ports:
       - "27017:27017"
@@ -14,7 +14,7 @@ services:
   # Backend API
   M-server:
     build: ./M-server
-    coNDAiner_name: mbkcarrierz_M-server
+    container_name: mbkcarrierz_M-server
     restart: always
     ports:
       - "5000:5000"
@@ -28,7 +28,7 @@ services:
   # Frontend App
   M-client:
     build: ./M-client
-    coNDAiner_name: mbkcarrierz_M-client
+    container_name: mbkcarrierz_M-client
     restart: always
     ports:
       - "80:80"

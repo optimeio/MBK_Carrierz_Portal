@@ -89,79 +89,6 @@ export const AuthProvider = ({ children }) => {
         }
     }, []);
 
-    useEffect(() => {
-        // BroadcastChannel for tab synchronization
-        if (typeof window !== 'undefined' && typeof BroadcastChannel !== 'undefined' && !authChannelRef.current) {
-            authChannelRef.current = new BroadcastChannel('auth_channel');
-        }
-        const authChannel = authChannelRef.current;
-
-        if (authChannel) {
-            authChannel.onmessage = (event) => {
-                if (event.data.type === 'LOGOUT') {
-                    setUser(null);
-                    localStorage.removeItem('user');
-                    localStorage.removeItem('accessToken');
-                    clearApiCache();
-                    clearPortalDataBundle();
-                    resetPortalDataStore();
-                    clearPortalSessionCookies();
-                    if (window.location.pathname !== '/') {
-                        router.replace('/');
-                    }
-                } else if (event.data.type === 'LOGIN') {
-                    const storedUser = localStorage.getItem('user');
-                    if (storedUser) {
-                        const normalizedUser = normalizeAuthUser(JSON.parse(storedUser));
-                        if (localStorage.getItem('accessToken')) {
-                            setUser(normalizedUser);
-                            persistPortalSessionCookies(normalizedUser);
-                        } else {
-                            setUser(null);
-                            localStorage.removeItem('user');
-                            clearPortalSessionCookies();
-                        }
-                    }
-                }
-            };
-        }
-
-        // Check for stored session
-        const storedUser = localStorage.getItem('user');
-        if (storedUser) {
-            try {
-                const parsedUser = JSON.parse(storedUser);
-                const normalizedUser = normalizeAuthUser(parsedUser);
-                if (localStorage.getItem('accessToken')) {
-                    setUser(normalizedUser);
-                    persistPortalSessionCookies(normalizedUser);
-                    verifyBackendSession(normalizedUser);
-                } else {
-                    setUser(null);
-                    localStorage.removeItem('user');
-                    clearPortalSessionCookies();
-                }
-            } catch (error) {
-                console.error('Failed to parse stored user:', error);
-                localStorage.removeItem('user');
-                localStorage.removeItem('accessToken');
-                clearPortalSessionCookies();
-            }
-        } else {
-            clearPortalSessionCookies();
-        }
-
-        setLoading(false);
-
-        return () => {
-            if (authChannelRef.current) {
-                authChannelRef.current.onmessage = null;
-                authChannelRef.current.close();
-                authChannelRef.current = null;
-            }
-        };
-    }, [router]);
-
     const verifyBackendSession = async (user) => {
         const accessToken = localStorage.getItem('accessToken');
         if (!accessToken) {
@@ -254,6 +181,79 @@ export const AuthProvider = ({ children }) => {
             console.warn("Session verification check failed", err);
         }
     };
+
+    useEffect(() => {
+        // BroadcastChannel for tab synchronization
+        if (typeof window !== 'undefined' && typeof BroadcastChannel !== 'undefined' && !authChannelRef.current) {
+            authChannelRef.current = new BroadcastChannel('auth_channel');
+        }
+        const authChannel = authChannelRef.current;
+
+        if (authChannel) {
+            authChannel.onmessage = (event) => {
+                if (event.data.type === 'LOGOUT') {
+                    setUser(null);
+                    localStorage.removeItem('user');
+                    localStorage.removeItem('accessToken');
+                    clearApiCache();
+                    clearPortalDataBundle();
+                    resetPortalDataStore();
+                    clearPortalSessionCookies();
+                    if (window.location.pathname !== '/') {
+                        router.replace('/');
+                    }
+                } else if (event.data.type === 'LOGIN') {
+                    const storedUser = localStorage.getItem('user');
+                    if (storedUser) {
+                        const normalizedUser = normalizeAuthUser(JSON.parse(storedUser));
+                        if (localStorage.getItem('accessToken')) {
+                            setUser(normalizedUser);
+                            persistPortalSessionCookies(normalizedUser);
+                        } else {
+                            setUser(null);
+                            localStorage.removeItem('user');
+                            clearPortalSessionCookies();
+                        }
+                    }
+                }
+            };
+        }
+
+        // Check for stored session
+        const storedUser = localStorage.getItem('user');
+        if (storedUser) {
+            try {
+                const parsedUser = JSON.parse(storedUser);
+                const normalizedUser = normalizeAuthUser(parsedUser);
+                if (localStorage.getItem('accessToken')) {
+                    setUser(normalizedUser);
+                    persistPortalSessionCookies(normalizedUser);
+                    verifyBackendSession(normalizedUser);
+                } else {
+                    setUser(null);
+                    localStorage.removeItem('user');
+                    clearPortalSessionCookies();
+                }
+            } catch (error) {
+                console.error('Failed to parse stored user:', error);
+                localStorage.removeItem('user');
+                localStorage.removeItem('accessToken');
+                clearPortalSessionCookies();
+            }
+        } else {
+            clearPortalSessionCookies();
+        }
+
+        setLoading(false);
+
+        return () => {
+            if (authChannelRef.current) {
+                authChannelRef.current.onmessage = null;
+                authChannelRef.current.close();
+                authChannelRef.current = null;
+            }
+        };
+    }, [router]);
 
     const login = useCallback(async (email, password, captcha, captchaToken) => {
         try {

@@ -16,6 +16,126 @@ function classNames(...classes) {
     return classes.filter(Boolean).join(' ');
 }
 
+const getDocumentUrl = (filePath) => {
+    if (!filePath) return null;
+    if (typeof filePath === 'string' && filePath.startsWith('http')) {
+        return filePath;
+    }
+    return `${FILE_BASE_URL}/${filePath.replace(/\\/g, '/')}`;
+};
+
+const getStatusBadge = (status) => {
+    const styles = {
+        'approved': 'bg-green-100 text-green-800 border-green-200',
+        'verified': 'bg-green-100 text-green-800 border-green-200',
+        'pending': 'bg-amber-100 text-amber-800 border-amber-200',
+        'rejected': 'bg-red-100 text-red-800 border-red-200'
+    };
+    const icons = {
+        'approved': CheckCircleIcon,
+        'verified': CheckCircleIcon,
+        'pending': ClockIcon,
+        'rejected': XCircleIcon
+    };
+    const Icon = icons[status] || ClockIcon;
+
+    return (
+        <span className={`inline-flex items-center px-2.5 py-0.5 border rounded-full text-xs font-semibold ${styles[status] || styles.pending}`}>
+            <Icon className="h-3.5 w-3.5 mr-1" />
+            {status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Pending'}
+        </span>
+    );
+};
+
+const DocumentCard = ({ title, icon: Icon, children, status }) => (
+    <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden mb-6">
+        <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-lg bg-white flex items-center justify-center border border-gray-200 shadow-sm text-indigo-600">
+                    <Icon className="h-6 w-6" />
+                </div>
+                <div>
+                    <h3 className="font-semibold text-gray-900">{title}</h3>
+                    <div className="flex mt-1">{getStatusBadge(status)}</div>
+                </div>
+            </div>
+        </div>
+        <div className="p-6">
+            {children}
+        </div>
+    </div>
+);
+
+const DocActionsForReal = ({ doc, handleVerifyDoc }) => {
+    if (!doc) return <p className="text-sm text-gray-400 italic">Not uploaded</p>;
+
+    return (
+        <div className="flex items-center justify-end gap-2 mt-4 pt-4 border-t border-gray-100">
+            <a 
+                href={doc.driveViewLink || getDocumentUrl(doc.filePath)} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                title="View"
+            >
+                <EyeIcon className="h-5 w-5" />
+            </a>
+            
+            {doc.verificationStatus === 'pending' && (
+                <>
+                    <button 
+                        onClick={() => handleVerifyDoc(doc._id, 'approved')}
+                        className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                        title="Approve"
+                    >
+                        <CheckCircleIcon className="h-5 w-5" />
+                    </button>
+                    <button 
+                        onClick={() => handleVerifyDoc(doc._id, 'rejected')}
+                        className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                        title="Reject"
+                    >
+                        <XCircleIcon className="h-5 w-5" />
+                    </button>
+                </>
+            )}
+            
+            <div className="ml-2">
+                {getStatusBadge(doc.verificationStatus)}
+            </div>
+        </div>
+    );
+};
+
+const DocPreview = ({ doc, label, handleVerifyDoc }) => (
+    <div className="flex-1 min-w-[200px] border-2 border-dashed border-gray-200 rounded-xl p-4 flex flex-col items-center justify-center min-h-[160px] relative group hover:border-indigo-300 transition-colors bg-gray-50/30">
+         <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 w-full text-left">{label}</p>
+         {doc ? (
+             <div className="w-full flex-1 flex flex-col items-center">
+                 {['image/jpeg', 'image/png', 'image/jpg'].includes(doc.mimeType) ? (
+                     <img 
+                         src={getDocumentUrl(doc.filePath)} 
+                         alt="Doc" 
+                         className="h-32 object-coNDAin rounded shadow-sm"
+                     />
+                 ) : (
+                     <DocumentTextIcon className="h-16 w-16 text-gray-400" />
+                 )}
+                 <div className="mt-2 text-center">
+                     <p className="text-xs font-medium text-gray-900 truncate max-w-[150px]">{doc.fileName}</p>
+                     <p className="text-[10px] text-gray-400">{(doc.fileSize / 1024).toFixed(0)} KB</p>
+                 </div>
+                 <DocActionsForReal doc={doc} handleVerifyDoc={handleVerifyDoc} />
+             </div>
+         ) : (
+             <div className="text-center text-gray-400">
+                 <ArrowDownTrayIcon className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                 <p className="text-sm">No document</p>
+             </div>
+         )}
+    </div>
+);
+
 const TrainerProfile = () => {
     useRenderCountDebug("AdminTrainerProfile");
     const { id } = useParams();
@@ -278,48 +398,7 @@ const TrainerProfile = () => {
         }
     };
 
-    const getStatusBadge = (status) => {
-        const styles = {
-            'approved': 'bg-green-100 text-green-800 border-green-200',
-            'verified': 'bg-green-100 text-green-800 border-green-200',
-            'pending': 'bg-amber-100 text-amber-800 border-amber-200',
-            'rejected': 'bg-red-100 text-red-800 border-red-200'
-        };
-        const icons = {
-            'approved': CheckCircleIcon,
-            'verified': CheckCircleIcon,
-            'pending': ClockIcon,
-            'rejected': XCircleIcon
-        };
-        const Icon = icons[status] || ClockIcon;
-
-        return (
-            <span className={`inline-flex items-center px-2.5 py-0.5 border rounded-full text-xs font-semibold ${styles[status] || styles.pending}`}>
-                <Icon className="h-3.5 w-3.5 mr-1" />
-                {status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Pending'}
-            </span>
-        );
-    };
-
     // Components
-    const DocumentCard = ({ title, icon: Icon, children, status }) => (
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden mb-6">
-            <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-lg bg-white flex items-center justify-center border border-gray-200 shadow-sm text-indigo-600">
-                        <Icon className="h-6 w-6" />
-                    </div>
-                    <div>
-                        <h3 className="font-semibold text-gray-900">{title}</h3>
-                        <div className="flex mt-1">{getStatusBadge(status)}</div>
-                    </div>
-                </div>
-            </div>
-            <div className="p-6">
-                {children}
-            </div>
-        </div>
-    );
 
     const DocActions = ({ doc }) => {
         // Since doc structure might vary slightly if coming from populated vs raw, 
@@ -407,83 +486,7 @@ const TrainerProfile = () => {
         return undefined;
     };
 
-    const getDocumentUrl = (filePath) => {
-        if (!filePath) return null;
-        if (typeof filePath === 'string' && filePath.startsWith('http')) {
-            return filePath;
-        }
-        return `${FILE_BASE_URL}/${filePath.replace(/\\/g, '/')}`;
-    };
 
-     const DocActionsForReal = ({ doc }) => {
-        if (!doc) return <p className="text-sm text-gray-400 italic">Not uploaded</p>;
-
-        return (
-            <div className="flex items-center justify-end gap-2 mt-4 pt-4 border-t border-gray-100">
-                <a 
-                    href={doc.driveViewLink || getDocumentUrl(doc.filePath)} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
-                    title="View"
-                >
-                    <EyeIcon className="h-5 w-5" />
-                </a>
-                
-                {doc.verificationStatus === 'pending' && (
-                    <>
-                        <button 
-                            onClick={() => handleVerifyDoc(doc._id, 'approved')}
-                            className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
-                            title="Approve"
-                        >
-                            <CheckCircleIcon className="h-5 w-5" />
-                        </button>
-                        <button 
-                            onClick={() => handleVerifyDoc(doc._id, 'rejected')}
-                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                            title="Reject"
-                        >
-                            <XCircleIcon className="h-5 w-5" />
-                        </button>
-                    </>
-                )}
-                
-                <div className="ml-2">
-                    {getStatusBadge(doc.verificationStatus)}
-                </div>
-            </div>
-        );
-    };
-
-    const DocPreview = ({ doc, label }) => (
-        <div className="flex-1 min-w-[200px] border-2 border-dashed border-gray-200 rounded-xl p-4 flex flex-col items-center justify-center min-h-[160px] relative group hover:border-indigo-300 transition-colors bg-gray-50/30">
-             <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 w-full text-left">{label}</p>
-             {doc ? (
-                 <div className="w-full flex-1 flex flex-col items-center">
-                     {['image/jpeg', 'image/png', 'image/jpg'].includes(doc.mimeType) ? (
-                         <img 
-                             src={getDocumentUrl(doc.filePath)} 
-                             alt="Doc" 
-                             className="h-32 object-coNDAin rounded shadow-sm"
-                         />
-                     ) : (
-                         <DocumentTextIcon className="h-16 w-16 text-gray-400" />
-                     )}
-                     <div className="mt-2 text-center">
-                         <p className="text-xs font-medium text-gray-900 truncate max-w-[150px]">{doc.fileName}</p>
-                         <p className="text-[10px] text-gray-400">{(doc.fileSize / 1024).toFixed(0)} KB</p>
-                     </div>
-                     <DocActionsForReal doc={doc} />
-                 </div>
-             ) : (
-                 <div className="text-center text-gray-400">
-                     <ArrowDownTrayIcon className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                     <p className="text-sm">No document</p>
-                 </div>
-             )}
-        </div>
-    );
 
 
     if (loading) {
@@ -622,36 +625,36 @@ const TrainerProfile = () => {
                         }
                     >
                         <div className="flex flex-col md:flex-row gap-6">
-                            <DocPreview doc={getDoc('aadhar_front')} label="Front Side" />
-                            <DocPreview doc={getDoc('aadhar_back')} label="Back Side" />
+                            <DocPreview doc={getDoc('aadhar_front')} label="Front Side" handleVerifyDoc={handleVerifyDoc} />
+                            <DocPreview doc={getDoc('aadhar_back')} label="Back Side" handleVerifyDoc={handleVerifyDoc} />
                         </div>
                     </DocumentCard>
 
                     {/* PAN */}
                     <DocumentCard title="PAN Card" icon={DocumentTextIcon} status={getDoc('pan_front')?.verificationStatus}>
                         <div className="flex flex-col md:flex-row gap-6">
-                            <DocPreview doc={getDoc('pan_front')} label="Front Side" />
+                            <DocPreview doc={getDoc('pan_front')} label="Front Side" handleVerifyDoc={handleVerifyDoc} />
                         </div>
                     </DocumentCard>
 
                     {/* Degree */}
                     <DocumentCard title="Degree Certificate" icon={AcademicCapIcon} status={getDoc('degree_certificate')?.verificationStatus}>
                         <div className="flex flex-col md:flex-row gap-6">
-                            <DocPreview doc={getDoc('degree_certificate')} label="Certificate File" />
+                            <DocPreview doc={getDoc('degree_certificate')} label="Certificate File" handleVerifyDoc={handleVerifyDoc} />
                         </div>
                     </DocumentCard>
 
                     {/* Resume */}
                     <DocumentCard title="Resume / CV" icon={FolderIcon} status={getDoc('resume')?.verificationStatus}>
                         <div className="flex flex-col md:flex-row gap-6">
-                            <DocPreview doc={getDoc('resume')} label="Resume File" />
+                            <DocPreview doc={getDoc('resume')} label="Resume File" handleVerifyDoc={handleVerifyDoc} />
                         </div>
                     </DocumentCard>
 
                     {/* Bank */}
                     <DocumentCard title="Bank Document" icon={BanknotesIcon} status={getDoc('bank_document')?.verificationStatus || getDoc('bank_passbook')?.verificationStatus}>
                         <div className="flex flex-col md:flex-row gap-6">
-                            <DocPreview doc={getDoc('bank_document') || getDoc('bank_passbook')} label="Passbook / Cheque" />
+                            <DocPreview doc={getDoc('bank_document') || getDoc('bank_passbook')} label="Passbook / Cheque" handleVerifyDoc={handleVerifyDoc} />
 
                             {/* Bank Details Text */}
                             {(getDoc('bank_document') || getDoc('bank_passbook')) && (

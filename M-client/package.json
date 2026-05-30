@@ -3,20 +3,22 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "scripts": {
+    "scripts": {
     "dev": "next dev",
-    "dev:webpack": "next dev --webpack",
+    "dev:webpack": "next dev",
     "dev:turbopack": "next dev --turbopack",
     "build": "next build",
-    "analyze": "set ANALYZE=true&& next build --webpack",
+    "build:static": "next build && next export",
+    "analyze": "set ANALYZE=true&& next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint src --ext .js,.jsx,.ts,.tsx",
     "test:unit": "node tests/unit/run-unit-tests.mjs",
     "routes:pdf": "node generate_role_api_routes_pdf.mjs",
     "nextjs:structure:pdf": "node generate_nextjs_folder_structure_pdf.mjs",
     "workflow:pdf": "node generate_end_to_end_workflow_pdf.mjs",
     "mbk-structure:pdf": "node generate_mbk_platform_structure_pdf.mjs"
   },
+
   "browserslist": [
     "last 2 Chrome versions",
     "last 2 Firefox versions",
@@ -28,6 +30,7 @@
     "@fullcalendar/interaction": "^6.1.20",
     "@fullcalendar/react": "^6.1.20",
     "@fullcalendar/timegrid": "^6.1.20",
+    "@fullcalendar/core": "^6.1.20",
     "@headlessui/react": "^2.2.9",
     "@heroicons/react": "^2.2.0",
     "@radix-ui/react-avatar": "^1.1.11",
@@ -45,6 +48,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
+    "dayjs": "^1.11.21",
     "emoji-picker-react": "^4.18.0",
     "firebase": "^12.6.0",
     "framer-motion": "^12.34.3",

@@ -1,3 +1,9 @@
+export async function generateStaticParams() {
+  // No dynamic params are pre‑rendered for static export.
+  // The page will still run the redirect at runtime when accessed.
+  return [];
+}
+
 import { redirect } from "next/navigation";
 
 export default async function LegacyCompaniesRedirectPage({ params }) {

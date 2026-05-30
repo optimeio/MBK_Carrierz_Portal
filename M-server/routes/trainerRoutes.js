@@ -146,26 +146,25 @@ const getCurrentNdaTemplate = async () => {
 };
 
 const ensureTrainerDriveFolder = async (trainer) => {
-  const hierarchy = await ensureTrainerDocumentHierarchy({
-    trainer,
-    persistTrainer: true,
-  });
+  try {
+    const hierarchy = await ensureTrainerDocumentHierarchy({
+      trainer,
+      persistTrainer: true,
+    });
 
-  return hierarchy.trainerFolder;
+    return hierarchy.trainerFolder;
+  } catch (error) {
+    console.warn("[GOOGLE-DRIVE] Folder creation failed but proceeding gracefully:", error.message);
+    return null;
+  }
 };
+
 
 const syncTrainerNdaAgreementPdfToDrive = async (trainer) => {
   if (!trainer?._id) {
     throw new Error("Trainer record is required to generate the NDA PDF.");
   }
 
-  const hierarchy = await ensureTrainerDocumentHierarchy({
-    trainer,
-    persistTrainer: true,
-    syncExistingDocuments: true,
-  });
-  const trainerDriveFolder = hierarchy.trainerFolder;
-  const trainerDocumentsFolder = hierarchy.documentsFolder;
   const ndaTemplate = await getCurrentNdaTemplate();
   const pdfPath = await generateNdaPdf(trainer, ndaTemplate);
   const pdfBuffer = await fs.readFile(resolveGeneratedFilePath(pdfPath));
@@ -173,9 +172,21 @@ const syncTrainerNdaAgreementPdfToDrive = async (trainer) => {
     trainerId: trainer._id,
     documentType: { $in: [NDA_DOCUMENT_TYPE, ...LEGACY_NDA_DOCUMENT_TYPES] },
   });
-  let driveUpload;
+
+  const localUrl = `/${pdfPath.replace(/\\/g, "/")}`; // e.g. /uploads/NDA/trainer_id.pdf
+  let driveUpload = null;
+  let trainerDocumentsFolder = null;
+  let trainerDriveFolder = null;
 
   try {
+    const hierarchy = await ensureTrainerDocumentHierarchy({
+      trainer,
+      persistTrainer: true,
+      syncExistingDocuments: true,
+    });
+    trainerDriveFolder = hierarchy.trainerFolder;
+    trainerDocumentsFolder = hierarchy.documentsFolder;
+
     driveUpload = await uploadToDrive({
       fileBuffer: pdfBuffer,
       mimeType: "application/pdf",
@@ -185,56 +196,50 @@ const syncTrainerNdaAgreementPdfToDrive = async (trainer) => {
       replaceExistingFile: false,
       cleanupDuplicateFiles: false,
     });
-
-    trainer.documents = trainer.documents || {};
-    trainer.ndaAgreementPdf = driveUpload.fileUrl;
-    trainer.ntaAgreementPdf = driveUpload.fileUrl;
-    trainer.documents.ndaAgreement = driveUpload.fileUrl;
-    trainer.documents.ntaAgreement = driveUpload.fileUrl;
-    trainer.driveFolderId = trainerDriveFolder.id;
-    trainer.driveFolderName = trainerDriveFolder.name;
-
-    await TrainerDocument.findOneAndUpdate(
-      {
-        trainerId: trainer._id,
-        documentType: { $in: [NDA_DOCUMENT_TYPE, ...LEGACY_NDA_DOCUMENT_TYPES] },
-      },
-      {
-        $set: {
-          documentType: NDA_DOCUMENT_TYPE,
-          fileName: driveUpload.fileName,
-          filePath: driveUpload.fileUrl,
-          driveFileId: driveUpload.fileId,
-          driveViewLink: driveUpload.webViewLink,
-          driveDownloadLink: driveUpload.downloadLink,
-          driveFolderId: trainerDocumentsFolder.id,
-          driveFolderName: trainerDocumentsFolder.name,
-          fileSize: pdfBuffer.length,
-          mimeType: "application/pdf",
-          verificationStatus: existingNDADoc?.verificationStatus || "PENDING",
-          verificationComment: existingNDADoc?.verificationComment || null,
-          verifiedAt: existingNDADoc?.verifiedAt || null,
-          verifiedBy: existingNDADoc?.verifiedBy || null,
-        },
-      },
-      { upsert: true, new: true, setDefaultsOnInsert: true },
-    );
-  } catch (error) {
-    if (driveUpload?.fileId) {
-      try {
-        await deleteFromDrive(driveUpload.fileId);
-      } catch (cleanupError) {
-        console.warn(
-          "Failed to clean up uploaded NDA file after error:",
-          cleanupError.message,
-        );
-      }
-    }
-
-    throw error;
+  } catch (driveError) {
+    console.warn("[GOOGLE-DRIVE] NDA PDF upload failed, falling back to local file storage:", driveError.message);
   }
 
+  const fileUrl = driveUpload?.fileUrl || localUrl;
+  trainer.documents = trainer.documents || {};
+  trainer.ndaAgreementPdf = fileUrl;
+  trainer.ntaAgreementPdf = fileUrl;
+  trainer.documents.ndaAgreement = fileUrl;
+  trainer.documents.ntaAgreement = fileUrl;
+  
+  if (trainerDriveFolder) {
+    trainer.driveFolderId = trainerDriveFolder.id;
+    trainer.driveFolderName = trainerDriveFolder.name;
+  }
+
+  await TrainerDocument.findOneAndUpdate(
+    {
+      trainerId: trainer._id,
+      documentType: { $in: [NDA_DOCUMENT_TYPE, ...LEGACY_NDA_DOCUMENT_TYPES] },
+    },
+    {
+      $set: {
+        documentType: NDA_DOCUMENT_TYPE,
+        fileName: driveUpload?.fileName || path.basename(pdfPath),
+        filePath: fileUrl,
+        driveFileId: driveUpload?.fileId || null,
+        driveViewLink: driveUpload?.webViewLink || fileUrl,
+        driveDownloadLink: driveUpload?.downloadLink || fileUrl,
+        driveFolderId: trainerDocumentsFolder?.id || null,
+        driveFolderName: trainerDocumentsFolder?.name || null,
+        fileSize: pdfBuffer.length,
+        mimeType: "application/pdf",
+        verificationStatus: existingNDADoc?.verificationStatus || "PENDING",
+        verificationComment: existingNDADoc?.verificationComment || null,
+        verifiedAt: existingNDADoc?.verifiedAt || null,
+        verifiedBy: existingNDADoc?.verifiedBy || null,
+      },
+    },
+    { upsert: true, new: true, setDefaultsOnInsert: true },
+  );
+
   if (
+    driveUpload?.fileId &&
     existingNDADoc?.driveFileId &&
     existingNDADoc.driveFileId !== driveUpload.fileId
   ) {
@@ -248,26 +253,29 @@ const syncTrainerNdaAgreementPdfToDrive = async (trainer) => {
     }
   }
 
-  try {
-    await cleanupDuplicateDriveFilesByName({
-      folderId: trainerDocumentsFolder.id,
-      fileName: NDA_DRIVE_FILE_NAME,
-      keepFileId: driveUpload.fileId,
-    });
-  } catch (cleanupError) {
-    console.warn(
-      "Failed to clean up older NDA files from Drive:",
-      cleanupError.message,
-    );
+  if (driveUpload?.fileId && trainerDocumentsFolder) {
+    try {
+      await cleanupDuplicateDriveFilesByName({
+        folderId: trainerDocumentsFolder.id,
+        fileName: NDA_DRIVE_FILE_NAME,
+        keepFileId: driveUpload.fileId,
+      });
+    } catch (cleanupError) {
+      console.warn(
+        "Failed to clean up older NDA files from Drive:",
+        cleanupError.message,
+      );
+    }
   }
 
   return {
     pdfPath,
-    filePath: driveUpload.fileUrl,
-    driveFolderId: trainerDocumentsFolder.id,
-    driveFolderName: trainerDocumentsFolder.name,
+    filePath: fileUrl,
+    driveFolderId: trainerDocumentsFolder?.id || null,
+    driveFolderName: trainerDocumentsFolder?.name || null,
   };
 };
+
 
 const enrichTrainerWithDocumentWorkflow = (trainer) => {
   const source = normalizeTrainerAgreementFields(trainer);
@@ -1906,55 +1914,66 @@ router.post(
 
       log(`Trainer found: ${trainer._id}`);
 
-      const hierarchy = await ensureTrainerDocumentHierarchy({
-        trainer,
-        persistTrainer: true,
-      });
-      const fileBuffer = await fs.readFile(file.path);
-      const profilePictureDriveFileName = buildProfilePictureDriveFileName(file);
-      const driveUpload = await uploadToDrive({
-        fileBuffer,
-        mimeType: file.mimetype,
-        originalName: file.originalname,
-        folderId: hierarchy.documentsFolder.id,
-        fileName: profilePictureDriveFileName,
-        replaceExistingFile: false,
-        cleanupDuplicateFiles: false,
-      });
+      let fileLink;
+      let driveUpload = null;
 
-      trainer.profilePicture = driveUpload.fileUrl;
+      try {
+        const hierarchy = await ensureTrainerDocumentHierarchy({
+          trainer,
+          persistTrainer: true,
+        });
+        const fileBuffer = await fs.readFile(file.path);
+        const profilePictureDriveFileName = buildProfilePictureDriveFileName(file);
+        driveUpload = await uploadToDrive({
+          fileBuffer,
+          mimeType: file.mimetype,
+          originalName: file.originalname,
+          folderId: hierarchy.documentsFolder.id,
+          fileName: profilePictureDriveFileName,
+          replaceExistingFile: false,
+          cleanupDuplicateFiles: false,
+        });
+        fileLink = driveUpload.fileUrl;
+
+        try {
+          await cleanupDuplicateDriveFilesByName({
+            folderId: hierarchy.documentsFolder.id,
+            fileName: profilePictureDriveFileName,
+            keepFileId: driveUpload.fileId,
+          });
+        } catch (duplicateCleanupError) {
+          console.warn(
+            "[UPLOAD] Failed to clean up older profile picture Drive files:",
+            duplicateCleanupError.message,
+          );
+        }
+      } catch (driveError) {
+        console.warn("[GOOGLE-DRIVE] Profile picture upload failed, falling back to local file storage:", driveError.message);
+        fileLink = `/uploads/${path.basename(file.path)}`;
+      }
+
+      trainer.profilePicture = fileLink;
       await trainer.save();
 
       if (trainer.userId) {
         await User.findByIdAndUpdate(trainer.userId, {
-          $set: { profilePicture: driveUpload.fileUrl },
+          $set: { profilePicture: fileLink },
         });
       }
 
       log("SUCCESS: Profile picture saved to database");
-      log(`Drive file id: ${driveUpload.fileId}`);
-
-      try {
-        await cleanupDuplicateDriveFilesByName({
-          folderId: hierarchy.documentsFolder.id,
-          fileName: profilePictureDriveFileName,
-          keepFileId: driveUpload.fileId,
-        });
-      } catch (duplicateCleanupError) {
-        console.warn(
-          "[UPLOAD] Failed to clean up older profile picture Drive files:",
-          duplicateCleanupError.message,
-        );
+      if (driveUpload?.fileId) {
+        log(`Drive file id: ${driveUpload.fileId}`);
       }
 
       res.json({
         success: true,
         message: "Profile picture uploaded successfully",
         data: {
-          profilePicture: driveUpload.fileUrl,
-          driveFileId: driveUpload.fileId,
-          driveViewLink: driveUpload.webViewLink,
-          driveDownloadLink: driveUpload.downloadLink,
+          profilePicture: fileLink,
+          driveFileId: driveUpload?.fileId || null,
+          driveViewLink: driveUpload?.webViewLink || fileLink,
+          driveDownloadLink: driveUpload?.downloadLink || fileLink,
         },
       });
     } catch (error) {

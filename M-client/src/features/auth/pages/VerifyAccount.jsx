@@ -25,20 +25,6 @@ const VerifyAccount = () => {
     });
     const [logo, setLogo] = useState(null);
 
-    useEffect(() => {
-        if (typeof window === 'undefined') return;
-        const params = new URLSearchParams(window.location.search);
-        setQueryToken(params.get('token') || '');
-    }, []);
-
-    useEffect(() => {
-        if (!token) {
-            setLoading(false);
-            return;
-        }
-        verifyToken();
-    }, [token]);
-
     const verifyToken = async () => {
         try {
             const response = await api.get(`/company-invite/${token}`);
@@ -57,6 +43,20 @@ const VerifyAccount = () => {
             setLoading(false);
         }
     };
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const params = new URLSearchParams(window.location.search);
+        setQueryToken(params.get('token') || '');
+    }, []);
+
+    useEffect(() => {
+        if (!token) {
+            setLoading(false);
+            return;
+        }
+        verifyToken();
+    }, [token]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();

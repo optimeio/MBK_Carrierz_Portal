@@ -51,34 +51,31 @@ const calculateDuration = (startTime, endTime) => {
 };
 
 const DistanceDisplay = ({ checkInGeo, collegeLat, collegeLng }) => {
-    try {
-        const [latStr, lngStr] = checkInGeo.split(',').map(s => s.trim());
-        const checkInLat = parseFloat(latStr);
-        const checkInLng = parseFloat(lngStr);
+    if (!checkInGeo || !collegeLat || !collegeLng) return null;
+    const parts = String(checkInGeo).split(',').map(s => s.trim());
+    if (parts.length < 2) return null;
+    const checkInLat = parseFloat(parts[0]);
+    const checkInLng = parseFloat(parts[1]);
+    if (Number.isNaN(checkInLat) || Number.isNaN(checkInLng)) return null;
 
-        if (isNaN(checkInLat) || isNaN(checkInLng)) return null;
+    const distance = calculateDistance(checkInLat, checkInLng, collegeLat, collegeLng);
+    const isWithinRange = distance <= 500; // 500 meters threshold
 
-        const distance = calculateDistance(checkInLat, checkInLng, collegeLat, collegeLng);
-        const isWithinRange = distance <= 500; // 500 meters threshold
-
-        return (
-            <p className={`text-xs font-medium mt-1 ${isWithinRange ? 'text-green-600' : 'text-red-600'}`}>
-                {isWithinRange ? (
-                    <span className="flex items-center">
-                        <CheckCircleIcon className="h-3 w-3 mr-1" />
-                        Within range ({Math.round(distance)}m)
-                    </span>
-                ) : (
-                    <span className="flex items-center">
-                        <XCircleIcon className="h-3 w-3 mr-1" />
-                        Out of range ({Math.round(distance)}m)
-                    </span>
-                )}
-            </p>
-        );
-    } catch (e) {
-        return null;
-    }
+    return (
+        <p className={`text-xs font-medium mt-1 ${isWithinRange ? 'text-green-600' : 'text-red-600'}`}>
+            {isWithinRange ? (
+                <span className="flex items-center">
+                    <CheckCircleIcon className="h-3 w-3 mr-1" />
+                    Within range ({Math.round(distance)}m)
+                </span>
+            ) : (
+                <span className="flex items-center">
+                    <XCircleIcon className="h-3 w-3 mr-1" />
+                    Out of range ({Math.round(distance)}m)
+                </span>
+            )}
+        </p>
+    );
 };
 
 const DayDetailsModal = ({ open, onClose, day, college, trainers = [], onVerify, onSave, onDelete }) => {
@@ -96,6 +93,7 @@ const DayDetailsModal = ({ open, onClose, day, college, trainers = [], onVerify,
     const [attendanceImage, setAttendanceImage] = useState(null);
     const [attendancePdf, setAttendancePdf] = useState(null);
     const [geoTagImage, setGeoTagImage] = useState(null);
+    const [geoTagImages, setGeoTagImages] = useState([]);
 
     const [isEditing, setIsEditing] = useState(false);
 
@@ -324,6 +322,7 @@ const DayDetailsModal = ({ open, onClose, day, college, trainers = [], onVerify,
                 setAttendanceImage(null);
                 setAttendancePdf(null);
                 setGeoTagImage(null);
+                setGeoTagImages([]);
                 setIsEditing(false);
             } else {
                 setFormData({
@@ -337,6 +336,7 @@ const DayDetailsModal = ({ open, onClose, day, college, trainers = [], onVerify,
                 setAttendanceImage(null);
                 setAttendancePdf(null);
                 setGeoTagImage(null);
+                setGeoTagImages([]);
                 setIsEditing(true);
             }
         }
@@ -345,7 +345,7 @@ const DayDetailsModal = ({ open, onClose, day, college, trainers = [], onVerify,
     const handleSubmit = (e) => {
         e.preventDefault();
         if (onSave) {
-            onSave({ ...formData, attendanceImage, attendancePdf, geoTagImage });
+            onSave({ ...formData, attendanceImage, attendancePdf, geoTagImage, geoTagImages });
         }
     };
 

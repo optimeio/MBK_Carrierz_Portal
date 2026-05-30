@@ -1,7 +1,4 @@
 "use client";
-import { usePathname, useSearchParams } from 'next/navigation';
-"use client";
-
 import { Fragment, useEffect, useRef } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { XMarkIcon } from '@heroicons/react/24/outline';

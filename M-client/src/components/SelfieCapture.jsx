@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Camera, Loader2, RefreshCw, CheckCircle, AlertCircle } from "lucide-react";
 
 export default function SelfieCapture({
@@ -19,7 +19,7 @@ export default function SelfieCapture({
   const candidateKey = Array.isArray(previewCandidates)
     ? previewCandidates.filter(Boolean).join("|")
     : "";
-  const resolvePreviewCandidates = () => {
+  const resolvePreviewCandidates = useCallback(() => {
     const candidates = Array.isArray(previewCandidates)
       ? previewCandidates.filter(Boolean)
       : [];
@@ -29,31 +29,14 @@ export default function SelfieCapture({
     }
 
     return candidates;
-  };
+  }, [previewCandidates, value]);
   const [img, setImg] = useState(() => resolvePreviewCandidates()[0] || value || "");
   const [previewIndex, setPreviewIndex] = useState(0);
   const [previewUnavailable, setPreviewUnavailable] = useState(false);
   const [cameraError, setCameraError] = useState("");
   const canCaptureOrRetake = !readOnly || allowRetake;
 
-  useEffect(() => {
-    const nextCandidates = resolvePreviewCandidates();
-    setPreviewIndex(0);
-    setPreviewUnavailable(false);
-    setImg(nextCandidates[0] || value || "");
-  }, [value, candidateKey]);
-
-  useEffect(() => {
-    if (!img && canCaptureOrRetake) {
-      startCamera();
-    } else {
-      stopCamera();
-    }
-
-    return () => stopCamera();
-  }, [img, canCaptureOrRetake]);
-
-  const stopCamera = () => {
+  const stopCamera = useCallback(() => {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
@@ -61,9 +44,9 @@ export default function SelfieCapture({
     if (videoRef.current) {
       videoRef.current.srcObject = null;
     }
-  };
+  }, []);
 
-  const startCamera = async () => {
+  const startCamera = useCallback(async () => {
     stopCamera();
     setCameraError("");
 
@@ -79,7 +62,24 @@ export default function SelfieCapture({
       console.error("Camera access error:", err);
       setCameraError("Camera access is required to capture your live selfie.");
     }
-  };
+  }, [stopCamera]);
+
+  useEffect(() => {
+    const nextCandidates = resolvePreviewCandidates();
+    setPreviewIndex(0);
+    setPreviewUnavailable(false);
+    setImg(nextCandidates[0] || value || "");
+  }, [value, candidateKey, resolvePreviewCandidates]);
+
+  useEffect(() => {
+    if (!img && canCaptureOrRetake) {
+      startCamera();
+    } else {
+      stopCamera();
+    }
+
+    return () => stopCamera();
+  }, [img, canCaptureOrRetake, startCamera, stopCamera]);
 
   const capture = () => {
     const video = videoRef.current;

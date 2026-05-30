@@ -71,28 +71,62 @@ const mapRealtimeHistoryMessage = (message = {}) => {
 
 import { useChat } from '../context/ChatContext';
 
+const RoleBadge = ({ role }) => {
+  const normalizedRole = resolveUserRole({ role });
+  const isAdm = isSuperAdminRole(normalizedRole) || isSpocRole(normalizedRole);
+  const isTrainer = isTrainerRole(normalizedRole);
+  
+  let label =
+    normalizedRole === 'SuperAdmin'
+      ? 'Super Admin'
+      : normalizedRole === 'SPOCAdmin'
+        ? 'SPOC Admin'
+        : normalizedRole === 'Trainer'
+          ? 'Trainer'
+          : normalizedRole?.replace(/([A-Z])/g, ' $1').trim() || 'User';
+  if (label === 'admin') label = 'Admin';
+
+  return (
+    <span style={{ 
+      fontSize: 10, 
+      fontWeight: 700, 
+      padding: '2px 6px', 
+      borderRadius: 4, 
+      background: isAdm ? 'rgba(45,122,82,0.1)' : isTrainer ? 'rgba(56,161,105,0.06)' : 'rgba(138,184,154,0.1)',
+      color: isAdm ? T.green : isTrainer ? T.greenL : T.dim,
+      display: 'flex',
+      alignItems: 'center',
+      gap: 3,
+      textTransform: 'uppercase'
+    }}>
+      {isAdm ? <ShieldCheck size={10} /> : isTrainer ? <Users size={10} /> : <Users size={10} />}
+      {label}
+    </span>
+  );
+};
+
 export default function InfoPanel({ channel, groupCandidates = [], onClose }) {
   const { currentUser, users, isDark } = useChat();
-  if (!channel) return null;
 
   const currentUserId = currentUser?.id || currentUser?._id;
   const userRole = currentUser?.role;
   const isSuperAdmin = isSuperAdminRole(userRole);
   const isAdmin = isSuperAdminRole(userRole) || isSpocRole(userRole);
   
-  const name = getChannelDisplayName(channel, currentUserId, users);
-  const isGrp = channel.data?.is_group;
-  const isAnn = channel.data?.is_announcement;
-  const isBroadcastChannel =
+  const name = channel ? getChannelDisplayName(channel, currentUserId, users) : '';
+  const isGrp = channel?.data?.is_group;
+  const isAnn = channel?.data?.is_announcement;
+  const isBroadcastChannel = channel ? (
     Boolean(isAnn) ||
     String(channel?.data?.customType || '').toLowerCase() === 'broadcast' ||
-    String(channel?.id || '').toLowerCase().startsWith('broadcast-');
-  const members = Object.values(channel.state?.members || {});
+    String(channel?.id || '').toLowerCase().startsWith('broadcast-')
+  ) : false;
+  const members = channel ? Object.values(channel.state?.members || {}) : [];
   
-  let otherMember = !isGrp && !isAnn && !isBroadcastChannel ? members.find(m => m.user_id !== currentUserId) : null;
+  let otherMember = channel && !isGrp && !isAnn && !isBroadcastChannel ? members.find(m => m.user_id !== currentUserId) : null;
   
   // 🚀 FALLBACK: If no other member found in state, check last messages
-  if (!isGrp && !isAnn && !isBroadcastChannel && !otherMember && channel.state?.messages?.length > 0) {
+  if (channel && !isGrp && !isAnn && !isBroadcastChannel && !otherMember && channel.state?.messages?.length > 0) {
     const lastOtherMsg = [...channel.state.messages].reverse().find(m => m.user?.id !== currentUserId);
     if (lastOtherMsg) {
       otherMember = { user_id: lastOtherMsg.user.id, user: lastOtherMsg.user };
@@ -100,19 +134,19 @@ export default function InfoPanel({ channel, groupCandidates = [], onClose }) {
   }
 
   const otherUserId = otherMember?.user_id || otherMember?.user?.id || null;
-  const isDirectConversation = !isGrp && !isAnn && !isBroadcastChannel && Boolean(otherUserId);
+  const isDirectConversation = channel && !isGrp && !isAnn && !isBroadcastChannel && Boolean(otherUserId);
   const otherUser = otherMember?.user_id && users?.[otherMember.user_id] ? users[otherMember.user_id] : otherMember?.user;
   const isOnline = otherUser?.online;
 
   const [expanded, setExpanded] = useState(null);
   const [showAddModal, setShowAddModal] = useState(false);
-  const [panelMessages, setPanelMessages] = useState(channel.state?.messages || []);
+  const [panelMessages, setPanelMessages] = useState(() => channel?.state?.messages || []);
   const toggleExpand = (section) => setExpanded(prev => prev === section ? null : section);
 
   useEffect(() => {
     if (!channel || isDirectConversation) return;
     setPanelMessages(channel.state?.messages || []);
-  }, [channel?.id, channel.state?.messages, isDirectConversation]);
+  }, [channel?.id, channel?.state?.messages, isDirectConversation]);
 
   useEffect(() => {
     if (!channel || !isDirectConversation || !otherUserId) return;
@@ -244,39 +278,7 @@ export default function InfoPanel({ channel, groupCandidates = [], onClose }) {
     }
   };
 
-  const RoleBadge = ({ role }) => {
-    const normalizedRole = resolveUserRole({ role });
-    const isAdm = isSuperAdminRole(normalizedRole) || isSpocRole(normalizedRole);
-    const isTrainer = isTrainerRole(normalizedRole);
-    
-    let label =
-      normalizedRole === 'SuperAdmin'
-        ? 'Super Admin'
-        : normalizedRole === 'SPOCAdmin'
-          ? 'SPOC Admin'
-          : normalizedRole === 'Trainer'
-            ? 'Trainer'
-            : normalizedRole?.replace(/([A-Z])/g, ' $1').trim() || 'User';
-    if (label === 'admin') label = 'Admin';
-
-    return (
-      <span style={{ 
-        fontSize: 10, 
-        fontWeight: 700, 
-        padding: '2px 6px', 
-        borderRadius: 4, 
-        background: isAdm ? 'rgba(45,122,82,0.1)' : isTrainer ? 'rgba(56,161,105,0.06)' : 'rgba(138,184,154,0.1)',
-        color: isAdm ? T.green : isTrainer ? T.greenL : T.dim,
-        display: 'flex',
-        alignItems: 'center',
-        gap: 3,
-        textTransform: 'uppercase'
-      }}>
-        {isAdm ? <ShieldCheck size={10} /> : isTrainer ? <Users size={10} /> : <Users size={10} />}
-        {label}
-      </span>
-    );
-  };
+  if (!channel) return null;
 
   return (
     <motion.div

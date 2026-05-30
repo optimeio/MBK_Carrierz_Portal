@@ -66,15 +66,15 @@ const CollegeDetails = () => {
         }
     }, [id, detailsEndpoint]);
 
-    const handleAddBatch = () => {
-        setSelectedBatch(null);
-        setIsBatchModalOpen(true);
-    };
+    // const handleAddBatch = () => {
+    //     setSelectedBatch(null);
+    //     setIsBatchModalOpen(true);
+    // };
 
-    const handleEditBatch = (batch) => {
-        setSelectedBatch(batch);
-        setIsBatchModalOpen(true);
-    };
+    // const handleEditBatch = (batch) => {
+    //     setSelectedBatch(batch);
+    //     setIsBatchModalOpen(true);
+    // };
 
     const handleDayClick = (day) => {
         setSelectedDay(day);
@@ -192,13 +192,13 @@ const CollegeDetails = () => {
         }
     };
 
-    const handleSaveBatch = (formData) => {
-        if (selectedBatch) {
-            setBatches((batches || []).map(b => b.id === selectedBatch.id ? { ...b, ...formData } : b));
-        } else {
-            setBatches([...(batches || []), { id: Date.now(), ...formData }]);
-        }
-    };
+    // const handleSaveBatch = (formData) => {
+    //     if (selectedBatch) {
+    //         setBatches((batches || []).map(b => b.id === selectedBatch.id ? { ...b, ...formData } : b));
+    //     } else {
+    //         setBatches([...(batches || []), { id: Date.now(), ...formData }]);
+    //     }
+    // };
 
     return (
         <div className="px-4 sm:px-6 lg:px-8">

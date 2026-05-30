@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 
 import AppSidebar from "@/components/common/AppSidebar";
 import PortalTopbar from "@/components/common/PortalTopbar";
+import MobileBottomNav from "@/components/common/MobileBottomNav";
 
 const joinClassNames = (...classNames) => classNames.filter(Boolean).join(" ");
 const KEEP_ALIVE_ROUTES = new Set([
@@ -43,10 +44,14 @@ export default function PortalViewport({
   const searchKey = searchParams?.toString() || "";
   const pageKey = searchKey ? `${pathname}?${searchKey}` : pathname;
   const canKeepPageAlive = shouldKeepPageAlive(pathname);
-  const cachedPagesRef = useRef(new Map());
-  const [cachedPageKeys, setCachedPageKeys] = useState(() =>
-    canKeepPageAlive && pageKey ? [pageKey] : [],
-  );
+  const [cache, setCache] = useState(() => {
+    const initialKeys = canKeepPageAlive && pageKey ? [pageKey] : [];
+    const initialPages = {};
+    if (canKeepPageAlive && pageKey) {
+      initialPages[pageKey] = children;
+    }
+    return { keys: initialKeys, pages: initialPages };
+  });
 
   const pageWrapperClassName = joinClassNames(
     "h-full min-w-0",
@@ -54,35 +59,36 @@ export default function PortalViewport({
     contentWrapperClassName,
   );
   const pageInnerClassName = joinClassNames(
-    hasPaddingOverride(contentInnerClassName) ? "" : "p-4 md:p-6",
+    hasPaddingOverride(contentInnerClassName) ? "" : "p-4 pb-24 md:p-6",
     contentInnerClassName,
   );
-
-  if (canKeepPageAlive && pageKey) {
-    cachedPagesRef.current.set(pageKey, children);
-  }
 
   useEffect(() => {
     if (!canKeepPageAlive || !pageKey) {
       return undefined;
     }
 
-    setCachedPageKeys((previousKeys) => {
-      const nextKeys = previousKeys.filter((key) => key !== pageKey);
+    setCache((prev) => {
+      const nextKeys = prev.keys.filter((key) => key !== pageKey);
       nextKeys.push(pageKey);
+
+      const nextPages = { ...prev.pages, [pageKey]: children };
 
       while (nextKeys.length > MAX_CACHED_PAGES) {
         const evictedKey = nextKeys.shift();
         if (evictedKey) {
-          cachedPagesRef.current.delete(evictedKey);
+          delete nextPages[evictedKey];
         }
       }
 
-      return nextKeys;
+      return {
+        keys: nextKeys,
+        pages: nextPages,
+      };
     });
 
     return undefined;
-  }, [canKeepPageAlive, pageKey]);
+  }, [canKeepPageAlive, pageKey, children]);
 
   const renderPagePane = (node, key, isActive) => (
     <section
@@ -110,9 +116,9 @@ export default function PortalViewport({
           {showTopbar ? <PortalTopbar /> : null}
 
           <div className="relative min-h-0 flex-1">
-            {cachedPageKeys.map((key) =>
+            {cache.keys.map((key) =>
               renderPagePane(
-                cachedPagesRef.current.get(key),
+                cache.pages[key],
                 key,
                 key === pageKey,
               ),
@@ -121,6 +127,8 @@ export default function PortalViewport({
           </div>
         </div>
       </main>
+
+      <MobileBottomNav />
     </div>
   );
 }

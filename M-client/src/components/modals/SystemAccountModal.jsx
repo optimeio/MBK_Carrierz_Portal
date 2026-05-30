@@ -57,7 +57,7 @@ const SystemAccountModal = ({
 
     // Email validation and auto-append logic
     let submissionData = { ...formData };
-    const emailRegex = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/;
+    const emailRegex = /^[\w.-]+@([\w-]+\.)+[\w-]{2,4}$/;
 
     if (submissionData.email) {
       // If email doesn't coNDAin @, auto-append domain

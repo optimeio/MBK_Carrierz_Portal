@@ -1836,6 +1836,22 @@ const TrainerRegistration = () => {
     useState(true);
   const [isRestoringSession, setIsRestoringSession] = useState(true);
 
+  const hydrateRegistrationState = (data) => {
+    if (!data) return;
+
+    const safeStep = getSafeRegistrationStep(data.registrationStep || 1);
+    const { registrationStep, ...rest } = normalizeAgreementState(data);
+
+    setRegData((prev) => ({
+      ...prev,
+      ...rest,
+      email: rest.email || prev.email,
+    }));
+    setExistingStatus(null);
+    setStep(safeStep);
+    setShowResumePrompt(false);
+  };
+
   useEffect(() => {
     let isMounted = true;
 
@@ -1943,22 +1959,6 @@ const TrainerRegistration = () => {
       ignore = true;
     };
   }, []);
-
-  const hydrateRegistrationState = (data) => {
-    if (!data) return;
-
-    const safeStep = getSafeRegistrationStep(data.registrationStep || 1);
-    const { registrationStep, ...rest } = normalizeAgreementState(data);
-
-    setRegData((prev) => ({
-      ...prev,
-      ...rest,
-      email: rest.email || prev.email,
-    }));
-    setExistingStatus(null);
-    setStep(safeStep);
-    setShowResumePrompt(false);
-  };
 
   const openResumePrompt = (data) => {
     if (!data) return;

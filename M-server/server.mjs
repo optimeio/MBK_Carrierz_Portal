@@ -119,7 +119,6 @@ const io = new Server(server, {
   },
 });
 
-// Middleware
 app.use(cors({
   origin: corsOriginHandler,
   credentials: true,

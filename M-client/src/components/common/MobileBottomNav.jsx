@@ -1,9 +1,7 @@
 "use client";
-import { usePathname, useSearchParams } from 'next/navigation';
-"use client";
 
-import { useState, useEffect } from "react";
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
+import Link from 'next/link';
 
 import { motion } from "framer-motion";
 import { useAuth } from "@/context/AuthContext";
@@ -73,9 +71,9 @@ export default function MobileBottomNav() {
             (link.href !== "/trainer/dashboard" || pathname === "/trainer/dashboard" || pathname === "/trainer/");
 
           return (
-            <NavLink
+            <Link
               key={link.name}
-              to={link.href}
+              href={link.href}
               className="relative flex flex-col items-center justify-center w-full h-full space-y-1 text-muted-foreground"
             >
               {isActive && (
@@ -97,7 +95,7 @@ export default function MobileBottomNav() {
               >
                 {link.name}
               </span>
-            </NavLink>
+            </Link>
           );
         })}
       </nav>

@@ -240,6 +240,366 @@ const getTrainerPreviewImageCandidates = (trainer = {}, documents = []) => {
     ),
   );
 };
+const getStatusTag = (status) => {
+    const s = status?.toUpperCase();
+    switch (s) {
+      case "APPROVED":
+      case "VERIFIED":
+        return (
+          <Tag
+            icon={<CheckCircleOutlined />}
+            className="m-0 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700"
+          >
+            Approved
+          </Tag>
+        );
+      case "REJECTED":
+        return (
+          <Tag
+            icon={<CloseCircleOutlined />}
+            className="m-0 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700"
+          >
+            Rejected
+          </Tag>
+        );
+      case "PENDING":
+        return (
+          <Tag
+            icon={<ClockCircleOutlined />}
+            className="m-0 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700"
+          >
+            Pending
+          </Tag>
+        );
+      default:
+        return (
+          <Tag
+            className="m-0 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600"
+          >
+            Not Submitted
+          </Tag>
+        );
+    }
+  };
+
+  const getWorkflowTag = (status) => {
+    const meta = getDocumentStatusMeta(status);
+    const normalizedStatus = String(status || "").trim().toLowerCase();
+    const badgeClass =
+      normalizedStatus === "under_review"
+        ? "border-blue-200 bg-blue-50 text-blue-700"
+        : normalizedStatus === "approved"
+          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+          : normalizedStatus === "rejected"
+            ? "border-rose-200 bg-rose-50 text-rose-700"
+            : "border-slate-200 bg-slate-100 text-slate-600";
+
+    return (
+      <Tag
+        className={`m-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badgeClass}`}
+      >
+        {meta.label}
+      </Tag>
+    );
+  };
+
+  const DocumentCard = ({ title, icon: Icon, children, status }) => (
+    <Card
+      className="overflow-hidden rounded-2xl border border-slate-200 shadow-sm"
+      title={
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+              <Icon className="text-lg" />
+            </div>
+            <Title level={5} className="mb-0! text-slate-900">
+              {title}
+            </Title>
+          </div>
+          {getStatusTag(status)}
+        </div>
+      }
+      variant="borderless"
+      styles={{
+        header: {
+          borderBottom: "1px solid #f1f5f9",
+          padding: "14px 18px",
+          background: "#ffffff",
+        },
+        body: { padding: "16px" },
+      }}
+    >
+      {children}
+    </Card>
+  );
+
+  const DocPreview = ({ doc, label, type, handleDocumentUpload, handleVerifyDoc, setPreviewState }) => {
+    const previewCandidates = getDocumentImagePreviewCandidates(doc);
+    const documentViewUrl = getDocumentViewUrl(doc);
+    const normalizedMimeType = String(doc?.mimeType || "").toLowerCase();
+    const isImageDocument = ["image/jpeg", "image/png", "image/jpg"].includes(
+      normalizedMimeType,
+    );
+    const [previewIndex, setPreviewIndex] = useState(0);
+
+    useEffect(() => {
+      setPreviewIndex(0);
+    }, [
+      doc?._id,
+      doc?.filePath,
+      doc?.driveViewLink,
+      doc?.driveDownloadLink,
+      doc?.url,
+    ]);
+
+    const activePreviewUrl = previewCandidates[previewIndex] || null;
+    const showImagePreview = isImageDocument && Boolean(activePreviewUrl);
+
+    const handleOpenDocument = () => {
+      if (!doc) {
+        return;
+      }
+
+      const imageSrc = activePreviewUrl || getDocumentImagePreviewUrl(doc) || documentViewUrl;
+      const embedUrl = getDocumentEmbedUrl(doc) || documentViewUrl || "";
+      
+      if (!documentViewUrl && !imageSrc && !embedUrl) {
+        return;
+      }
+
+      setPreviewState({
+        open: true,
+        title: label || doc?.fileName || "Document Preview",
+        imageSrc: imageSrc || "",
+        embedUrl,
+        viewUrl: documentViewUrl || "",
+        isImage: isImageDocument,
+      });
+    };
+
+    const handlePreviewError = () => {
+      setPreviewIndex((current) =>
+        current + 1 < previewCandidates.length ? current + 1 : previewCandidates.length,
+      );
+    };
+
+    return (
+      <div className="flex min-h-[248px] flex-1 flex-col rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <div className="mb-3 flex w-full items-center justify-between gap-3">
+          <Text
+            strong
+            className="block text-xs font-semibold text-slate-500"
+          >
+            {label}
+          </Text>
+          <Upload
+            showUploadList={false}
+            beforeUpload={(file) => handleDocumentUpload(type, file)}
+            accept={
+              type === "resumePdf"
+                ? ".pdf"
+                : type === "ndaAgreement"
+                  ? ".pdf,.doc,.docx"
+                : type === "selfiePhoto" || type === "passportPhoto"
+                  ? ".jpg,.jpeg,.png"
+                  : ".jpg,.jpeg,.png,.pdf"
+            }
+          >
+            <Button
+              size="small"
+              icon={<CloudUploadOutlined />}
+              className="h-8 rounded-lg border-slate-200 bg-white px-3 text-[11px] font-medium text-slate-700"
+            >
+              {doc ? "Replace" : "Upload"}
+            </Button>
+          </Upload>
+        </div>
+
+        {doc ? (
+          <div className="flex w-full flex-1 flex-col">
+            {showImagePreview ? (
+              <div className="relative flex-1 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                <img
+                  src={activePreviewUrl}
+                  alt="Doc"
+                  className="h-full max-h-[180px] w-full cursor-pointer object-contain p-3"
+                  onClick={handleOpenDocument}
+                  onError={handlePreviewError}
+                />
+              </div>
+            ) : (
+              <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-slate-200 bg-white py-6">
+                <FileTextOutlined className="mb-2 text-5xl text-slate-400" />
+                <Text className="text-[11px] font-medium text-slate-500">
+                  {isImageDocument ? "Preview Unavailable" : "Document File"}
+                </Text>
+              </div>
+            )}
+
+            <div className="mt-3 text-center">
+              <Text className="block truncate text-sm font-medium text-slate-700">
+                {doc.fileName}
+              </Text>
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                <Button
+                  size="small"
+                  icon={<EyeOutlined />}
+                  disabled={!documentViewUrl}
+                  className="h-8 rounded-lg border-slate-200 px-3 text-[11px] font-medium"
+                  onClick={handleOpenDocument}
+                >
+                  View
+                </Button>
+                {!!doc?._id && doc.verificationStatus !== "APPROVED" && (
+                  <Button
+                    size="small"
+                    type="primary"
+                    className="h-8 rounded-lg border-0 bg-emerald-600 px-3 text-[11px] font-medium shadow-none"
+                    onClick={() => handleVerifyDoc(doc._id, "APPROVED")}
+                  >
+                    Verify
+                  </Button>
+                )}
+                {!!doc?._id && doc.verificationStatus !== "REJECTED" && (
+                  <Button
+                    size="small"
+                    danger
+                    className="h-8 rounded-lg px-3 text-[11px] font-medium"
+                    onClick={() => handleVerifyDoc(doc._id, "REJECTED")}
+                  >
+                    Reject
+                  </Button>
+                )}
+              </div>
+              {doc.verificationComment && (
+                <Text className="mt-3 block text-xs text-rose-500">
+                  Reason: {doc.verificationComment}
+                </Text>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white py-8 text-center">
+            <InboxOutlined className="mb-3 text-4xl text-slate-300" />
+            <Text className="block text-sm font-medium text-slate-500">
+              No document found
+            </Text>
+            <Text className="mt-1 block text-xs text-slate-400">
+              Admin can upload on behalf of trainer
+            </Text>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+const normalizeTrainer = (trainer) => {
+  const user = trainer?.userId || {};
+  const docs = trainer?.documents || {};
+  const hasAnyDoc = [
+    docs.selfiePhoto,
+    docs.passportPhoto,
+    docs.aadharFront,
+    docs.aadharBack,
+    docs.pan,
+    docs.passbook,
+    docs.degreePdf,
+    docs.resumePdf,
+    docs.ndaAgreement,
+    docs.ntaAgreement,
+    docs.NDAAgreement,
+    trainer?.ndaAgreementPdf,
+    trainer?.ntaAgreementPdf,
+    trainer?.NDAAgreementPdf,
+  ].some(Boolean);
+
+  let verificationStatus = trainer?.verificationStatus || trainer?.status;
+  if (!verificationStatus) verificationStatus = "NOT_SUBMITTED";
+  if (verificationStatus === "PENDING" && !hasAnyDoc) {
+    verificationStatus = "NOT_SUBMITTED";
+  }
+
+  return {
+    ...trainer,
+    id: trainer?._id || trainer?.id,
+    name: buildTrainerDisplayName(trainer),
+    firstName: trainer?.firstName || user?.firstName || "",
+    lastName: trainer?.lastName || user?.lastName || "",
+    email: user?.email || trainer?.email || "",
+    phone: trainer?.mobile || trainer?.phone || user?.phoneNumber || "",
+    city: trainer?.city || user?.city || "",
+    cityId: trainer?.cityId?._id || trainer?.cityId || "",
+    qualification: trainer?.qualification || "",
+    specialization:
+      trainer?.specialization || user?.specialization || trainer?.qualification || "",
+    experience:
+      trainer?.experience === null || trainer?.experience === undefined
+        ? user?.experience ?? null
+        : trainer.experience,
+    address: trainer?.address || "",
+    trainerId: trainer?.trainerId || trainer?.trainerCode || "N/A",
+    verificationStatus,
+    documentStatus: trainer?.documentStatus || "pending",
+    documentSummary: trainer?.documentSummary || {
+      uploadedCount: 0,
+      requiredCount: 0,
+    },
+    documentProgress: trainer?.documentProgress || {},
+    missingDocuments: trainer?.missingDocuments || [],
+    profilePicture:
+      trainer?.documents?.selfiePhoto ||
+      trainer?.documents?.passportPhoto ||
+      trainer?.profilePicture ||
+      user?.profilePicture ||
+      "",
+  };
+};
+
+const synthesizeDocumentsFromTrainer = (trainer) => {
+  const docs = trainer?.documents || {};
+  const progress = trainer?.documentProgress || {};
+  const guessed = [];
+  const addDoc = (documentType, filePath) => {
+    if (!filePath) return;
+    const normalizedStatus = normalizeProgressStatus(
+      progress?.[documentType]?.status,
+    );
+    guessed.push({
+      _id: `synthetic-${documentType}`,
+      trainerId: trainer?.id,
+      documentType,
+      fileName: `${documentType}`,
+      filePath,
+      mimeType: filePath.toLowerCase().endsWith(".pdf")
+        ? "application/pdf"
+        : "image/jpeg",
+      verificationStatus:
+        normalizedStatus === "NOT_SUBMITTED" ? "PENDING" : normalizedStatus,
+      verificationComment: progress?.[documentType]?.rejectionReason || null,
+      synthetic: true,
+    });
+  };
+
+  addDoc("selfiePhoto", docs.selfiePhoto);
+  addDoc("passportPhoto", docs.passportPhoto);
+  addDoc("aadharFront", docs.aadharFront);
+  addDoc("aadharBack", docs.aadharBack);
+  addDoc("pan", docs.pan);
+  addDoc("degreePdf", docs.degreePdf);
+  addDoc("passbook", docs.passbook);
+  addDoc("resumePdf", docs.resumePdf);
+  addDoc(
+    "ndaAgreement",
+    docs.ndaAgreement ||
+    docs.ntaAgreement ||
+    docs.NDAAgreement ||
+    trainer?.ndaAgreementPdf ||
+    trainer?.ntaAgreementPdf ||
+    trainer?.NDAAgreementPdf,
+  );
+
+  return guessed;
+};
 
 const TrainerDocuments = () => {
   const [trainers, setTrainers] = useState([]);
@@ -270,6 +630,85 @@ const TrainerDocuments = () => {
       trainer.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       trainer.phone?.includes(searchQuery),
   );
+
+  const fetchTrainerDocuments = async (trainer) => {
+    const trainerId = trainer?.id || trainer?._id;
+    if (!trainerId) {
+      setDocuments(synthesizeDocumentsFromTrainer(trainer || {}));
+      return;
+    }
+
+    try {
+      const data = await api.get(`/trainer-documents/trainer/${trainerId}`);
+      const apiDocs = data?.success ? data.data || [] : [];
+      const syntheticDocs = synthesizeDocumentsFromTrainer(trainer);
+      const existingTypes = new Set(apiDocs.map((d) => d.documentType));
+      const merged = [...apiDocs];
+
+      syntheticDocs.forEach((doc) => {
+        if (!existingTypes.has(doc.documentType)) {
+          merged.push(doc);
+        }
+      });
+
+      if (data.success) {
+        setDocuments(merged);
+      }
+    } catch (error) {
+      console.error("Error fetching documents:", error);
+      setDocuments(synthesizeDocumentsFromTrainer(trainer));
+    }
+  };
+
+  const fetchTrainers = async () => {
+    try {
+      setLoading(true);
+      const data = await api.get("/trainers");
+      const normalized = Array.isArray(data)
+        ? data.map(normalizeTrainer)
+        : (data.data || []).map(normalizeTrainer);
+      const documentWorkspace = normalized.filter((trainer) =>
+        hasTrainerDocumentWorkspaceAccess(trainer),
+      );
+
+      const selectedTrainerId =
+        requestedTrainerId ||
+        sessionStorage.getItem("trainerVerificationSelection");
+
+      setTrainers(normalized);
+      if (selectedTrainerId) {
+        const matchedTrainer = documentWorkspace.find(
+          (trainer) => trainer.id === selectedTrainerId,
+        );
+        if (matchedTrainer) {
+          setSelectedTrainer(matchedTrainer);
+          fetchTrainerDocuments(matchedTrainer);
+        } else if (documentWorkspace.length > 0) {
+          setSelectedTrainer(documentWorkspace[0]);
+          fetchTrainerDocuments(documentWorkspace[0]);
+        } else {
+          setSelectedTrainer(null);
+          setDocuments([]);
+        }
+        sessionStorage.removeItem("trainerVerificationSelection");
+      } else if (documentWorkspace.length > 0) {
+        const stillSelected = documentWorkspace.find(
+          (trainer) => trainer.id === (selectedTrainer?.id || selectedTrainer?._id),
+        );
+        const nextSelection = stillSelected || documentWorkspace[0];
+        setSelectedTrainer(nextSelection);
+        fetchTrainerDocuments(nextSelection);
+      } else {
+        setSelectedTrainer(null);
+        setDocuments([]);
+      }
+    } catch (error) {
+      console.error("Error fetching trainers:", error);
+      message.error("Failed to load trainers");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (typeof window === "undefined") {
@@ -327,192 +766,7 @@ const TrainerDocuments = () => {
     setProfileImageIndex(0);
   }, [documents, selectedTrainer]);
 
-  const normalizeTrainer = (trainer) => {
-    const user = trainer?.userId || {};
-    const docs = trainer?.documents || {};
-    const hasAnyDoc = [
-      docs.selfiePhoto,
-      docs.passportPhoto,
-      docs.aadharFront,
-      docs.aadharBack,
-      docs.pan,
-      docs.passbook,
-      docs.degreePdf,
-      docs.resumePdf,
-      docs.ndaAgreement,
-      docs.ntaAgreement,
-      docs.NDAAgreement,
-      trainer?.ndaAgreementPdf,
-      trainer?.ntaAgreementPdf,
-      trainer?.NDAAgreementPdf,
-    ].some(Boolean);
 
-    let verificationStatus = trainer?.verificationStatus || trainer?.status;
-    if (!verificationStatus) verificationStatus = "NOT_SUBMITTED";
-    if (verificationStatus === "PENDING" && !hasAnyDoc) {
-      verificationStatus = "NOT_SUBMITTED";
-    }
-
-    return {
-      ...trainer,
-      id: trainer?._id || trainer?.id,
-      name: buildTrainerDisplayName(trainer),
-      firstName: trainer?.firstName || user?.firstName || "",
-      lastName: trainer?.lastName || user?.lastName || "",
-      email: user?.email || trainer?.email || "",
-      phone: trainer?.mobile || trainer?.phone || user?.phoneNumber || "",
-      city: trainer?.city || user?.city || "",
-      cityId: trainer?.cityId?._id || trainer?.cityId || "",
-      qualification: trainer?.qualification || "",
-      specialization:
-        trainer?.specialization || user?.specialization || trainer?.qualification || "",
-      experience:
-        trainer?.experience === null || trainer?.experience === undefined
-          ? user?.experience ?? null
-          : trainer.experience,
-      address: trainer?.address || "",
-      trainerId: trainer?.trainerId || trainer?.trainerCode || "N/A",
-      verificationStatus,
-      documentStatus: trainer?.documentStatus || "pending",
-      documentSummary: trainer?.documentSummary || {
-        uploadedCount: 0,
-        requiredCount: 0,
-      },
-      documentProgress: trainer?.documentProgress || {},
-      missingDocuments: trainer?.missingDocuments || [],
-      profilePicture:
-        trainer?.documents?.selfiePhoto ||
-        trainer?.documents?.passportPhoto ||
-        trainer?.profilePicture ||
-        user?.profilePicture ||
-        "",
-    };
-  };
-
-  const synthesizeDocumentsFromTrainer = (trainer) => {
-    const docs = trainer?.documents || {};
-    const progress = trainer?.documentProgress || {};
-    const guessed = [];
-    const addDoc = (documentType, filePath) => {
-      if (!filePath) return;
-      const normalizedStatus = normalizeProgressStatus(
-        progress?.[documentType]?.status,
-      );
-      guessed.push({
-        _id: `synthetic-${documentType}`,
-        trainerId: trainer?.id,
-        documentType,
-        fileName: `${documentType}`,
-        filePath,
-        mimeType: filePath.toLowerCase().endsWith(".pdf")
-          ? "application/pdf"
-          : "image/jpeg",
-        verificationStatus:
-          normalizedStatus === "NOT_SUBMITTED" ? "PENDING" : normalizedStatus,
-        verificationComment: progress?.[documentType]?.rejectionReason || null,
-        synthetic: true,
-      });
-    };
-
-    addDoc("selfiePhoto", docs.selfiePhoto);
-    addDoc("passportPhoto", docs.passportPhoto);
-    addDoc("aadharFront", docs.aadharFront);
-    addDoc("aadharBack", docs.aadharBack);
-    addDoc("pan", docs.pan);
-    addDoc("degreePdf", docs.degreePdf);
-    addDoc("passbook", docs.passbook);
-    addDoc("resumePdf", docs.resumePdf);
-    addDoc(
-      "ndaAgreement",
-      docs.ndaAgreement ||
-      docs.ntaAgreement ||
-      docs.NDAAgreement ||
-      trainer?.ndaAgreementPdf ||
-      trainer?.ntaAgreementPdf ||
-      trainer?.NDAAgreementPdf,
-    );
-
-    return guessed;
-  };
-
-  const fetchTrainers = async () => {
-    try {
-      setLoading(true);
-      const data = await api.get("/trainers");
-      const normalized = Array.isArray(data)
-        ? data.map(normalizeTrainer)
-        : (data.data || []).map(normalizeTrainer);
-      const documentWorkspace = normalized.filter((trainer) =>
-        hasTrainerDocumentWorkspaceAccess(trainer),
-      );
-
-      const selectedTrainerId =
-        requestedTrainerId ||
-        sessionStorage.getItem("trainerVerificationSelection");
-
-      setTrainers(normalized);
-      if (selectedTrainerId) {
-        const matchedTrainer = documentWorkspace.find(
-          (trainer) => trainer.id === selectedTrainerId,
-        );
-        if (matchedTrainer) {
-          setSelectedTrainer(matchedTrainer);
-          fetchTrainerDocuments(matchedTrainer);
-        } else if (documentWorkspace.length > 0) {
-          setSelectedTrainer(documentWorkspace[0]);
-          fetchTrainerDocuments(documentWorkspace[0]);
-        } else {
-          setSelectedTrainer(null);
-          setDocuments([]);
-        }
-        sessionStorage.removeItem("trainerVerificationSelection");
-      } else if (documentWorkspace.length > 0) {
-        const stillSelected = documentWorkspace.find(
-          (trainer) => trainer.id === (selectedTrainer?.id || selectedTrainer?._id),
-        );
-        const nextSelection = stillSelected || documentWorkspace[0];
-        setSelectedTrainer(nextSelection);
-        fetchTrainerDocuments(nextSelection);
-      } else {
-        setSelectedTrainer(null);
-        setDocuments([]);
-      }
-    } catch (error) {
-      console.error("Error fetching trainers:", error);
-      message.error("Failed to load trainers");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchTrainerDocuments = async (trainer) => {
-    const trainerId = trainer?.id || trainer?._id;
-    if (!trainerId) {
-      setDocuments(synthesizeDocumentsFromTrainer(trainer || {}));
-      return;
-    }
-
-    try {
-      const data = await api.get(`/trainer-documents/trainer/${trainerId}`);
-      const apiDocs = data?.success ? data.data || [] : [];
-      const syntheticDocs = synthesizeDocumentsFromTrainer(trainer);
-      const existingTypes = new Set(apiDocs.map((d) => d.documentType));
-      const merged = [...apiDocs];
-
-      syntheticDocs.forEach((doc) => {
-        if (!existingTypes.has(doc.documentType)) {
-          merged.push(doc);
-        }
-      });
-
-      if (data.success) {
-        setDocuments(merged);
-      }
-    } catch (error) {
-      console.error("Error fetching documents:", error);
-      setDocuments(synthesizeDocumentsFromTrainer(trainer));
-    }
-  };
 
   const handleTrainerSelect = (trainer) => {
     const trainerId = trainer?.id || trainer?._id;
@@ -748,258 +1002,7 @@ const TrainerDocuments = () => {
     return documents.find((d) => aliases.includes(d.documentType));
   };
 
-  const getStatusTag = (status) => {
-    const s = status?.toUpperCase();
-    switch (s) {
-      case "APPROVED":
-      case "VERIFIED":
-        return (
-          <Tag
-            icon={<CheckCircleOutlined />}
-            className="m-0 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700"
-          >
-            Approved
-          </Tag>
-        );
-      case "REJECTED":
-        return (
-          <Tag
-            icon={<CloseCircleOutlined />}
-            className="m-0 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700"
-          >
-            Rejected
-          </Tag>
-        );
-      case "PENDING":
-        return (
-          <Tag
-            icon={<ClockCircleOutlined />}
-            className="m-0 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700"
-          >
-            Pending
-          </Tag>
-        );
-      default:
-        return (
-          <Tag
-            className="m-0 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600"
-          >
-            Not Submitted
-          </Tag>
-        );
-    }
-  };
 
-  const getWorkflowTag = (status) => {
-    const meta = getDocumentStatusMeta(status);
-    const normalizedStatus = String(status || "").trim().toLowerCase();
-    const badgeClass =
-      normalizedStatus === "under_review"
-        ? "border-blue-200 bg-blue-50 text-blue-700"
-        : normalizedStatus === "approved"
-          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-          : normalizedStatus === "rejected"
-            ? "border-rose-200 bg-rose-50 text-rose-700"
-            : "border-slate-200 bg-slate-100 text-slate-600";
-
-    return (
-      <Tag
-        className={`m-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badgeClass}`}
-      >
-        {meta.label}
-      </Tag>
-    );
-  };
-
-  const DocumentCard = ({ title, icon: Icon, children, status }) => (
-    <Card
-      className="overflow-hidden rounded-2xl border border-slate-200 shadow-sm"
-      title={
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
-              <Icon className="text-lg" />
-            </div>
-            <Title level={5} className="mb-0! text-slate-900">
-              {title}
-            </Title>
-          </div>
-          {getStatusTag(status)}
-        </div>
-      }
-      variant="borderless"
-      styles={{
-        header: {
-          borderBottom: "1px solid #f1f5f9",
-          padding: "14px 18px",
-          background: "#ffffff",
-        },
-        body: { padding: "16px" },
-      }}
-    >
-      {children}
-    </Card>
-  );
-
-  const DocPreview = ({ doc, label, type }) => {
-    const previewCandidates = getDocumentImagePreviewCandidates(doc);
-    const documentViewUrl = getDocumentViewUrl(doc);
-    const normalizedMimeType = String(doc?.mimeType || "").toLowerCase();
-    const isImageDocument = ["image/jpeg", "image/png", "image/jpg"].includes(
-      normalizedMimeType,
-    );
-    const [previewIndex, setPreviewIndex] = useState(0);
-
-    useEffect(() => {
-      setPreviewIndex(0);
-    }, [
-      doc?._id,
-      doc?.filePath,
-      doc?.driveViewLink,
-      doc?.driveDownloadLink,
-      doc?.url,
-    ]);
-
-    const activePreviewUrl = previewCandidates[previewIndex] || null;
-    const showImagePreview = isImageDocument && Boolean(activePreviewUrl);
-
-    const handleOpenDocument = () => {
-      if (!doc) {
-        return;
-      }
-
-      const imageSrc = activePreviewUrl || getDocumentImagePreviewUrl(doc) || documentViewUrl;
-      const embedUrl = getDocumentEmbedUrl(doc) || documentViewUrl || "";
-      
-      if (!documentViewUrl && !imageSrc && !embedUrl) {
-        return;
-      }
-
-      setPreviewState({
-        open: true,
-        title: label || doc?.fileName || "Document Preview",
-        imageSrc: imageSrc || "",
-        embedUrl,
-        viewUrl: documentViewUrl || "",
-        isImage: isImageDocument,
-      });
-    };
-
-    const handlePreviewError = () => {
-      setPreviewIndex((current) =>
-        current + 1 < previewCandidates.length ? current + 1 : previewCandidates.length,
-      );
-    };
-
-    return (
-      <div className="flex min-h-[248px] flex-1 flex-col rounded-xl border border-slate-200 bg-slate-50 p-4">
-        <div className="mb-3 flex w-full items-center justify-between gap-3">
-          <Text
-            strong
-            className="block text-xs font-semibold text-slate-500"
-          >
-            {label}
-          </Text>
-          <Upload
-            showUploadList={false}
-            beforeUpload={(file) => handleDocumentUpload(type, file)}
-            accept={
-              type === "resumePdf"
-                ? ".pdf"
-                : type === "ndaAgreement"
-                  ? ".pdf,.doc,.docx"
-                : type === "selfiePhoto" || type === "passportPhoto"
-                  ? ".jpg,.jpeg,.png"
-                  : ".jpg,.jpeg,.png,.pdf"
-            }
-          >
-            <Button
-              size="small"
-              icon={<CloudUploadOutlined />}
-              className="h-8 rounded-lg border-slate-200 bg-white px-3 text-[11px] font-medium text-slate-700"
-            >
-              {doc ? "Replace" : "Upload"}
-            </Button>
-          </Upload>
-        </div>
-
-        {doc ? (
-          <div className="flex w-full flex-1 flex-col">
-            {showImagePreview ? (
-              <div className="relative flex-1 overflow-hidden rounded-xl border border-slate-200 bg-white">
-                <img
-                  src={activePreviewUrl}
-                  alt="Doc"
-                  className="h-full max-h-[180px] w-full cursor-pointer object-contain p-3"
-                  onClick={handleOpenDocument}
-                  onError={handlePreviewError}
-                />
-              </div>
-            ) : (
-              <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-slate-200 bg-white py-6">
-                <FileTextOutlined className="mb-2 text-5xl text-slate-400" />
-                <Text className="text-[11px] font-medium text-slate-500">
-                  {isImageDocument ? "Preview Unavailable" : "Document File"}
-                </Text>
-              </div>
-            )}
-
-            <div className="mt-3 text-center">
-              <Text className="block truncate text-sm font-medium text-slate-700">
-                {doc.fileName}
-              </Text>
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-                <Button
-                  size="small"
-                  icon={<EyeOutlined />}
-                  disabled={!documentViewUrl}
-                  className="h-8 rounded-lg border-slate-200 px-3 text-[11px] font-medium"
-                  onClick={handleOpenDocument}
-                >
-                  View
-                </Button>
-                {!!doc?._id && doc.verificationStatus !== "APPROVED" && (
-                  <Button
-                    size="small"
-                    type="primary"
-                    className="h-8 rounded-lg border-0 bg-emerald-600 px-3 text-[11px] font-medium shadow-none"
-                    onClick={() => handleVerifyDoc(doc._id, "APPROVED")}
-                  >
-                    Verify
-                  </Button>
-                )}
-                {!!doc?._id && doc.verificationStatus !== "REJECTED" && (
-                  <Button
-                    size="small"
-                    danger
-                    className="h-8 rounded-lg px-3 text-[11px] font-medium"
-                    onClick={() => handleVerifyDoc(doc._id, "REJECTED")}
-                  >
-                    Reject
-                  </Button>
-                )}
-              </div>
-              {doc.verificationComment && (
-                <Text className="mt-3 block text-xs text-rose-500">
-                  Reason: {doc.verificationComment}
-                </Text>
-              )}
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white py-8 text-center">
-            <InboxOutlined className="mb-3 text-4xl text-slate-300" />
-            <Text className="block text-sm font-medium text-slate-500">
-              No document found
-            </Text>
-            <Text className="mt-1 block text-xs text-slate-400">
-              Admin can upload on behalf of trainer
-            </Text>
-          </div>
-        )}
-      </div>
-    );
-  };
 
   const requiredDocs = REQUIRED_TRAINER_DOCUMENTS.map(({ key }) => key);
   const allVerified = requiredDocs.every(
@@ -1306,7 +1309,7 @@ const TrainerDocuments = () => {
                           getDoc("profilePhoto")?.verificationStatus
                         }
                       >
-                        <DocPreview
+                        <DocPreview handleDocumentUpload={handleDocumentUpload} handleVerifyDoc={handleVerifyDoc} setPreviewState={setPreviewState}
                           doc={getDoc("selfiePhoto") || getDoc("profilePhoto")}
                           label="Captured Selfie"
                           type="selfiePhoto"
@@ -1323,7 +1326,7 @@ const TrainerDocuments = () => {
                           getDoc("passport")?.verificationStatus
                         }
                       >
-                        <DocPreview
+                        <DocPreview handleDocumentUpload={handleDocumentUpload} handleVerifyDoc={handleVerifyDoc} setPreviewState={setPreviewState}
                           doc={getDoc("passportPhoto") || getDoc("passport")}
                           label="Uploaded Photo"
                           type="passportPhoto"
@@ -1352,14 +1355,14 @@ const TrainerDocuments = () => {
                       >
                         <div className="grid gap-4 md:grid-cols-2">
                           <div>
-                            <DocPreview
+                            <DocPreview handleDocumentUpload={handleDocumentUpload} handleVerifyDoc={handleVerifyDoc} setPreviewState={setPreviewState}
                               doc={getDoc("aadhaarFront")}
                               label="Front Side"
                               type="aadhaarFront"
                             />
                           </div>
                           <div>
-                            <DocPreview
+                            <DocPreview handleDocumentUpload={handleDocumentUpload} handleVerifyDoc={handleVerifyDoc} setPreviewState={setPreviewState}
                               doc={getDoc("aadhaarBack")}
                               label="Back Side"
                               type="aadhaarBack"
@@ -1375,7 +1378,7 @@ const TrainerDocuments = () => {
                         icon={FileTextOutlined}
                         status={getDoc("pan")?.verificationStatus}
                       >
-                        <DocPreview
+                        <DocPreview handleDocumentUpload={handleDocumentUpload} handleVerifyDoc={handleVerifyDoc} setPreviewState={setPreviewState}
                           doc={getDoc("pan")}
                           label="PAN Document"
                           type="pan"
@@ -1389,7 +1392,7 @@ const TrainerDocuments = () => {
                         icon={ReadOutlined}
                         status={getDoc("degree")?.verificationStatus}
                       >
-                        <DocPreview
+                        <DocPreview handleDocumentUpload={handleDocumentUpload} handleVerifyDoc={handleVerifyDoc} setPreviewState={setPreviewState}
                           doc={getDoc("degree")}
                           label="Certificate File"
                           type="degreePdf"
@@ -1403,7 +1406,7 @@ const TrainerDocuments = () => {
                         icon={FileTextOutlined}
                         status={getDoc("resume")?.verificationStatus}
                       >
-                        <DocPreview
+                        <DocPreview handleDocumentUpload={handleDocumentUpload} handleVerifyDoc={handleVerifyDoc} setPreviewState={setPreviewState}
                           doc={getDoc("resume")}
                           label="Resume File"
                           type="resumePdf"
@@ -1420,7 +1423,7 @@ const TrainerDocuments = () => {
                           getDoc("passbook")?.verificationStatus
                         }
                       >
-                        <DocPreview
+                        <DocPreview handleDocumentUpload={handleDocumentUpload} handleVerifyDoc={handleVerifyDoc} setPreviewState={setPreviewState}
                           doc={getDoc("bank") || getDoc("passbook")}
                           label="Passbook / Cheque"
                           type="passbook"
@@ -1441,7 +1444,7 @@ const TrainerDocuments = () => {
                             : "PENDING"
                         }
                       >
-                        <DocPreview
+                        <DocPreview handleDocumentUpload={handleDocumentUpload} handleVerifyDoc={handleVerifyDoc} setPreviewState={setPreviewState}
                           doc={
                             selectedTrainer.ndaAgreementPdf ||
                             selectedTrainer.ntaAgreementPdf ||

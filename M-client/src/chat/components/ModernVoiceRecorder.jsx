@@ -47,12 +47,6 @@ const ModernVoiceRecorder = ({ onStop, onCancel, isDark }) => {
     }
   }, [onCancel]);
 
-  useEffect(() => {
-    startRecording();
-    return () => cleanup();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const cleanup = () => {
     if (timerRef.current) clearInterval(timerRef.current);
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
@@ -60,6 +54,12 @@ const ModernVoiceRecorder = ({ onStop, onCancel, isDark }) => {
       mediaRecorderRef.current.stop();
     }
   };
+
+  useEffect(() => {
+    startRecording();
+    return () => cleanup();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleCancel = () => {
     actionRef.current = 'cancel';

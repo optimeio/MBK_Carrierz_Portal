@@ -612,19 +612,15 @@ const fetchWithAuth = async (endpoint, options = {}) => {
     }
 
     if (response.status === 401 && !skipAuthHeaders) {
+      const newToken = await refreshAccessToken();
+      config.headers["Authorization"] = `Bearer ${newToken}`;
       try {
-        const newToken = await refreshAccessToken();
-        config.headers["Authorization"] = `Bearer ${newToken}`;
-        try {
-          response = await fetch(url, config);
-        } catch (refreshRetryError) {
-          if (isAbortedFetchError(refreshRetryError, config.signal)) {
-            throw createNormalizedAbortError(refreshRetryError);
-          }
-          throw refreshRetryError;
+        response = await fetch(url, config);
+      } catch (refreshRetryError) {
+        if (isAbortedFetchError(refreshRetryError, config.signal)) {
+          throw createNormalizedAbortError(refreshRetryError);
         }
-      } catch (error) {
-        throw error;
+        throw refreshRetryError;
       }
     }
 

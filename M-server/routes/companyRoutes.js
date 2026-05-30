@@ -128,10 +128,7 @@ router.post('/', authenticate, upload.single('logo'), async (req, res) => {
 
         // Clean up verified OTP record
         await Otp.deleteOne({ _id: otpRecord._id });
-        // ──────────────────────────────────────────────────────────────────────
-
-        // Allow one user to manage many companies; block only if email belongs to non-company-admin profile.
-        const existingUser = await User.findOne({ email });
+        // ────────────────────────────────�        const existingUser = await User.findOne({ email: new RegExp(`^${email}$`, 'i') });
         if (existingUser && !isCompanyAdminRole(existingUser.role)) {
             return res.status(400).json({ message: 'Email is already used by a non-company-admin account' });
         }
@@ -156,9 +153,24 @@ router.post('/', authenticate, upload.single('logo'), async (req, res) => {
         // Create or extend user account for company admin
         let user = existingUser;
         if (!user) {
-            user = await User.create(userPayload);
-        } else {
+            try {
+                user = await User.create(userPayload);
+            } catch (err) {
+                if (err.code === 11000) {
+                    user = await User.findOne({ email: new RegExp(`^${email}$`, 'i') });
+                    if (!user) throw err;
+                } else {
+                    throw err;
+                }
+            }
+        }
+        
+        if (user && existingUser) {
             user.name = adminName || user.name;
+            user.emailVerified = false;
+            user.isEmailVerified = false;
+            user.emailVerificationToken = verificationToken;
+            user.verificationToken = verificationToken;me = adminName || user.name;
             user.emailVerified = false;
             user.isEmailVerified = false;
             user.emailVerificationToken = verificationToken;

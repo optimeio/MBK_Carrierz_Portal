@@ -1,12 +1,13 @@
 "use client";
 
+const SkeletonBar = ({ className = "" }) => (
+  <div className={`animate-pulse rounded-full bg-slate-200 ${className}`} />
+);
+
 export default function PortalLoadingState({
   title = "Loading portal",
   description = "Preparing your workspace.",
 }) {
-  const SkeletonBar = ({ className = "" }) => (
-    <div className={`animate-pulse rounded-full bg-slate-200 ${className}`} />
-  );
 
   return (
     <div className="space-y-6">

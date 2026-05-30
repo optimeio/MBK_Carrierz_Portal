@@ -43,6 +43,15 @@ const AddTrainerModal = ({ isOpen, onClose, onTrainerAdded }) => {
     },
   });
 
+  const fetchCitiesData = async () => {
+    try {
+      const data = await getCities();
+      setCities(data || []);
+    } catch (err) {
+      console.error("Failed to fetch cities");
+    }
+  };
+
   useEffect(() => {
     if (isOpen) {
       // Reset form and UI state when modal opens
@@ -61,15 +70,6 @@ const AddTrainerModal = ({ isOpen, onClose, onTrainerAdded }) => {
       fetchCitiesData();
     }
   }, [isOpen]);
-
-  const fetchCitiesData = async () => {
-    try {
-      const data = await getCities();
-      setCities(data || []);
-    } catch (err) {
-      console.error("Failed to fetch cities");
-    }
-  };
 
   const handleAddNewCity = async () => {
     if (!newCityName.trim() || addCityMutation.isPending) return;

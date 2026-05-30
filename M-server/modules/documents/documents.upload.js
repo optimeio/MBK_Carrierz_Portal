@@ -30,7 +30,7 @@ const upload = multer({
     ]);
 
     const extname = allowedExtensions.has(
-      path.extname(file.originalname).toLowerCase(),
+      path.extname(file?.originalname || "").toLowerCase(),
     );
     const mimetype = allowedMimeTypes.has(file.mimetype);
 

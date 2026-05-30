@@ -13,10 +13,9 @@ const scanFile = async (req, res, next) => {
         // Simulate scan delay
         // await new Promise(resolve => setTimeout(resolve, 100));
 
-        // Check for EICAR test string or specific mock virus signature in filename or content.
-        // For performance, this mock scanner checks only the filename.
-        if (req.file.originalname.toLowerCase().includes("virus") ||
-            req.file.originalname.toLowerCase().includes("eicar")) {
+        const originalName = req.file.originalname ? String(req.file.originalname) : "";
+        if (originalName.toLowerCase().includes("virus") ||
+            originalName.toLowerCase().includes("eicar")) {
 
             // Delete the temporary file only when multer wrote to disk.
             if (req.file.path && fs.existsSync(req.file.path)) {

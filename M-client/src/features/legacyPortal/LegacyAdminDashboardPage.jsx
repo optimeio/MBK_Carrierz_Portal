@@ -21,25 +21,6 @@ function LegacyAdminDashboardPage() {
   const [courseFilter, setCourseFilter] = useState('');
   const [sortOrder, setSortOrder] = useState('desc'); // desc or asc
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      fetchOverview();
-      fetchCourses();
-      fetchRegistrations();
-      fetchMessages();
-    }
-  }, [isAuthenticated, activeTab]);
-
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    try {
-      const res = await axios.post('/api/admin/login', { email, password });
-      if (res.data.token) setIsAuthenticated(true);
-    } catch (err) {
-      alert('Invalid credentials');
-    }
-  };
-
   const fetchOverview = async () => {
     try {
       const res = await axios.get('/api/admin/overview');
@@ -67,6 +48,25 @@ function LegacyAdminDashboardPage() {
       setMessages(res.data);
     } catch (err) { console.error(err); }
   };
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await axios.post('/api/admin/login', { email, password });
+      if (res.data.token) setIsAuthenticated(true);
+    } catch (err) {
+      alert('Invalid credentials');
+    }
+  };
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchOverview();
+      fetchCourses();
+      fetchRegistrations();
+      fetchMessages();
+    }
+  }, [isAuthenticated, activeTab]);
 
   const handleCourseSubmit = async (e) => {
     e.preventDefault();

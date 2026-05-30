@@ -3,16 +3,16 @@ echo Setting up Node.js environment...
 set "PATH=C:\Program Files\nodejs;%PATH%"
 
 echo Installing Root Dependencies...
-call npm install
+call npm install --legacy-peer-deps --no-audit --no-fund --loglevel=error
 
 echo Installing Backend Dependencies...
 cd M-server
-call npm install
+call npm install --legacy-peer-deps --no-audit --no-fund --loglevel=error
 cd ..
 
 echo Installing Frontend Dependencies...
 cd M-client
-call npm install
+call npm install --legacy-peer-deps --no-audit --no-fund --loglevel=error
 cd ..
 
 echo.

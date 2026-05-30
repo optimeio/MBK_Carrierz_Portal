@@ -1,0 +1,395 @@
+ESLint Summary
+===============
+Files analyzed: 296
+
+Top rules by occurrence:
+1. no-unused-vars — 80 occurrences
+   • C:\Master V\M-client\src\chat\components\ChatLayout.jsx:113:61 — 'toggleDarkMode' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.
+   • C:\Master V\M-client\src\chat\components\ChatWindow.jsx:16:27 — 'canBroadcast' is defined but never used. Allowed unused vars must match /^[A-Z_]/u.
+   • C:\Master V\M-client\src\chat\components\ChatWindow.jsx:141:11 — 'client' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u.
+2. react-hooks/exhaustive-deps — 35 occurrences
+   • C:\Master V\M-client\src\app\layouts\MainLayout.jsx:61:8 — React Hook useEffect has missing dependencies: 'currentUser' and 'setAuthUser'. Either include them or remove the dependency array.
+   • C:\Master V\M-client\src\chat\components\ChatLayout.jsx:144:9 — The 'currentUser' conditional could make the dependencies of useEffect Hook (at line 203) change on every render. To fix this, wrap the initialization of 'currentUser' in its own useMemo() Hook.
+   • C:\Master V\M-client\src\chat\components\ChatLayout.jsx:296:6 — React Hook useEffect has an unnecessary dependency: 'CHANNEL_SORT'. Either exclude it or remove the dependency array. Outer scope values like 'CHANNEL_SORT' aren't valid dependencies because mutating them doesn't re-render the component.
+3. react-hooks/preserve-manual-memoization — 13 occurrences
+   • C:\Master V\M-client\src\chat\components\ChatWindow.jsx:181:29 — Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. The inferred dependencies did not match the manually specified dependencies, which could cause the value to change more or less frequently than expected. The inferred dependency was `channel`, but the source dependencies were [channel?.id]. Inferred less specific property than source.
+
+  179 |   }, [channelMembers.length, isBroadcastConversation, isGroupConversation]);
+  180 |
+> 181 |   const clearedAt = useMemo(() => {
+      |                             ^^^^^^^
+> 182 |     if (typeof window === 'undefined' || !channel?.id) return 0;
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 183 |     const rawValue = localStorage.getItem(`mbk_cleared_${channel.id}`) || '0';
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 184 |     const parsedValue = parseInt(rawValue, 10);
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 185 |     return Number.isFinite(parsedValue) ? parsedValue : 0;
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 186 |   }, [channel?.id]);
+      | ^^^^ Could not preserve existing manual memoization
+  187 |
+  188 |   const visibleMessages = useMemo(
+  189 |     () =>
+   • C:\Master V\M-client\src\components\common\TrainerIDCard.jsx:98:5 — Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. This dependency may be mutated later, which could cause the value to change unexpectedly.
+
+   96 |     );
+   97 |   }, [
+>  98 |     trainer?.photo,
+      |     ^^^^^^^ This dependency may be modified later
+   99 |     trainer?.documentProgress?.selfiePhoto,
+  100 |     trainer?.documents?.selfiePhoto,
+  101 |     trainer?.profilePicture,
+   • C:\Master V\M-client\src\components\common\TrainerIDCard.jsx:99:5 — Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. This dependency may be mutated later, which could cause the value to change unexpectedly.
+
+   97 |   }, [
+   98 |     trainer?.photo,
+>  99 |     trainer?.documentProgress?.selfiePhoto,
+      |     ^^^^^^^ This dependency may be modified later
+  100 |     trainer?.documents?.selfiePhoto,
+  101 |     trainer?.profilePicture,
+  102 |     trainer?.documentProgress?.passportPhoto,
+4. no-undef — 13 occurrences
+   • C:\Master V\M-client\src\components\modals\DayDetailsModal.jsx:539:82 — 'setGeoTagImages' is not defined.
+   • C:\Master V\M-client\src\components\modals\DayDetailsModal.jsx:542:164 — 'geoTagImages' is not defined.
+   • C:\Master V\M-client\src\components\modals\DayDetailsModal.jsx:542:180 — 'geoTagImages' is not defined.
+5. react-hooks/rules-of-hooks — 10 occurrences
+   • C:\Master V\M-client\src\chat\components\InfoPanel.jsx:107:35 — React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+   • C:\Master V\M-client\src\chat\components\InfoPanel.jsx:108:43 — React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+   • C:\Master V\M-client\src\chat\components\InfoPanel.jsx:109:45 — React Hook "useState" is called conditionally. React Hooks must be called in the exact same order in every component render. Did you accidentally call a React Hook after an early return?
+6. react-hooks/immutability — 7 occurrences
+   • C:\Master V\M-client\src\components\SelfieCapture.jsx:48:7 — Error: Cannot access variable before it is declared
+
+`startCamera` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  46 |   useEffect(() => {
+  47 |     if (!img && canCaptureOrRetake) {
+> 48 |       startCamera();
+     |       ^^^^^^^^^^^ `startCamera` accessed before it is declared
+  49 |     } else {
+  50 |       stopCamera();
+  51 |     }
+
+  64 |   };
+  65 |
+> 66 |   const startCamera = async () => {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 67 |     stopCamera();
+     | ^^^^^^^^^^^^^^^^^
+> 68 |     setCameraError("");
+     …
+     | ^^^^^^^^^^^^^^^^^
+> 81 |     }
+     | ^^^^^^^^^^^^^^^^^
+> 82 |   };
+     | ^^^^^ `startCamera` is declared here
+  83 |
+  84 |   const capture = () => {
+  85 |     const video = videoRef.current;
+   • C:\Master V\M-client\src\components\SelfieCapture.jsx:50:7 — Error: Cannot access variable before it is declared
+
+`stopCamera` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  48 |       startCamera();
+  49 |     } else {
+> 50 |       stopCamera();
+     |       ^^^^^^^^^^ `stopCamera` accessed before it is declared
+  51 |     }
+  52 |
+  53 |     return () => stopCamera();
+
+  54 |   }, [img, canCaptureOrRetake]);
+  55 |
+> 56 |   const stopCamera = () => {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 57 |     if (streamRef.current) {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 58 |       streamRef.current.getTracks().forEach((track) => track.stop());
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 59 |       streamRef.current = null;
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 60 |     }
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 61 |     if (videoRef.current) {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 62 |       videoRef.current.srcObject = null;
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 63 |     }
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 64 |   };
+     | ^^^^^ `stopCamera` is declared here
+  65 |
+  66 |   const startCamera = async () => {
+  67 |     stopCamera();
+   • C:\Master V\M-client\src\components\modals\AddTrainerModal.jsx:61:7 — Error: Cannot access variable before it is declared
+
+`fetchCitiesData` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  59 |       setShowPassword(false);
+  60 |       setError(null);
+> 61 |       fetchCitiesData();
+     |       ^^^^^^^^^^^^^^^ `fetchCitiesData` accessed before it is declared
+  62 |     }
+  63 |   }, [isOpen]);
+  64 |
+
+  63 |   }, [isOpen]);
+  64 |
+> 65 |   const fetchCitiesData = async () => {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 66 |     try {
+     | ^^^^^^^^^
+> 67 |       const data = await getCities();
+     | ^^^^^^^^^
+> 68 |       setCities(data || []);
+     | ^^^^^^^^^
+> 69 |     } catch (err) {
+     | ^^^^^^^^^
+> 70 |       console.error("Failed to fetch cities");
+     | ^^^^^^^^^
+> 71 |     }
+     | ^^^^^^^^^
+> 72 |   };
+     | ^^^^^ `fetchCitiesData` is declared here
+  73 |
+  74 |   const handleAddNewCity = async () => {
+  75 |     if (!newCityName.trim() || addCityMutation.isPending) return;
+7. react-hooks/static-components — 6 occurrences
+   • C:\Master V\M-client\src\components\common\PortalLoadingState.jsx:22:16 — Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+  20 |             ) : null}
+  21 |             <div className="mt-4 space-y-2">
+> 22 |               <SkeletonBar className="h-3 w-40 max-w-full" />
+     |                ^^^^^^^^^^^ This component is created during render
+  23 |               <SkeletonBar className="h-3 w-64 max-w-full bg-slate-100" />
+  24 |             </div>
+  25 |           </div>
+
+   5 |   description = "Preparing your workspace.",
+   6 | }) {
+>  7 |   const SkeletonBar = ({ className = "" }) => (
+     |                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+>  8 |     <div className={`animate-pulse rounded-full bg-slate-200 ${className}`} />
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  9 |   );
+     | ^^^^ The component is created during render here
+  10 |
+  11 |   return (
+  12 |     <div className="space-y-6">
+   • C:\Master V\M-client\src\components\common\PortalLoadingState.jsx:23:16 — Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+  21 |             <div className="mt-4 space-y-2">
+  22 |               <SkeletonBar className="h-3 w-40 max-w-full" />
+> 23 |               <SkeletonBar className="h-3 w-64 max-w-full bg-slate-100" />
+     |                ^^^^^^^^^^^ This component is created during render
+  24 |             </div>
+  25 |           </div>
+  26 |         </div>
+
+   5 |   description = "Preparing your workspace.",
+   6 | }) {
+>  7 |   const SkeletonBar = ({ className = "" }) => (
+     |                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+>  8 |     <div className={`animate-pulse rounded-full bg-slate-200 ${className}`} />
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  9 |   );
+     | ^^^^ The component is created during render here
+  10 |
+  11 |   return (
+  12 |     <div className="space-y-6">
+   • C:\Master V\M-client\src\components\common\PortalLoadingState.jsx:49:12 — Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+  47 |       <section className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+  48 |         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+> 49 |           <SkeletonBar className="h-4 w-28" />
+     |            ^^^^^^^^^^^ This component is created during render
+  50 |           <SkeletonBar className="mt-3 h-3 w-40 bg-slate-100" />
+  51 |           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+  52 |             {Array.from({ length: 4 }).map((_, index) => (
+
+   5 |   description = "Preparing your workspace.",
+   6 | }) {
+>  7 |   const SkeletonBar = ({ className = "" }) => (
+     |                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+>  8 |     <div className={`animate-pulse rounded-full bg-slate-200 ${className}`} />
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  9 |   );
+     | ^^^^ The component is created during render here
+  10 |
+  11 |   return (
+  12 |     <div className="space-y-6">
+8. react-hooks/refs — 3 occurrences
+   • C:\Master V\M-client\src\components\common\PortalViewport.jsx:62:5 — Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  60 |
+  61 |   if (canKeepPageAlive && pageKey) {
+> 62 |     cachedPagesRef.current.set(pageKey, children);
+     |     ^^^^^^^^^^^^^^^^^^^^^^ Passing a ref to a function may read its value during render
+  63 |   }
+  64 |
+  65 |   useEffect(() => {
+   • C:\Master V\M-client\src\components\common\PortalViewport.jsx:62:5 — Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  60 |
+  61 |   if (canKeepPageAlive && pageKey) {
+> 62 |     cachedPagesRef.current.set(pageKey, children);
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^ Passing a ref to a function may read its value during render
+  63 |   }
+  64 |
+  65 |   useEffect(() => {
+   • C:\Master V\M-client\src\components\common\PortalViewport.jsx:113:33 — Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  111 |
+  112 |           <div className="relative min-h-0 flex-1">
+> 113 |             {cachedPageKeys.map((key) =>
+      |                                 ^^^^^^^^
+> 114 |               renderPagePane(
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 115 |                 cachedPagesRef.current.get(key),
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 116 |                 key,
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 117 |                 key === pageKey,
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 118 |               ),
+      | ^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  119 |             )}
+  120 |             {!canKeepPageAlive ? renderPagePane(children, pageKey, true) : null}
+  121 |           </div>
+9. react-hooks/unsupported-syntax — 3 occurrences
+   • C:\Master V\M-client\src\features\legacyPortal\LegacyContactPage.jsx:36:7 — Compilation Skipped: Inline `class` declarations are not supported
+
+Move class declarations outside of components/hooks.
+
+  34 |       const count = Math.min(70, Math.floor(W * H / 18000));
+  35 |
+> 36 |       class Particle {
+     |       ^^^^^^^^^^^^^^^^
+> 37 |         constructor() { this.reset(); }
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 38 |         reset() {
+     …
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 58 |         }
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 59 |       }
+     | ^^^^^^^^ Inline `class` declarations are not supported
+  60 |
+  61 |       for (let i = 0; i < count; i++) particles.push(new Particle());
+  62 |
+
+
+   • C:\Master V\M-client\src\features\legacyPortal\LegacyHomePage.jsx:119:7 — Compilation Skipped: Inline `class` declarations are not supported
+
+Move class declarations outside of components/hooks.
+
+  117 |       const count = Math.min(70, Math.floor(W * H / 18000));
+  118 |
+> 119 |       class Particle {
+      |       ^^^^^^^^^^^^^^^^
+> 120 |         constructor() { this.reset(); }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 121 |         reset() {
+      …
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 141 |         }
+      | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 142 |       }
+      | ^^^^^^^^ Inline `class` declarations are not supported
+  143 |
+  144 |       for (let i = 0; i < count; i++) particles.push(new Particle());
+  145 |
+
+
+   • C:\Master V\M-client\src\features\legacyPortal\LegacyServicesPage.jsx:34:7 — Compilation Skipped: Inline `class` declarations are not supported
+
+Move class declarations outside of components/hooks.
+
+  32 |       const count = Math.min(70, Math.floor(W * H / 18000));
+  33 |
+> 34 |       class Particle {
+     |       ^^^^^^^^^^^^^^^^
+> 35 |         constructor() { this.reset(); }
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 36 |         reset() {
+     …
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 56 |         }
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 57 |       }
+     | ^^^^^^^^ Inline `class` declarations are not supported
+  58 |
+  59 |       for (let i = 0; i < count; i++) particles.push(new Particle());
+  60 |
+
+
+10. no-useless-escape — 2 occurrences
+   • C:\Master V\M-client\src\components\modals\SystemAccountModal.jsx:60:30 — Unnecessary escape character: \..
+   • C:\Master V\M-client\src\portals\admin\SalaryCalculation.jsx:358:61 — Unnecessary escape character: \₹.
+11. react-hooks/incompatible-library — 2 occurrences
+   • C:\Master V\M-client\src\portals\admin\TrainerListVirtualizedTable.jsx:208:17 — Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+  206 |   loadedRowCount = 0,
+  207 | }) {
+> 208 |   const table = useReactTable({
+      |                 ^^^^^^^^^^^^^ TanStack Table's `useReactTable()` API returns functions that cannot be memoized safely
+  209 |     data: rows,
+  210 |     columns: TABLE_COLUMNS,
+  211 |     getRowId: (row, index) =>
+   • C:\Master V\M-client\src\portals\spoc\SpocTrainers.jsx:302:17 — Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+  300 |   );
+  301 |
+> 302 |   const table = useReactTable({
+      |                 ^^^^^^^^^^^^^ TanStack Table's `useReactTable()` API returns functions that cannot be memoized safely
+  303 |     data: listRows,
+  304 |     columns,
+  305 |     getRowId: (row) => resolveSpocTrainerRowId(row),
+12. (parse/error) — 1 occurrences
+   • C:\Master V\M-client\src\components\common\MobileBottomNav.jsx:6:10 — Parsing error: Identifier 'usePathname' has already been declared
+13. no-useless-catch — 1 occurrences
+   • C:\Master V\M-client\src\services\api.js:615:7 — Unnecessary try/catch wrapper.
+
+Top files by problem count:
+1. C:\Master V\M-client\src\chat\components\InfoPanel.jsx — 15 problems (10 errors)
+2. C:\Master V\M-client\src\portals\spoc\CollegeDetails.jsx — 13 problems (0 errors)
+3. C:\Master V\M-client\src\components\common\TrainerIDCard.jsx — 8 problems (0 errors)
+4. C:\Master V\M-client\src\components\modals\DayDetailsModal.jsx — 8 problems (0 errors)
+5. C:\Master V\M-client\src\modules\schedules\hooks\useSchedulerData.js — 7 problems (0 errors)
+6. C:\Master V\M-client\src\components\common\PortalLoadingState.jsx — 6 problems (6 errors)
+7. C:\Master V\M-client\src\chat\components\DesktopLayout.jsx — 5 problems (0 errors)
+8. C:\Master V\M-client\src\features\legacyPortal\LegacyAdminDashboardPage.jsx — 5 problems (0 errors)
+9. C:\Master V\M-client\src\chat\components\ChatWindow.jsx — 4 problems (0 errors)
+10. C:\Master V\M-client\src\components\SelfieCapture.jsx — 4 problems (0 errors)
+11. C:\Master V\M-client\src\features\auth\pages\TrainerRegistration.jsx — 4 problems (0 errors)
+12. C:\Master V\M-client\src\portals\admin\SalaryCalculation.jsx — 4 problems (0 errors)
+13. C:\Master V\M-client\src\portals\admin\TrainerDocuments.jsx — 4 problems (0 errors)
+14. C:\Master V\M-client\src\portals\trainer\TrainerSchedule.jsx — 4 problems (0 errors)
+15. C:\Master V\M-client\src\services\api.js — 4 problems (1 errors)
+16. C:\Master V\M-client\src\services\chatService.js — 4 problems (0 errors)
+17. C:\Master V\M-client\src\chat\components\ChatLayout.jsx — 3 problems (0 errors)
+18. C:\Master V\M-client\src\chat\components\VoiceRecorder.jsx — 3 problems (0 errors)
+19. C:\Master V\M-client\src\components\common\PortalViewport.jsx — 3 problems (3 errors)
+20. C:\Master V\M-client\src\components\modals\CollegeModal.jsx — 3 problems (0 errors)
