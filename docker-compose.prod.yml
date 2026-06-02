@@ -1,11 +1,12 @@
 version: '3.8'
 
 services:
-  # MongoDB Database
+  # ── MongoDB Database ──────────────────────────────────────────────────
   mongo:
-    image: mongo:latest
+    image: mongo:7-jammy
     container_name: mbkcarrierz_mongo_prod
     restart: always
+    command: mongod --wiredTigerCacheSizeGB 1
     environment:
       - MONGO_INITDB_ROOT_USERNAME=${MONGO_ROOT_USER:-admin}
       - MONGO_INITDB_ROOT_PASSWORD=${MONGO_ROOT_PASS:-password}
@@ -13,28 +14,101 @@ services:
       - mongo_prod_data:/data/db
     networks:
       - portal-network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost/test --quiet
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
 
-  # Backend API
+  # ── Redis Caching & Session Store ────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: mbkcarrierz_redis_prod
+    restart: always
+    command: >
+      redis-server
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+      --appendonly yes
+      --appendfsync everysec
+      --requirepass ${REDIS_PASSWORD:-changeme_in_production}
+    volumes:
+      - redis_prod_data:/data
+    networks:
+      - portal-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-changeme_in_production}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # ── Backend API — horizontal scaling (2 replicas) ────────────────────
   M-server:
     image: optime2025/mbk-server-m:latest
-    container_name: mbkcarrierz_server_prod
     restart: always
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+        reservations:
+          memory: 512M
+          cpus: '0.5'
+      update_config:
+        parallelism: 1        # Rolling update: one replica at a time
+        delay: 15s
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
     env_file:
       - .env.production
+    environment:
+      - REDIS_URL=redis://:${REDIS_PASSWORD:-changeme_in_production}@redis:6379
     depends_on:
-      - mongo
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/health/ready"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
     networks:
       - portal-network
 
-  # Frontend App
+  # ── Nginx Load Balancer (in front of backend replicas) ───────────────
+  nginx-lb:
+    image: nginx:1.27-alpine
+    container_name: mbkcarrierz_nginx_lb
+    restart: always
+    volumes:
+      - ./infra/nginx-lb.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - M-server
+    networks:
+      - portal-network
+    ports:
+      - "5001:80"   # Internal LB port — M-client proxies /api/ here
+
+  # ── Frontend App ─────────────────────────────────────────────────────
   M-client:
     image: optime2025/mbk-client-m:latest
     container_name: mbkcarrierz_client_prod
     restart: always
+    ports:
+      - "80:80"
+      - "443:443"
     env_file:
       - .env.production
     depends_on:
-      - M-server
+      - nginx-lb
     networks:
       - portal-network
 
@@ -44,3 +118,6 @@ networks:
 
 volumes:
   mongo_prod_data:
+    driver: local
+  redis_prod_data:
+    driver: local

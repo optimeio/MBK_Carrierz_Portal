@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import dotenv from "dotenv";
 import express from "express";
 import cors from "cors";
 import http from "http";
@@ -9,16 +9,40 @@ import cookieParser from "cookie-parser";
 import session from "express-session";
 import compression from "compression";
 import mongoose from "mongoose";
-
-// Route Imports
+import helmet from "helmet";
+import mongoSanitize from "express-mongo-sanitize";
+import rateLimiter from "./middleware/rateLimiter.js";
+import requestLogger from "./middleware/requestLogger.js";
+import healthCheck from "./middleware/healthCheck.js";
 import routes from "./routes/index.mjs";
 import { createRequire } from "module";
+import { connectToDatabase } from './config/database.mjs';
+
+// CommonJS require bridge (for CJS-only packages)
 const require = createRequire(import.meta.url);
 const { startAnalyticsWorker } = require("./workers/analyticsWorker.js");
-import './config/database.js';
+const { redis, isAvailable: isRedisAvailable } = require('./config/redis.js');
+const errorTracker = require('./middleware/errorTracker.js');
 
-// dotenv.config() removed as it is now handled by top-level import 'dotenv/config'
+// Redis session store — gracefully falls back to MemoryStore if unavailable
+let RedisStore = null;
+try {
+  const connectRedis = require('connect-redis');
+  // connect-redis v7+ exports a class directly; older versions export a factory
+  RedisStore = connectRedis.default ?? connectRedis.RedisStore ?? (typeof connectRedis === 'function' ? connectRedis(session) : null);
+} catch {
+  // connect-redis not installed or misconfigured; sessions will use MemoryStore
+}
 
+
+// Load environment variables in development-friendly order:
+// 1) root repo .env provides local development values
+// 2) M-server/.env fills in missing service-specific values
+const rootEnvPath = fileURLToPath(new URL("../.env", import.meta.url));
+const localEnvPath = fileURLToPath(new URL("./.env", import.meta.url));
+console.log("🔧 Loading env files:", { rootEnvPath, localEnvPath });
+dotenv.config({ path: rootEnvPath });
+dotenv.config({ path: localEnvPath, override: false });
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -130,20 +154,40 @@ app.use(compression({
     return compression.filter(req, res);
   }
 }));
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+app.use(helmet());
+app.use(mongoSanitize());
+app.use(rateLimiter);
+app.use(requestLogger);
+app.use(express.json({ limit: '10mb' }));   // Uploads use Multer streams; 10MB is enough for JSON
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(cookieParser());
 app.set("trust proxy", 1);
+
+// Build session store — prefer Redis to avoid in-memory session bloat at 70K users
+const buildSessionStore = () => {
+  if (RedisStore && isRedisAvailable()) {
+    try {
+      return new RedisStore({ client: redis, prefix: 'sess:', ttl: 86400 });
+    } catch (e) {
+      console.warn('[Session] Redis store init failed, using memory store:', e.message);
+    }
+  }
+  return undefined; // express-session default = MemoryStore
+};
+
 app.use(session({
+  store: buildSessionStore(),
   secret: process.env.SESSION_SECRET || "mbk-secret",
   resave: false,
-  saveUninitialized: true,
+  saveUninitialized: false,  // ← prevents empty sessions for every unauthenticated request
   cookie: {
     secure: isProduction,
     httpOnly: true,
     sameSite: "lax",
+    maxAge: 24 * 60 * 60 * 1000, // 24 hours
   },
 }));
+
 
 // Attach io to req
 app.use((req, res, next) => {
@@ -173,31 +217,70 @@ app.use('/uploads', express.static(uploadsDir, uploadsStaticOptions));
 app.use('/api/uploads', express.static(uploadsDir, uploadsStaticOptions));
 
 // Routes
-app.get("/api/health", (req, res) => {
-  const dbStatus = mongoose.connection.readyState === 1 ? "connected" : "disconnected";
-  res.json({
-    status: "ok",
-    uptime: Math.floor(process.uptime()),
-    database: dbStatus,
-    timestamp: new Date().toISOString(),
-    memory: {
-      rss: Math.round(process.memoryUsage().rss / 1024 / 1024) + "MB",
-      heapUsed: Math.round(process.memoryUsage().heapUsed / 1024 / 1024) + "MB",
-    }
-  });
-});
+app.get("/api/health", healthCheck);
+app.get("/api/health/ready", healthCheck);
+app.get("/api/health/deep", healthCheck);
 
 app.use("/api", routes);
 
 // Root
 app.get("/", (req, res) => res.send("MBK API is running..."));
 
-const PORT = process.env.PORT || 5000;
-server.listen(PORT, () => {
-  console.log(`🚀 Server running on ${PORT}`);
-  // Start the Event-Driven Background Workers
-  startAnalyticsWorker();
+// Global error handler — delegates to errorTracker for structured logging + alerting
+app.use(errorTracker);
+
+
+
+// Prevent memory leaks / process crashes
+process.on('uncaughtException', (err) => {
+  console.error('💥 Uncaught Exception:', err);
+  process.exit(1);
 });
+
+process.on('unhandledRejection', (err) => {
+  console.error('💥 Unhandled Rejection:', err);
+});
+
+// Graceful shutdown handling
+const shutdown = async (signal) => {
+  console.log(`🛑 ${signal}: Graceful shutdown initiated...`);
+  server.close(async () => {
+    console.log('HTTP server closed.');
+    await mongoose.connection.close();
+    console.log('MongoDB connection closed.');
+    process.exit(0);
+  });
+  setTimeout(() => {
+    console.error('Forcing exit after 10s timeout...');
+    process.exit(1);
+  }, 10000).unref();
+};
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
+
+const PORT = process.env.PORT || 5000;
+
+const startServer = async () => {
+  try {
+    await connectToDatabase();
+    server.listen(PORT, () => {
+      console.log(`🚀 Server running on ${PORT}`);
+
+      // Keep-alive tuning — prevents Nginx 502 errors under load.
+      // keepAliveTimeout must be > Nginx's keepalive_timeout (default 75s).
+      server.keepAliveTimeout = 65_000;
+      server.headersTimeout  = 66_000;
+
+      // Start the Event-Driven Background Workers
+      startAnalyticsWorker();
+    });
+  } catch (error) {
+    console.error('❌ Failed to start server due to MongoDB connection issue:', error);
+    process.exit(1);
+  }
+};
+
+startServer();
 
 // Socket.io connection handler
 import socketManager from './services/socketManager.mjs';

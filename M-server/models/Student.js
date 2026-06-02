@@ -41,6 +41,7 @@ const studentSchema = new mongoose.Schema({
 
 // Composite index to ensure unique students within a college
 studentSchema.index({ collegeId: 1, registerNo: 1 }, { unique: true });
+studentSchema.index({ companyId: 1, collegeId: 1 });
 
 studentSchema.pre('save', async function (next) {
     if (this.companyCode || !this.companyId) return next();

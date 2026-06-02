@@ -26,8 +26,9 @@ const createQueryClient = () =>
         gcTime: QUERY_GC_TIMES.STANDARD,
         refetchOnWindowFocus: false,
         refetchOnReconnect: true,
-        refetchOnMount: false,
+        refetchOnMount: 'always', // Ensure fresh data on navigation
         retry: shouldRetryQuery,
+        networkMode: 'offlineFirst', // Use cache while offline
       },
       mutations: {
         retry: shouldRetryQuery,

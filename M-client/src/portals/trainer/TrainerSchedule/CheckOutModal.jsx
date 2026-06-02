@@ -11,6 +11,9 @@ import {
   XCircleIcon,
 } from "@heroicons/react/24/outline";
 
+import CTAButton from "@/components/common/CTAButton";
+import OptimizedImage from "@/components/common/OptimizedImage";
+
 import { formatGeoValidationSourceLabel } from "@/components/common/GeoVerificationReportCard";
 
 const GEO_TAG_MATCH_RADIUS_LABEL = "10 KM";
@@ -312,10 +315,12 @@ const CheckOutModal = ({
                     <div className="mt-4 grid grid-cols-[96px,1fr] gap-4">
                       <div className="relative h-24 w-24 overflow-hidden rounded-2xl border border-gray-200 bg-gray-50">
                         {slot.previewUrl ? (
-                          <img
+                          <OptimizedImage
                             src={slot.previewUrl}
-                            className="h-full w-full object-cover"
                             alt={`Geo proof ${slot.slotIndex + 1}`}
+                            width={96}
+                            height={96}
+                            className="h-full w-full object-cover"
                           />
                         ) : (
                           <div className="flex h-full w-full items-center justify-center">
@@ -375,13 +380,15 @@ const CheckOutModal = ({
                           ) : null}
 
                           {slot.verificationReport ? (
-                            <button
+                            <CTAButton
                               type="button"
                               onClick={() => openGeoValidationDetails(slot)}
+                              variant="secondary"
+                              size="sm"
                               className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-[11px] font-black uppercase tracking-wide text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
                             >
                               View details
-                            </button>
+                            </CTAButton>
                           ) : null}
                         </div>
 
@@ -571,9 +578,10 @@ const CheckOutModal = ({
         </div>
 
         <div className="flex gap-3 mt-8">
-          <button
+          <CTAButton
             onClick={closeCheckOutModal}
             disabled={isSubmittingCheckOut}
+            variant="ghost"
             className={`px-6 py-3.5 text-sm font-bold rounded-2xl transition-colors ${
               allThreeImagesUploaded ? "flex-1" : "w-full"
             } ${
@@ -581,20 +589,22 @@ const CheckOutModal = ({
             }`}
           >
             Cancel
-          </button>
+          </CTAButton>
           {allThreeImagesUploaded ? (
-            <button
+            <CTAButton
               onClick={handleCheckOutSubmit}
+              loading={isSubmittingCheckOut}
               disabled={isSubmittingCheckOut}
+              variant="primary"
               className={`flex-2 px-6 py-3.5 rounded-2xl text-sm font-black flex items-center justify-center transition-all shadow-lg ${
                 isSubmittingCheckOut
                   ? "bg-gray-200 text-gray-400 cursor-not-allowed shadow-none"
                   : "bg-green-600 text-white hover:bg-green-700 active:scale-95 shadow-green-200"
               }`}
+              icon={<CheckCircleIcon className="h-5 w-5 mr-2" />}
             >
-              <CheckCircleIcon className="h-5 w-5 mr-2" />
-              {isSubmittingCheckOut ? "CHECKING OUT..." : "CHECK OUT"}
-            </button>
+              CHECK OUT
+            </CTAButton>
           ) : null}
         </div>
       </div>

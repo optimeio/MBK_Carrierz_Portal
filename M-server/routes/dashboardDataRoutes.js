@@ -26,10 +26,9 @@ const {
   listTrainerSchedulesFeed,
 } = require("../modules/schedules/schedules.service");
 const { parseSchedulesListQuery } = require("../modules/schedules/schedules.schema");
+const { withCache } = require("../config/redis");
 
 const DASHBOARD_BUNDLE_CACHE_TTL_MS = 2 * 60 * 1000;
-const DASHBOARD_BUNDLE_CACHE_MAX_ENTRIES = 120;
-const dashboardBundleCache = new Map();
 
 const parseForceRefreshFlag = (value) => {
   const normalized = String(value || "").trim().toLowerCase();
@@ -51,44 +50,7 @@ const getDashboardBundleCacheKey = (userId, role, scope = "full") => {
   return `${normalizedRole}:${normalizedUserId}:${normalizedScope}`;
 };
 
-const getDashboardBundleFromCache = (cacheKey) => {
-  if (!cacheKey || !dashboardBundleCache.has(cacheKey)) {
-    return null;
-  }
 
-  const cachedEntry = dashboardBundleCache.get(cacheKey);
-  if (!cachedEntry?.expiresAt || cachedEntry.expiresAt <= Date.now()) {
-    dashboardBundleCache.delete(cacheKey);
-    return null;
-  }
-
-  return cachedEntry.value || null;
-};
-
-const setDashboardBundleCache = (cacheKey, value) => {
-  if (!cacheKey || !value) {
-    return;
-  }
-
-  dashboardBundleCache.set(cacheKey, {
-    value,
-    expiresAt: Date.now() + DASHBOARD_BUNDLE_CACHE_TTL_MS,
-  });
-
-  if (dashboardBundleCache.size <= DASHBOARD_BUNDLE_CACHE_MAX_ENTRIES) {
-    return;
-  }
-
-  const entriesByExpiry = Array.from(dashboardBundleCache.entries()).sort(
-    (left, right) =>
-      Number(left?.[1]?.expiresAt || 0) - Number(right?.[1]?.expiresAt || 0),
-  );
-  while (dashboardBundleCache.size > DASHBOARD_BUNDLE_CACHE_MAX_ENTRIES) {
-    const entry = entriesByExpiry.shift();
-    if (!entry) break;
-    dashboardBundleCache.delete(entry[0]);
-  }
-};
 
 const escapeRegex = (value = "") =>
   String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -635,7 +597,7 @@ const buildUsersResponse = async () => {
 const buildTrainersResponse = async () => {
   const trainerUsers = await User.find({ role: "Trainer" }).select(
     "name firstName lastName email phoneNumber city specialization experience isActive role createdAt",
-  );
+  ).lean();
   const userIds = trainerUsers.map((user) => user._id);
 
   if (userIds.length === 0) {
@@ -647,7 +609,9 @@ const buildTrainersResponse = async () => {
       "userId",
       "name firstName lastName email phoneNumber city specialization experience isActive role createdAt",
     )
-    .sort({ createdAt: -1 });
+    .sort({ createdAt: -1 })
+    .limit(100)
+    .lean();
 
   const trainerIds = trainers.map((trainer) => trainer._id);
   let completedDaysMap = new Map();
@@ -747,7 +711,9 @@ const buildAttendanceResponse = async () => {
       path: "scheduleId",
       populate: { path: "courseId", select: "name" },
     })
-    .sort({ createdAt: -1 });
+    .sort({ createdAt: -1 })
+    .limit(100)
+    .lean();
 
   return { success: true, data: attendance };
 };
@@ -759,6 +725,7 @@ const buildSalariesResponse = async () =>
       populate: { path: "userId" },
     })
     .sort({ year: -1, month: -1 })
+    .limit(100)
     .lean();
 
 const buildNdaRecordsResponse = async () => {
@@ -769,7 +736,9 @@ const buildNdaRecordsResponse = async () => {
       "userId",
       "name firstName lastName email phoneNumber city specialization experience isActive role createdAt accountStatus",
     )
-    .sort({ updatedAt: -1, createdAt: -1 });
+    .sort({ updatedAt: -1, createdAt: -1 })
+    .limit(100)
+    .lean();
 
   const data = trainers.map((trainer) => {
     const enriched = enrichTrainerWithDocumentWorkflow(trainer);
@@ -791,12 +760,12 @@ const buildNdaRecordsResponse = async () => {
 };
 
 const buildCitiesResponse = async () => {
-  const cities = await City.find({}).sort({ name: 1 });
+  const cities = await City.find({}).sort({ name: 1 }).lean();
   const citiesWithCounts = await Promise.all(
     cities.map(async (city) => {
       const trainerCount = await Trainer.countDocuments(buildCityMatchQuery(city));
       return {
-        ...city.toObject(),
+        ...city,
         trainerCount,
       };
     }),
@@ -1144,54 +1113,60 @@ router.get("/", authenticate, async (req, res) => {
       bundleScope,
     );
 
-    if (!forceRefresh) {
-      const cachedPayload = getDashboardBundleFromCache(cacheKey);
-      if (cachedPayload) {
-        return res.json({
-          success: true,
-          data: cachedPayload,
-          meta: {
-            cache: "HIT",
-            ttlMs: DASHBOARD_BUNDLE_CACHE_TTL_MS,
-            scope: bundleScope,
-          },
-        });
-      }
-    }
+    const fetchPayload = async () => {
+      const currentUser = await buildCurrentUserSnapshot(req.user.id, req.user);
 
-    const currentUser = await buildCurrentUserSnapshot(req.user.id, req.user);
-
-    let bundle;
-    if (bundleScope === "core") {
-      if (normalizedRole === "SuperAdmin") {
-        bundle = await buildSuperAdminCoreBundle();
+      let bundle;
+      if (bundleScope === "core") {
+        if (normalizedRole === "SuperAdmin") {
+          bundle = await buildSuperAdminCoreBundle();
+        } else if (normalizedRole === "SPOCAdmin") {
+          bundle = await buildSpocCoreBundle(currentUser);
+        } else {
+          bundle = await buildTrainerCoreBundle(currentUser);
+        }
+      } else if (normalizedRole === "SuperAdmin") {
+        bundle = await buildSuperAdminBundle(currentUser);
       } else if (normalizedRole === "SPOCAdmin") {
-        bundle = await buildSpocCoreBundle(currentUser);
+        bundle = await buildSpocBundle(currentUser);
       } else {
-        bundle = await buildTrainerCoreBundle(currentUser);
+        bundle = await buildTrainerBundle(currentUser);
       }
-    } else if (normalizedRole === "SuperAdmin") {
-      bundle = await buildSuperAdminBundle(currentUser);
-    } else if (normalizedRole === "SPOCAdmin") {
-      bundle = await buildSpocBundle(currentUser);
-    } else {
-      bundle = await buildTrainerBundle(currentUser);
+
+      return {
+        role: normalizedRole,
+        user: currentUser,
+        dashboard: bundle.dashboard,
+        resources: bundle.resources,
+        fetchedAt: new Date().toISOString(),
+      };
+    };
+
+    if (forceRefresh) {
+      const responsePayload = await fetchPayload();
+      const { redis, isAvailable } = require("../config/redis");
+      if (isAvailable()) {
+        const ttlSec = Math.ceil(DASHBOARD_BUNDLE_CACHE_TTL_MS / 1000);
+        await redis.set(cacheKey, JSON.stringify(responsePayload), 'EX', ttlSec).catch(() => {});
+      }
+      return res.json({
+        success: true,
+        data: responsePayload,
+        meta: {
+          cache: "MISS_FORCED",
+          ttlMs: DASHBOARD_BUNDLE_CACHE_TTL_MS,
+          scope: bundleScope,
+        },
+      });
     }
 
-    const responsePayload = {
-      role: normalizedRole,
-      user: currentUser,
-      dashboard: bundle.dashboard,
-      resources: bundle.resources,
-      fetchedAt: new Date().toISOString(),
-    };
-    setDashboardBundleCache(cacheKey, responsePayload);
+    const responsePayload = await withCache(cacheKey, Math.ceil(DASHBOARD_BUNDLE_CACHE_TTL_MS / 1000), fetchPayload);
 
     return res.json({
       success: true,
       data: responsePayload,
       meta: {
-        cache: forceRefresh ? "MISS_FORCED" : "MISS",
+        cache: "HIT_OR_MISS",
         ttlMs: DASHBOARD_BUNDLE_CACHE_TTL_MS,
         scope: bundleScope,
       },

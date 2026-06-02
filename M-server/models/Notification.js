@@ -37,7 +37,11 @@ const notificationSchema = new mongoose.Schema({
 
 // Index for efficient querying by user and unread status
 notificationSchema.index({ userId: 1, isRead: 1 });
+notificationSchema.index({ userId: 1, type: 1, isRead: 1 });
+notificationSchema.index({ userId: 1, isRead: 1, createdAt: -1 }); // unread-first pagination
 notificationSchema.index({ createdAt: -1 });
 notificationSchema.index({ userId: 1, createdAt: -1 });
+// TTL: auto-delete notifications older than 30 days to prevent collection bloat at scale
+notificationSchema.index({ createdAt: 1 }, { expireAfterSeconds: 2592000 });
 
 module.exports = mongoose.model('Notification', notificationSchema);

@@ -1,5 +1,7 @@
 import { API_BASE_URL } from '@/services/api';
 
+const cdnUrl = (process.env.NEXT_PUBLIC_CDN_URL || '').trim().replace(/\/+$/, '');
+
 const extractGoogleDriveFileId = (value = '') => {
     if (typeof value !== 'string') return null;
 
@@ -97,7 +99,7 @@ export const getProfilePictureUrl = (path) => {
     // Public/static path for generated NDA PDFs
     if (normalizedPath.includes('uploads/NDA/')) {
         const filename = normalizedPath.split('/').pop();
-        return `/api/uploads/NDA/${filename}`;
+        return `${cdnUrl}/api/uploads/NDA/${filename}`;
     }
 
     // 3. Remove leading slash to avoid double slashes when joining
@@ -120,7 +122,7 @@ export const getProfilePictureUrl = (path) => {
     const token = localStorage.getItem('accessToken');
     const authQuery = token ? `?token=${token}` : '';
 
-    return `${securePath}${authQuery}`;
+    return `${cdnUrl}${securePath}${authQuery}`;
 };
 
 export const getImagePreviewUrl = (path) => {
@@ -254,7 +256,7 @@ export const getSecureImageUrl = (path, uploadType = 'attendance') => {
             const securePath = `/api/uploads/attendance/${subfolder}/${filename}`;
             const token = localStorage.getItem('accessToken');
             const authQuery = token ? `?token=${token}` : '';
-            return `${securePath}${authQuery}`;
+            return `${cdnUrl}${securePath}${authQuery}`;
         }
     }
 
@@ -272,6 +274,5 @@ export const getSecureImageUrl = (path, uploadType = 'attendance') => {
     const token = localStorage.getItem('accessToken');
     const authQuery = token ? `?token=${token}` : '';
 
-    return `${securePath}${authQuery}`;
+    return `${cdnUrl}${securePath}${authQuery}`;
 };
-

@@ -2,8 +2,7 @@ import axios from "axios";
 
 // Sanitize base URL to ensure it always ends with /api but never /api/api
 const rawBaseUrl = (process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE_URL || "").trim();
-// Remove trailing slashes and /api (case insensitive) if present
-const cleanBaseUrl = rawBaseUrl.replace(/\/+$/, "").replace(/\/api\/?$/i, "");
+const cleanBaseUrl = rawBaseUrl ? rawBaseUrl.replace(/\/+$/, "").replace(/\/api\/?$/i, "") : "";
 
 // Since we cleaned it, we can safely append /api
 export const API_BASE_URL = cleanBaseUrl ? `${cleanBaseUrl}/api` : "/api";

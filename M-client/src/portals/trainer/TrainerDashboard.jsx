@@ -15,6 +15,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { getDocumentImagePreviewCandidates } from "@/utils/imageUtils";
 import { canGenerateTrainerIdCard } from "@/utils/trainerIdCard";
+import OptimizedImage from "@/components/common/OptimizedImage";
 
 import useTrainerDashboardData from "./dashboard/useTrainerDashboardData";
 
@@ -266,9 +267,11 @@ function TrainerDashboard() {
           <div className="flex items-start gap-3 sm:gap-4">
             <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm sm:h-16 sm:w-16">
               {shouldShowTrainerImage ? (
-                <img
+                <OptimizedImage
                   src={trainerImage}
                   alt={trainerName}
+                  width={64}
+                  height={64}
                   className="h-full w-full object-cover"
                   onError={handleTrainerImageError}
                 />

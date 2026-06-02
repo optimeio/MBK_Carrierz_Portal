@@ -38,6 +38,7 @@
     "form-data": "^4.0.5",
     "googleapis": "^172.0.0",
     "haversine-distance": "^1.2.4",
+    "helmet": "^8.0.0",
     "ics": "^3.8.1",
     "inherits": "^2.0.4",
     "ioredis": "^5.10.0",

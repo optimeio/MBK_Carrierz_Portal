@@ -158,6 +158,7 @@ collegeSchema.pre('save', async function (next) {
 });
 
 collegeSchema.index({ companyId: 1, courseId: 1, name: 1 });
+collegeSchema.index({ companyCode: 1, name: 1 });
 collegeSchema.index({ driveFolderId: 1 }, { sparse: true });
 
 const College = mongoose.model('College', collegeSchema);

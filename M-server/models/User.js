@@ -116,6 +116,12 @@ const userSchema = new mongoose.Schema({
 
 // Firebase users should be unique, but non-firebase users may omit this field.
 userSchema.index({ firebaseUid: 1 }, { unique: true, sparse: true });
+// Compound indexes for 70K-user dashboard/admin queries
+userSchema.index({ role: 1, isActive: 1 });               // role-based listing
+userSchema.index({ email: 1, isActive: 1 });               // login + active check
+userSchema.index({ accountStatus: 1, role: 1 });           // admin approval queues
+userSchema.index({ role: 1, createdAt: -1 });              // date-sorted role lists
+userSchema.index({ resetPasswordOTPExpires: 1 }, { sparse: true, expireAfterSeconds: 0 }); // auto-cleanup expired OTPs
 
 // Hash password before saving
 userSchema.pre('save', async function(next) {

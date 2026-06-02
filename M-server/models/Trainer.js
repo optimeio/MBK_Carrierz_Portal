@@ -254,6 +254,16 @@ const trainerSchema = new mongoose.Schema(
   },
 );
 
+trainerSchema.index({ status: 1, verificationStatus: 1 });
+trainerSchema.index({ userId: 1 });
+trainerSchema.index({ companyCode: 1, status: 1 });
+// Additional compound indexes for 70K-user admin/SPOC query patterns
+trainerSchema.index({ registrationStatus: 1, status: 1, createdAt: -1 }); // admin listing
+trainerSchema.index({ email: 1, status: 1 });                              // login + status check
+trainerSchema.index({ companyCode: 1, registrationStatus: 1 });            // SPOC trainer list
+trainerSchema.index({ documentStatus: 1, createdAt: -1 });                 // document review queue
+trainerSchema.index({ cityId: 1, status: 1 });                             // location-based queries
+
 // Auto-generate trainerId as MBK001, MBK002, ... once registration is verified
 trainerSchema.pre("save", async function (next) {
   if (!this.trainerId && (this.emailVerified || this.status === "APPROVED")) {

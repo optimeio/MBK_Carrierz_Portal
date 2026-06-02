@@ -99,8 +99,73 @@ if (!shouldDisableRedis) {
   isRedisConnected = false;
 }
 
+const withCache = async (key, ttlSec, fetchFn) => {
+  if (isRedisConnected && !shouldDisableRedis) {
+    try {
+      const cached = await redis.get(key);
+      if (cached) return JSON.parse(cached);
+    } catch (e) { /* fall through */ }
+  }
+  const result = await fetchFn();
+  if (isRedisConnected && !shouldDisableRedis && result != null) {
+    redis.set(key, JSON.stringify(result), 'EX', ttlSec).catch(() => {});
+  }
+  return result;
+};
+
+const invalidatePattern = async (pattern) => {
+  if (!isRedisConnected || shouldDisableRedis) return;
+  try {
+    // Use SCAN instead of KEYS to avoid blocking the Redis event loop in production
+    if (typeof redis.scanStream === 'function') {
+      const stream = redis.scanStream({ match: pattern, count: 100 });
+      const keys = [];
+      for await (const batch of stream) {
+        keys.push(...batch);
+      }
+      if (keys.length) await redis.del(...keys);
+    } else {
+      // Fallback for environments without scanStream
+      const keys = await redis.keys(pattern);
+      if (keys.length) await redis.del(...keys);
+    }
+  } catch (e) {
+    console.error('[Redis] Invalidation failed:', e.message);
+  }
+};
+
+/**
+ * Distributed lock using SET NX EX.
+ * Prevents cache stampedes: only one process fetches the origin while others wait.
+ *
+ * @param {string} lockKey   - Unique key for the lock (e.g. 'lock:dashboard:companyA')
+ * @param {number} ttlSec    - Lock TTL in seconds (auto-release)
+ * @returns {boolean}        - true if lock acquired, false if already held
+ */
+const acquireLock = async (lockKey, ttlSec = 10) => {
+  if (!isRedisConnected || shouldDisableRedis) return true; // no-op in fallback mode
+  try {
+    const result = await redis.set(lockKey, '1', 'NX', 'EX', ttlSec);
+    return result === 'OK';
+  } catch {
+    return true; // fail open
+  }
+};
+
+const releaseLock = async (lockKey) => {
+  if (!isRedisConnected || shouldDisableRedis) return;
+  try {
+    await redis.del(lockKey);
+  } catch { /* ignore */ }
+};
+
 module.exports = {
   redis,
   getRedisClient: () => redis,
   isAvailable: () => isRedisConnected,
+  withCache,
+  invalidatePattern,
+  acquireLock,
+  releaseLock,
 };
+

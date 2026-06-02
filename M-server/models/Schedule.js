@@ -230,7 +230,16 @@ scheduleSchema.pre('save', function (next) {
 scheduleSchema.index({ departmentId: 1, dayNumber: 1 });
 scheduleSchema.index({ trainerId: 1, scheduledDate: 1 });
 scheduleSchema.index({ companyId: 1, courseId: 1, collegeId: 1, departmentId: 1 });
+scheduleSchema.index({ collegeId: 1, scheduledDate: 1, status: 1 });
 scheduleSchema.index({ driveFolderId: 1 }, { sparse: true });
+// Additional indexes for 70K-user dashboard query patterns
+scheduleSchema.index({ trainerId: 1, status: 1, scheduledDate: 1 });        // trainer dashboard
+scheduleSchema.index({ collegeId: 1, departmentId: 1, scheduledDate: 1 });  // SPOC schedule view
+scheduleSchema.index({ companyCode: 1, scheduledDate: 1, status: 1 });      // company portal
+scheduleSchema.index({ dayStatus: 1, dayStatusUpdatedAt: -1 });             // admin day-status board
+scheduleSchema.index({ reminderSent: 1, scheduledDate: 1 }, {               // reminder job
+  partialFilterExpression: { reminderSent: false }
+});
 
 const Schedule = mongoose.model('Schedule', scheduleSchema);
 

@@ -49,12 +49,14 @@ import {
   REQUIRED_TRAINER_DOCUMENTS,
   getDocumentStatusMeta,
 } from "@/utils/trainerDocumentWorkflow";
-import IDCardModal from "@/components/modals/IDCardModal";
+import dynamic from "next/dynamic";
+const IDCardModal = dynamic(() => import("@/components/modals/IDCardModal"), { ssr: false });
 import MobileTrainerLayout from "@/app/layouts/MobileTrainerLayout";
 import { useAuth } from "@/context/AuthContext";
 import { canGenerateTrainerIdCard } from "@/utils/trainerIdCard";
 import DocumentUploadLoadingState from "@/components/common/DocumentUploadLoadingState";
 import ProfileIdentityHeaderCard from "./TrainerProfile/ProfileIdentityHeaderCard";
+import OptimizedImage from "@/components/common/OptimizedImage";
 import { normalizeAuthUser } from "@/utils/authRoles";
 import { clearPortalDataBundle } from "@/utils/portalDataPrefetch";
 
@@ -211,9 +213,11 @@ const DocumentCard = memo(function DocumentCard({
                   {fileUrl &&
                   (accept.includes("image") ||
                     fileUrl.match(/\.(jpeg|jpg|png)$/i)) ? (
-                    <img
+                    <OptimizedImage
                       src={fileUrl}
                       alt={title}
+                      width={200}
+                      height={120}
                       className="w-full h-full object-cover opacity-60"
                     />
                   ) : (
