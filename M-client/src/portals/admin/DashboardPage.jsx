@@ -109,7 +109,7 @@ const DashboardPage = () => {
   const activity = useMemo(() => {
     if (portalDashboard) {
       return buildActivity(
-        portalDashboard.receNDActivity ||
+        portalDashboard.recentActivity ||
           portalDashboard.recentActivity ||
           portalDashboard.activities ||
           [],
@@ -117,7 +117,7 @@ const DashboardPage = () => {
     }
 
     return buildActivity(
-      fallbackDashboard?.receNDActivity ||
+      fallbackDashboard?.recentActivity ||
         fallbackDashboard?.recentActivity ||
         fallbackDashboard?.activities ||
         [],

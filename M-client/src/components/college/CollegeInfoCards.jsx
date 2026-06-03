@@ -80,7 +80,7 @@ const CollegeInfoCards = ({ college, department }) => {
                         <PhoneIcon className="w-6 h-6 text-purple-600" />
                     </div>
                     <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-gray-500 mb-1">CoNDAct Phone</p>
+                        <p className="text-sm font-medium text-gray-500 mb-1">Contact Phone</p>
                         <p className="text-sm font-semibold text-gray-900 truncate">
                             {college.phone || college.companySpoc || 'N/A'}
                         </p>
@@ -113,7 +113,7 @@ const CollegeInfoCards = ({ college, department }) => {
                     </div>
                     <div className="flex-1 min-w-0">
                         <h4 className="text-sm font-bold text-gray-900">Student List</h4>
-                        {college.studeNDAttendanceExcelUrl ? (
+                        {college.studentAttendanceExcelUrl ? (
                             <p className="text-xs font-medium text-green-600 mt-0.5 px-2 py-0.5 bg-green-50 rounded-full inline-block">Uploaded</p>
                         ) : (
                             <p className="text-xs text-gray-500 mt-1 truncate">No list uploaded</p>
@@ -122,10 +122,10 @@ const CollegeInfoCards = ({ college, department }) => {
                 </div>
 
                 <div className="mt-auto">
-                    {college.studeNDAttendanceExcelUrl ? (
+                    {college.studentAttendanceExcelUrl ? (
                         <div className="space-y-2">
                             <a 
-                                href={`${FILE_BASE_URL}/api/uploads/trainer-documents/${college.studeNDAttendanceExcelUrl}`}
+                                href={`${FILE_BASE_URL}/api/uploads/trainer-documents/${college.studentAttendanceExcelUrl}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="w-full flex items-center justify-center px-4 py-2 border border-indigo-200 shadow-sm text-xs font-semibold rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition-colors"

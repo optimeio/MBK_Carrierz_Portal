@@ -80,20 +80,25 @@ const checkHealth = async (req, res) => {
   if (path.includes('/ready')) {
     const isDbConnected = mongoose.connection.readyState === 1;
     const isRedisConnected = isAvailable();
+    const allowRedisOptional =
+      String(process.env.DISABLE_REDIS || "").trim() === "1" ||
+      process.env.NODE_ENV !== 'production';
+    const redisStatus = isRedisConnected ? 'connected' : allowRedisOptional ? 'optional' : 'disconnected';
 
     if (!isDbConnected) {
       return res.status(503).json({
         status: 'unready',
         reason: 'Database not connected',
         db: 'disconnected',
-        redis: isRedisConnected ? 'connected' : 'disconnected',
+        redis: redisStatus,
       });
     }
 
     return res.json({
       status: 'ready',
       db: 'connected',
-      redis: isRedisConnected ? 'connected' : 'disconnected',
+      redis: redisStatus,
+      redisOptional: allowRedisOptional,
     });
   }
 

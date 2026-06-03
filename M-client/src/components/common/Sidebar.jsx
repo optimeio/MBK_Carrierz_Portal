@@ -93,15 +93,15 @@ const Sidebar = () => {
         { name: 'Overall Attendance', href: '/spoc/overall-attendance', icon: ClockIcon, roles: ['SPOCAdmin', 'CollegeAdmin'] },
         { name: 'Assigned Complaints', href: '/spoc/complaints', icon: ChatBubbleLeftRightIcon, roles: ['SPOCAdmin', 'CollegeAdmin'] },
 
-        // AccouNDAnt Links
-        { name: 'Dashboard', href: '/accouNDAnt/dashboard', icon: HomeIcon, roles: ['AccouNDAnt'] },
-        { name: 'Salary Reports', href: '/accouNDAnt/salary', icon: CurrencyRupeeIcon, roles: ['AccouNDAnt'] },
-        { name: 'Bank Details', href: '/accouNDAnt/bank-details', icon: BuildingLibraryIcon, roles: ['AccouNDAnt'] },
-        { name: 'Payment Status', href: '/accouNDAnt/payments', icon: BanknotesIcon, roles: ['AccouNDAnt'] },
-        { name: 'Monthly Reports', href: '/accouNDAnt/financial-reports', icon: ChartBarIcon, roles: ['AccouNDAnt'] },
-        { name: 'Monthly Reports', href: '/accouNDAnt/financial-reports', icon: ChartBarIcon, roles: ['AccouNDAnt'] },
-        { name: 'Documents', href: '/accouNDAnt/documents', icon: DocumentCheckIcon, roles: ['AccouNDAnt'] },
-        { name: 'Payment Complaints', href: '/complaints', icon: ChatBubbleLeftRightIcon, roles: ['AccouNDAnt'] },
+        // Accountnt Links
+        { name: 'Dashboard', href: '/accountnt/dashboard', icon: HomeIcon, roles: ['Accountnt'] },
+        { name: 'Salary Reports', href: '/accountnt/salary', icon: CurrencyRupeeIcon, roles: ['Accountnt'] },
+        { name: 'Bank Details', href: '/accountnt/bank-details', icon: BuildingLibraryIcon, roles: ['Accountnt'] },
+        { name: 'Payment Status', href: '/accountnt/payments', icon: BanknotesIcon, roles: ['Accountnt'] },
+        { name: 'Monthly Reports', href: '/accountnt/financial-reports', icon: ChartBarIcon, roles: ['Accountnt'] },
+        { name: 'Monthly Reports', href: '/accountnt/financial-reports', icon: ChartBarIcon, roles: ['Accountnt'] },
+        { name: 'Documents', href: '/accountnt/documents', icon: DocumentCheckIcon, roles: ['Accountnt'] },
+        { name: 'Payment Complaints', href: '/complaints', icon: ChatBubbleLeftRightIcon, roles: ['Accountnt'] },
 
         // Trainer Links
         { name: 'Dashboard', href: '/trainer/dashboard', icon: HomeIcon, roles: ['Trainer'] },
@@ -204,7 +204,7 @@ const Sidebar = () => {
                         <h1 className="text-xl font-bold text-white">
                             {user?.role === 'SPOCAdmin' ? 'SPOC Portal' :
                                 user?.role === 'CollegeAdmin' ? 'College Portal' :
-                                    user?.role === 'AccouNDAnt' ? 'Finance Portal' :
+                                    user?.role === 'Accountnt' ? 'Finance Portal' :
                                         user?.role === 'Trainer' ? 'Trainer Portal' :
                                             'Admin Portal'}
                         </h1>

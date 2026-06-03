@@ -255,21 +255,8 @@ export const AuthProvider = ({ children }) => {
         };
     }, [router]);
 
-    const login = useCallback(async (email, password, captcha, captchaToken) => {
+    const login = useCallback(async (email, password, options = {}) => {
         try {
-            const normalizedCaptcha =
-                typeof captcha === 'string'
-                    ? captcha
-                    : typeof captcha?.value === 'string'
-                        ? captcha.value
-                        : '';
-            const normalizedCaptchaToken =
-                typeof captchaToken === 'string' && captchaToken
-                    ? captchaToken
-                    : typeof captcha?.token === 'string'
-                        ? captcha.token
-                        : '';
-
             const response = await fetch(`${API_BASE_URL}/auth/login`, {
                 method: 'POST',
                 headers: {
@@ -278,31 +265,22 @@ export const AuthProvider = ({ children }) => {
                 body: JSON.stringify({
                     email,
                     password,
-                    captcha: normalizedCaptcha,
-                    captchaToken: normalizedCaptchaToken,
+                    expectedRole: options.expectedRole || options.role || options.loginType,
                 }),
-                credentials: 'include'
+                credentials: 'include',
             });
-
             let data;
-            const contentType = response.headers.get("content-type");
-            
-            if (contentType && contentType.indexOf("application/json") !== -1) {
+            const contentType = response.headers.get('content-type');
+            if (contentType && contentType.includes('application/json')) {
                 data = await response.json();
             } else {
                 const text = await response.text();
                 throw new Error(text || `Server error: ${response.status}`);
             }
-
             if (!response.ok) {
                 throw new Error(data.message || 'Login failed');
             }
-
             const userData = normalizeAuthUser(data.user);
-
-            // Removed accountStatus pending/rejected checks to streamline onboarding
-            // and rely on the Dashboard Lock instead.
-
             setUser(userData);
             clearApiCache();
             clearPortalDataBundle();
@@ -311,9 +289,7 @@ export const AuthProvider = ({ children }) => {
             localStorage.setItem('accessToken', data.accessToken);
             persistPortalSessionCookies(userData);
             void primeChatBootstrap(data.accessToken);
-
             broadcastAuthEvent('LOGIN');
-
             return userData;
         } catch (error) {
             console.error('Login error:', error);
@@ -321,14 +297,20 @@ export const AuthProvider = ({ children }) => {
         }
     }, [broadcastAuthEvent, primeChatBootstrap]);
 
-    const signup = useCallback(async (name, email, password) => {
+    const signup = useCallback(async (name, email, password, additionalData = {}) => {
         try {
+            const payload = {
+                name,
+                email,
+                password,
+                ...additionalData,
+            };
             const response = await fetch(`${API_BASE_URL}/auth/signup`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ name, email, password }),
+                body: JSON.stringify(payload),
                 credentials: 'include'
             });
 

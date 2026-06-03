@@ -62,11 +62,19 @@ const getLocalhostPortFallbackUrls = (requestUrl) => {
 
     if (parsedUrl.port === "5000") {
       pushUrl(5001);
+      pushUrl(5003);
       return urls;
     }
 
     if (parsedUrl.port === "5001") {
       pushUrl(5000);
+      pushUrl(5003);
+      return urls;
+    }
+
+    if (parsedUrl.port === "5003") {
+      pushUrl(5000);
+      pushUrl(5001);
       return urls;
     }
 

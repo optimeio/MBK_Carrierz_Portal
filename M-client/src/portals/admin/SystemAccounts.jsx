@@ -291,7 +291,7 @@ const SystemAccounts = ({ embedded = false }) => {
                                             <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold tracking-wide
                                                 ${user.role === 'SuperAdmin' ? 'bg-purple-50 text-purple-700 ring-1 ring-purple-100' :
                                                   user.role === 'SPOCAdmin' ? 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100' :
-                                                  user.role === 'AccouNDAnt' ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-100' :
+                                                  user.role === 'Accountnt' ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-100' :
                                                   user.role === 'Company' ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100' :
                                                   'bg-blue-50 text-blue-700 ring-1 ring-blue-100'}`}>
                                                 {user.role === 'SPOCAdmin' ? 'SPOC' : 

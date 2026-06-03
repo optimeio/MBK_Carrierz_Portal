@@ -26,7 +26,7 @@ const {
 // Middleware to check if user is SPOCAdmin or SuperAdmin
 const isSPOCAdmin = (req, res, next) => {
     const role = normalizeRole(req.user?.role);
-    const allowedRoles = new Set(['spocadmin', 'superadmin', 'admin', 'companyadmin', 'company', 'accouNDAnt', 'collegeadmin']);
+    const allowedRoles = new Set(['spocadmin', 'superadmin', 'admin', 'companyadmin', 'company', 'accountnt', 'collegeadmin']);
     if (!allowedRoles.has(role)) {
         return res.status(403).json({ message: 'Access denied.' });
     }
@@ -817,7 +817,7 @@ router.get('/', authenticate, isSPOCAdmin, async (req, res) => {
                 // If no company assigned, they shouldn't see any colleges
                 return res.json([]);
             }
-        } else if (role === 'companyadmin' || role === 'company' || role === 'accouNDAnt' || role === 'collegeadmin') {
+        } else if (role === 'companyadmin' || role === 'company' || role === 'accountnt' || role === 'collegeadmin') {
             if (role === 'collegeadmin') {
                 const userCollegeIds = getUserCollegeIds(req.user);
                 if (!userCollegeIds.length) {
@@ -1329,7 +1329,7 @@ router.post('/:id/upload-attendance', authenticate, isSPOCAdmin, (req, res, next
 
         // Store the file name in the college record
         // The middleware saves files to uploads/trainer-documents
-        college.studeNDAttendanceExcelUrl = req.file.filename; 
+        college.studentAttendanceExcelUrl = req.file.filename; 
 
         // OPTIONAL: Parse the Excel here if needed
         // const workbook = xlsx.readFile(req.file.path);

@@ -942,7 +942,7 @@ const createScheduleFeed = async ({
               userId: trainer.userId._id,
               role: "Trainer",
               title: "Training Assigned",
-              message: `Training Assigned - ${courseForNotification?.title || "TEST COURSE"} (${dayNumber ? `Day ${dayNumber}` : "Day 1"}). ${collegeForNotification?.name} on ${dayjs(scheduledDate).format("DD-MM-YYYY")} (${startTime} - ${endTime}). CoNDAct SPOC: ${spocName} (${spocPhone})`,
+              message: `Training Assigned - ${courseForNotification?.title || "TEST COURSE"} (${dayNumber ? `Day ${dayNumber}` : "Day 1"}). ${collegeForNotification?.name} on ${dayjs(scheduledDate).format("DD-MM-YYYY")} (${startTime} - ${endTime}). Contact SPOC: ${spocName} (${spocPhone})`,
               type: "Schedule",
               link: "/trainer/schedule",
             });
@@ -1843,7 +1843,7 @@ const assignScheduleFeed = async ({
             userId: trainer.userId._id,
             role: "Trainer",
             title: "Training Assigned",
-            message: `Training Assigned - ${course?.title || "TEST COURSE"} (${schedule.dayNumber ? `Day ${schedule.dayNumber}` : "Day 1"}). ${college?.name} on ${dayjs(scheduledDate).format("DD-MM-YYYY")} (${startTime || schedule.startTime} - ${endTime || schedule.endTime}). CoNDAct SPOC: ${spocName} (${spocPhone})`,
+            message: `Training Assigned - ${course?.title || "TEST COURSE"} (${schedule.dayNumber ? `Day ${schedule.dayNumber}` : "Day 1"}). ${college?.name} on ${dayjs(scheduledDate).format("DD-MM-YYYY")} (${startTime || schedule.startTime} - ${endTime || schedule.endTime}). Contact SPOC: ${spocName} (${spocPhone})`,
             type: "Schedule",
             link: "/trainer/schedule",
           });
@@ -2029,7 +2029,7 @@ const updateScheduleFeed = async ({
               userId: trainer.userId._id,
               role: "Trainer",
               title: "Training Rescheduled",
-              message: `Training Rescheduled - ${course?.title || "TEST COURSE"} (${updatedSchedule.dayNumber ? `Day ${updatedSchedule.dayNumber}` : "Day 1"}). New Date: ${newDateFormatted} (${updatedSchedule.startTime} - ${updatedSchedule.endTime}). CoNDAct SPOC: ${spocName} (${spocPhone})`,
+              message: `Training Rescheduled - ${course?.title || "TEST COURSE"} (${updatedSchedule.dayNumber ? `Day ${updatedSchedule.dayNumber}` : "Day 1"}). New Date: ${newDateFormatted} (${updatedSchedule.startTime} - ${updatedSchedule.endTime}). Contact SPOC: ${spocName} (${spocPhone})`,
               type: "Schedule",
               link: "/trainer/schedule",
             });
@@ -2141,7 +2141,7 @@ const deleteScheduleFeed = async ({
               userId: trainer.userId._id,
               role: "Trainer",
               title: "Training Cancelled",
-              message: `Training Cancelled - ${course?.title || "TEST COURSE"}. ${college?.name} on ${dayjs(schedule.scheduledDate).format("DD-MM-YYYY")}. Reason: ${reason}. CoNDAct SPOC: ${spocName} (${spocPhone})`,
+              message: `Training Cancelled - ${course?.title || "TEST COURSE"}. ${college?.name} on ${dayjs(schedule.scheduledDate).format("DD-MM-YYYY")}. Reason: ${reason}. Contact SPOC: ${spocName} (${spocPhone})`,
               type: "Schedule",
               link: "/trainer/schedule",
             });

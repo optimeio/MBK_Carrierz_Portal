@@ -7,7 +7,20 @@ const { WebCourse, WebRegistration, WebMessage, AnalyticsEvent } = require('../m
 // @desc    Capture analytics events
 router.post('/track', async (req, res) => {
     try {
-        const { eventType, path, metadata } = req.body;
+        const { eventType, path, metadata } = req.body || {};
+        
+        // Input validation
+        if (!eventType) {
+            console.warn('[/api/web/track] validation error: eventType is required');
+            return res.status(400).json({ 
+                success: false, 
+                error: 'Bad Request',
+                message: 'eventType is required in request body' 
+            });
+        }
+
+        console.debug('[/api/web/track] payload:', { eventType, path, metadata });
+
         const event = new AnalyticsEvent({
             eventType,
             path,
@@ -16,10 +29,15 @@ router.post('/track', async (req, res) => {
             ip: req.ip
         });
         await event.save();
-        res.json({ success: true });
+        return res.json({ success: true });
     } catch (err) {
-        // Silently fail for analytics to avoid blocking UI
-        res.status(200).json({ success: false });
+        console.error('[/api/web/track] error saving analytics event:', err && err.stack ? err.stack : err);
+        return res.status(500).json({ 
+            success: false, 
+            error: 'Internal Server Error',
+            message: 'Failed to record tracking event',
+            details: process.env.NODE_ENV === 'production' ? undefined : err.message
+        });
     }
 });
 
@@ -41,8 +59,13 @@ router.get('/courses', async (req, res) => {
         const courses = await WebCourse.find({ status: 'Active' }).sort({ createdAt: -1 });
         res.json(courses);
     } catch (err) {
-        console.error('Error fetching web courses:', err);
-        res.status(500).json({ error: 'Server error' });
+        console.error('Error fetching web courses:', err && err.stack ? err.stack : err);
+        res.status(500).json({ 
+            success: false,
+            error: 'Internal Server Error',
+            message: 'Error fetching web courses from database',
+            details: process.env.NODE_ENV === 'production' ? undefined : err.message
+        });
     }
 });
 

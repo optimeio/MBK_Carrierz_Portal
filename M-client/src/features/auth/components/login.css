@@ -48,7 +48,7 @@
 /* LEFT PANEL */
 .login-left-panel {
     flex: 1;
-    background: linear-gradient(135deg, #F28C28 0%, #E91E63 50%, #8E2A8B 100%);
+    background: linear-gradient(135deg, #ea580c 0%, #f97316 50%, #f59e0b 100%);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -186,9 +186,9 @@
 
 .login-input:focus {
     outline: none;
-    border-color: #E91E63;
+    border-color: #f97316;
     background-color: #fff;
-    box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.1);
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
 }
 
 .login-options {
@@ -199,7 +199,7 @@
 
 .login-forgot-link {
     font-size: 0.85rem;
-    color: #E91E63;
+    color: #ea580c;
     text-decoration: none;
     font-weight: 500;
 }
@@ -234,7 +234,7 @@
     background: none;
     border: none;
     cursor: pointer;
-    color: #E91E63;
+    color: #ea580c;
 }
 
 .captcha-box {
@@ -253,7 +253,7 @@
 .login-btn {
     width: 100%;
     padding: 12px;
-    background: #E91E63;
+    background: #ea580c;
     border: none;
     border-radius: 8px;
     color: white;
@@ -261,11 +261,11 @@
     font-weight: 600;
     cursor: pointer;
     transition: background 0.2s;
-    box-shadow: 0 4px 10px rgba(233, 30, 99, 0.2);
+    box-shadow: 0 4px 10px rgba(234, 88, 12, 0.2);
 }
 
 .login-btn:hover {
-    background: #d81b60;
+    background: #c2410c;
 }
 
 .login-btn:disabled {
@@ -282,7 +282,7 @@
 }
 
 .login-register-link {
-    color: #E91E63;
+    color: #ea580c;
     text-decoration: none;
     font-weight: 600;
     margin-left: 5px;

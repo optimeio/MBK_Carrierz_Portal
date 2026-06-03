@@ -8,6 +8,7 @@ import Link from 'next/link';
 function LegacyCoursesPage() {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState(null);
 
@@ -37,22 +38,34 @@ function LegacyCoursesPage() {
   });
 
   useEffect(() => {
+    let isMounted = true;
     const fetchCourses = async (retries = 3) => {
       try {
         const res = await axios.get('/api/web/courses', { timeout: 30000 });
-        setCourses(res.data);
-        setLoading(false);
-      } catch (err) {
-        if (retries > 0) {
-          console.log(`Retrying courses fetch... (${retries} left)`);
-          setTimeout(() => fetchCourses(retries - 1), 3000);
-        } else {
-          console.error('Error fetching courses:', err);
+        if (isMounted) {
+          setCourses(res.data);
+          setError(null);
           setLoading(false);
+        }
+      } catch (err) {
+        if (isMounted) {
+          if (retries > 0) {
+            console.log(`Retrying courses fetch... (${retries} left)`);
+            setTimeout(() => {
+              if (isMounted) fetchCourses(retries - 1);
+            }, 3000);
+          } else {
+            console.error('Error fetching courses:', err);
+            setError('Unable to retrieve active courses. Please check your internet connection and try again.');
+            setLoading(false);
+          }
         }
       }
     };
     fetchCourses();
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const openRegisterModal = (course) => {
@@ -99,6 +112,22 @@ function LegacyCoursesPage() {
           {loading ? (
             <div style={{ textAlign: 'center', padding: '50px' }}>
               <h3>Loading courses...</h3>
+            </div>
+          ) : error ? (
+            <div style={{ 
+              gridColumn: '1 / -1', 
+              textAlign: 'center', 
+              padding: '30px', 
+              background: '#fef2f2', 
+              border: '1px solid #fee2e2', 
+              borderRadius: '1rem', 
+              color: '#991b1b',
+              maxWidth: '600px',
+              margin: '2rem auto'
+            }}>
+              <Icon name="alert-circle" style={{ width: '32px', height: '32px', margin: '0 auto 10px auto', display: 'block', color: '#ef4444' }} />
+              <h3 style={{ fontSize: '1.2rem', marginBottom: '8px' }}>Failed to Load Courses</h3>
+              <p style={{ fontSize: '0.95rem', opacity: 0.9 }}>{error}</p>
             </div>
           ) : (
             <div className="grid">

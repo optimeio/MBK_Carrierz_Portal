@@ -194,7 +194,7 @@ export default function CompanyOnboarding() {
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">Phone Number</label>
             <input
-              placeholder="Enter coNDAct number"
+              placeholder="Enter contact number"
               className="w-full border border-slate-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-slate-50"
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}

@@ -32,7 +32,7 @@ const CollegeDetails = () => {
     const [error, setError] = useState(null);
     const detailsEndpoint = `/colleges/${id}/details`;
     const completedDays = days.filter((d) => d.status === 'Completed').length;
-    const progressPerceNDAge = days.length ? Math.round((completedDays / days.length) * 100) : 0;
+    const progressPercentage = days.length ? Math.round((completedDays / days.length) * 100) : 0;
     const scrollToSection = (sectionId) => {
         const section = document.getElementById(sectionId);
         if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -259,7 +259,7 @@ const CollegeDetails = () => {
                                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{college?.spocName || 'N/A'}</dd>
                                 </div>
                                 <div className="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                                    <dt className="text-sm font-medium text-gray-500">CoNDAct</dt>
+                                    <dt className="text-sm font-medium text-gray-500">Contact</dt>
                                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{college?.spocPhone} / {college?.spocEmail}</dd>
                                 </div>
                             </dl>
@@ -282,12 +282,12 @@ const CollegeDetails = () => {
                                     </div>
                                     <div className="text-right">
                                         <span className="text-xs font-semibold inline-block text-indigo-600">
-                                            {progressPerceNDAge}%
+                                            {progressPercentage}%
                                         </span>
                                     </div>
                                 </div>
                                 <div className="overflow-hidden h-2 mb-4 text-xs flex rounded bg-indigo-200">
-                                    <div style={{ width: `${progressPerceNDAge}%` }} className="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-indigo-500"></div>
+                                    <div style={{ width: `${progressPercentage}%` }} className="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-indigo-500"></div>
                                 </div>
                                 <p className="text-sm text-gray-500">
                                     {completedDays} of {days.length} days completed

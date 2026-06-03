@@ -260,7 +260,7 @@ const CourseColleges = () => {
 
   const handleSaveCollege = async (data) => {
     try {
-      const { studeNDAttendanceExcel, ...collegeData } = data;
+      const { studentAttendanceExcel, ...collegeData } = data;
 
       if (editingCollege) {
         await api.put(`/colleges/${editingCollege._id}`, collegeData);
@@ -268,10 +268,10 @@ const CourseColleges = () => {
         const payload = { ...collegeData, companyId, courseId };
         const savedCollege = await api.post('/colleges', payload);
 
-        if (studeNDAttendanceExcel) {
+        if (studentAttendanceExcel) {
           const collegeId = savedCollege._id || savedCollege.id;
           const formData = new FormData();
-          formData.append('file', studeNDAttendanceExcel);
+          formData.append('file', studentAttendanceExcel);
           await api.post(`/colleges/${collegeId}/upload-attendance`, formData, {
             headers: { 'Content-Type': 'multipart/form-data' },
           });
@@ -508,9 +508,9 @@ const CourseColleges = () => {
 
                       {/* Actions */}
                       <div className="flex items-center gap-2 ml-4 shrink-0">
-                        {college.studeNDAttendanceExcelUrl && (
+                        {college.studentAttendanceExcelUrl && (
                           <a
-                            href={`${FILE_BASE_URL}/uploads/trainer-documents/${college.studeNDAttendanceExcelUrl.split(/[\\/]/).pop()}?token=${accessToken}`}
+                            href={`${FILE_BASE_URL}/uploads/trainer-documents/${college.studentAttendanceExcelUrl.split(/[\\/]/).pop()}?token=${accessToken}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}

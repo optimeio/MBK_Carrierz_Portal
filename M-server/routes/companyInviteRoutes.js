@@ -349,11 +349,11 @@ router.post("/complete", async (req, res) => {
     await sendMail(
       invite.email,
       "MBK Company Admin Account Activated",
-      `Hello ${adminName},\n\nThank you for joining MBK Carriez.\nYour company ${companyName} has been successfully activated.\nAll trainer activities, schedules, and daily updates will be shared to your registered mailbox.\nCompany CoNDAct Email: ${invite.email}\n\nThanks & Regards,\nMBK Carriez Team`,
+      `Hello ${adminName},\n\nThank you for joining MBK Carriez.\nYour company ${companyName} has been successfully activated.\nAll trainer activities, schedules, and daily updates will be shared to your registered mailbox.\nCompany Contact Email: ${invite.email}\n\nThanks & Regards,\nMBK Carriez Team`,
       companyActivatedEmail({
         companyName,
         adminName,
-        coNDActEmail: invite.email,
+        contactEmail: invite.email,
       }),
     );
 

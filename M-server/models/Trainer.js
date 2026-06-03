@@ -128,7 +128,6 @@ const trainerSchema = new mongoose.Schema(
     agreementAccepted: {
       type: Boolean,
       default: false,
-      alias: "agreemeNDAccepted",
     },
     signature: {
       type: String, // Store signature as dataURL or file path

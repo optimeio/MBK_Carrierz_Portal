@@ -148,7 +148,7 @@ const CityManagement = () => {
                     <div>
                         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-200">Super Admin</p>
                         <h1 className="mt-2 text-3xl font-semibold tracking-tight">City Management</h1>
-                        <p className="mt-2 text-sm text-slate-200">Create and maiNDAin city-level trainer data.</p>
+                        <p className="mt-2 text-sm text-slate-200">Create and maintain city-level trainer data.</p>
                     </div>
                     <div className="grid min-w-[220px] grid-cols-2 gap-3 text-center">
                         <div className="rounded-xl bg-white/10 p-3 backdrop-blur-sm">

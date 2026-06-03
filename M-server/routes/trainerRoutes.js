@@ -80,7 +80,7 @@ const normalizeTrainerAgreementFields = (trainer) => {
   const plainTrainer = toPlainObject(trainer);
   const documents = plainTrainer.documents || {};
   const agreementAccepted = Boolean(
-    plainTrainer.agreementAccepted ?? plainTrainer.agreemeNDAccepted,
+    plainTrainer.agreementAccepted ?? plainTrainer.agreementAccepted,
   );
   const ndaAgreementPdf =
     plainTrainer.ndaAgreementPdf ||
@@ -97,7 +97,7 @@ const normalizeTrainerAgreementFields = (trainer) => {
   return {
     ...plainTrainer,
     agreementAccepted,
-    agreemeNDAccepted: agreementAccepted,
+    agreementAccepted: agreementAccepted,
     ndaAgreementPdf: ndaAgreementPdf || ndaAgreement || null,
     ntaAgreementPdf: ndaAgreementPdf || ndaAgreement || null,
     NDAAgreementPdf: ndaAgreementPdf || ndaAgreement || null,
@@ -472,7 +472,7 @@ const isSPOCAdmin = (req, res, next) => {
 // Supports optional query: ?city=SALEM
 router.get("/", authenticate, async (req, res) => {
   try {
-    const allowedRoles = ["SuperAdmin", "SPOCAdmin", "AccouNDAnt"];
+    const allowedRoles = ["SuperAdmin", "SPOCAdmin", "Accountnt"];
     if (!allowedRoles.includes(req.user.role)) {
       return res.status(403).json({ message: "Access denied." });
     }
@@ -839,7 +839,7 @@ router.put("/nda-template", authenticate, async (req, res) => {
 
 router.get("/nda-records", authenticate, async (req, res) => {
   try {
-    const allowedRoles = ["SuperAdmin", "AccouNDAnt", "SPOCAdmin", "CollegeAdmin"];
+    const allowedRoles = ["SuperAdmin", "Accountnt", "SPOCAdmin", "CollegeAdmin"];
     if (!allowedRoles.includes(req.user.role)) {
       return res.status(403).json({ success: false, message: "Access denied." });
     }
@@ -860,7 +860,7 @@ router.get("/nda-records", authenticate, async (req, res) => {
         ...enriched,
         ...normalizedAgreement,
         agreementAccepted: normalizedAgreement.agreementAccepted,
-        agreemeNDAccepted: normalizedAgreement.agreementAccepted,
+        agreementAccepted: normalizedAgreement.agreementAccepted,
         agreementDate: trainer.agreementDate,
         ndaAgreementPdf: normalizedAgreement.ndaAgreementPdf,
         ntaAgreementPdf: normalizedAgreement.ndaAgreementPdf,
@@ -888,7 +888,7 @@ router.post("/register", async (req, res) => {
     }
 
     const agreementAccepted =
-      (data.agreementAccepted ?? data.agreemeNDAccepted) !== false;
+      (data.agreementAccepted ?? data.agreementAccepted) !== false;
     const registrationState = getPersistedRegistrationState(6, {
       ...data,
       agreementAccepted,
@@ -1158,7 +1158,6 @@ router.post("/submit", async (req, res) => {
       email,
       signature,
       agreementAccepted,
-      agreemeNDAccepted,
       agreementDate,
       password,
     } = req.body;
@@ -1178,7 +1177,7 @@ router.post("/submit", async (req, res) => {
     }
 
     const hasAcceptedAgreement =
-      (agreementAccepted ?? agreemeNDAccepted) !== false;
+      (agreementAccepted ?? agreementAccepted) !== false;
     if (!hasAcceptedAgreement) {
       return res.status(400).json({
         success: false,
@@ -1413,7 +1412,7 @@ router.get("/profile/me", authenticate, async (req, res) => {
       documentProgress: workflow.documentProgress,
       documentChecklist: workflow.checklist,
       agreementAccepted: normalizedTrainer.agreementAccepted,
-      agreemeNDAccepted: normalizedTrainer.agreementAccepted,
+      agreementAccepted: normalizedTrainer.agreementAccepted,
       ndaAgreementPdf: normalizedTrainer.ndaAgreementPdf,
       ntaAgreementPdf: normalizedTrainer.ndaAgreementPdf,
       NDAAgreementPdf: normalizedTrainer.ndaAgreementPdf,
@@ -2057,7 +2056,7 @@ router.get("/export/data", authenticate, async (req, res) => {
 // PUT /api/trainers/:id
 router.put("/:id", authenticate, async (req, res) => {
   try {
-    const allowedRoles = ["SuperAdmin", "SPOCAdmin", "AccouNDAnt"];
+    const allowedRoles = ["SuperAdmin", "SPOCAdmin", "Accountnt"];
     if (!allowedRoles.includes(req.user.role)) {
       return res.status(403).json({ success: false, message: "Access denied." });
     }
@@ -2299,7 +2298,7 @@ router.put("/:id", authenticate, async (req, res) => {
 // GET /api/trainers/:id
 router.get("/:id", authenticate, async (req, res) => {
   try {
-    const allowedRoles = ["SuperAdmin", "SPOCAdmin", "AccouNDAnt"];
+    const allowedRoles = ["SuperAdmin", "SPOCAdmin", "Accountnt"];
     if (!allowedRoles.includes(req.user.role)) {
       return res.status(403).json({ message: "Access denied." });
     }

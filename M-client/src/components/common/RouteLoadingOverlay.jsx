@@ -1,26 +1,51 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import GlobalLoadingScreen from "@/components/common/GlobalLoadingScreen";
 
-const INITIAL_VISIBLE_MS = 360;
+// Minimum visible duration for the loading overlay (ms)
+const MIN_VISIBLE_MS = 300;
+// Maximum fallback timeout to ensure overlay does not stay forever (ms)
+const MAX_TIMEOUT_MS = 8000;
 
 const RouteLoadingOverlay = () => {
-  const [visible, setVisible] = useState(true);
-  const hasInitializedRef = useRef(false);
+  const pathname = usePathname();
+  const [visible, setVisible] = useState(false);
+  const timeoutRef = useRef(null);
+  const maxTimeoutRef = useRef(null);
+  const prevPathRef = useRef(pathname);
 
   useEffect(() => {
-    if (hasInitializedRef.current) {
-      return undefined;
+    // Detect route change
+    if (prevPathRef.current !== pathname) {
+      // Show overlay immediately on navigation start
+      setVisible(true);
+
+      // Clear any existing timers
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      if (maxTimeoutRef.current) clearTimeout(maxTimeoutRef.current);
+
+      // Hide after a short minimum visible time
+      timeoutRef.current = window.setTimeout(() => {
+        setVisible(false);
+      }, MIN_VISIBLE_MS);
+
+      // Safety fallback: force hide after max timeout
+      maxTimeoutRef.current = window.setTimeout(() => {
+        setVisible(false);
+      }, MAX_TIMEOUT_MS);
+
+      prevPathRef.current = pathname;
     }
+  }, [pathname]);
 
-    hasInitializedRef.current = true;
-
-    const timeout = window.setTimeout(() => {
-      setVisible(false);
-    }, INITIAL_VISIBLE_MS);
-
-    return () => window.clearTimeout(timeout);
+  // Cleanup timers on unmount
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      if (maxTimeoutRef.current) clearTimeout(maxTimeoutRef.current);
+    };
   }, []);
 
   if (!visible) return null;

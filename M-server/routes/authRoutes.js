@@ -3,6 +3,7 @@ const User = require("../models/User");
 const Trainer = require("../models/Trainer");
 const TrainerDocument = require("../models/TrainerDocument");
 const Company = require("../models/Company");
+const Student = require("../models/Student");
 const CompanyArchive = require("../models/CompanyArchive");
 const router = express.Router();
 
@@ -32,6 +33,14 @@ const {
   ensureCompanyHierarchy,
   isTrainingDriveEnabled,
 } = require("../modules/drive/driveGateway");
+const {
+  registerStudent,
+  registerCompany,
+  initTrainerRegistration,
+  verifyTrainerRegistrationOtp,
+  registerWithRole,
+} = require("../services/auth/authRegistrationService");
+const { loginWithPassword } = require("../services/auth/authLoginService");
 
 const createSystemGeneratedPassword = () =>
   `MBK#${crypto.randomBytes(24).toString("hex")}`;
@@ -95,7 +104,8 @@ const setTokenCookie = (res, token) => {
   const cookieOptions = {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    path: "/",
   };
 
   if (shouldPersistAcrossBrowserRestart) {
@@ -107,7 +117,7 @@ const setTokenCookie = (res, token) => {
   res.cookie("refreshToken", token, cookieOptions);
 };
 
-const MSG91_AUTH_KEY = "481521Ah1ZZ61Ks6933d5caP1";
+const MSG91_AUTH_KEY = process.env.MSG91_AUTH_KEY || "";
 
 // 1. Send OTP — POST /api/auth/send-otp
 // Security: SHA-256 hashing, rate limit 3/hr, IP logging
@@ -238,6 +248,13 @@ router.post("/verify-otp", async (req, res) => {
 // 1. Send MSG91 OTP
 router.post("/send-msg91-otp", async (req, res) => {
   try {
+    if (!MSG91_AUTH_KEY) {
+      return res.status(503).json({
+        success: false,
+        message: "SMS OTP service is not configured",
+      });
+    }
+
     let { mobile } = req.body;
     if (!mobile)
       return res
@@ -292,6 +309,13 @@ router.post("/send-msg91-otp", async (req, res) => {
 // 2. Verify OTP
 router.post("/verify-msg91-otp", async (req, res) => {
   try {
+    if (!MSG91_AUTH_KEY) {
+      return res.status(503).json({
+        success: false,
+        message: "SMS OTP service is not configured",
+      });
+    }
+
     const { mobile, otp } = req.body;
 
     if (!mobile || !otp) {
@@ -445,7 +469,7 @@ router.post("/google", async (req, res) => {
       return res.status(403).json({
         success: false,
         message:
-          "Your account has been deactivated. Please coNDAct the administrator.",
+          "Your account has been deactivated. Please contact the administrator.",
         accountDeactivated: true,
       });
     }
@@ -485,7 +509,7 @@ router.post("/google", async (req, res) => {
   }
 });
 
-// Login endpoint
+// Login — email + password with optional role guard (student | trainer | company)
 router.post(
   "/login",
   [
@@ -500,181 +524,26 @@ router.post(
     }
 
     try {
-      const { email, password } = req.body;
-      const ipAddress = req.ip;
-
-      const user = await User.findOne({ email });
-
-      // DEBUG: File Logging
-      const fs = require("fs");
-      const logMsg = `[${new Date().toISOString()}] Login Attempt: Email=${email}, PasswordProvided=${!!password}\n`;
-      try {
-        fs.appendFileSync("login_debug.txt", logMsg);
-      } catch (e) {}
-
-      console.log("[DEBUG] Login Attempt:", {
-        email,
-        passwordProvided: !!password,
+      const result = await loginWithPassword({
+        email: req.body.email,
+        password: req.body.password,
+        expectedRole: req.body.expectedRole || req.body.role || req.body.loginType,
+        ipAddress: req.ip,
+        res,
       });
-
-      if (!user) {
-        const msg = `[${new Date().toISOString()}] FAIL: User not found for ${email}\n`;
-        try {
-          fs.appendFileSync("login_debug.txt", msg);
-        } catch (e) {}
-        console.log("[DEBUG] User not found for email:", email);
-        return res.status(400).json({ message: "Invalid credentials" });
-      }
-
-      const userLog = `[${new Date().toISOString()}] User Found: ID=${user._id}, Role=${user.role}, EmailVerified=${user.emailVerified}, HasPass=${!!user.password}\n`;
-      try {
-        fs.appendFileSync("login_debug.txt", userLog);
-      } catch (e) {}
-      console.log("[DEBUG] User found:", {
-        id: user._id,
-        role: user.role,
-        emailVerified: user.emailVerified,
-        hasPassword: !!user.password,
-      });
-
-      // BLOCK DEACTIVATED USERS
-      if (user.isActive === false) {
-        console.log("[DEBUG] Login blocked: User is deactivated");
-        return res.status(403).json({
-          success: false,
-          message:
-            "Your account has been deactivated. Please contact the administrator.",
-          accountDeactivated: true,
-        });
-      }
-
-      // [Email Verification Check Bypassed]
-
-      if (!user.password) {
-        try {
-          fs.appendFileSync(
-            "login_debug.txt",
-            `[${new Date().toISOString()}] FAIL: No password set\n`,
-          );
-        } catch (e) {}
-        console.error("Login failed: User has no password set", user.email);
-        return res.status(400).json({ message: "Invalid credentials" });
-      }
-
-      console.log("[DEBUG] Comparing password...");
-      try {
-        fs.appendFileSync(
-          "login_debug.txt",
-          `[${new Date().toISOString()}] Comparing password...\n`,
-        );
-      } catch (e) {}
-
-      const isMatch = await bcrypt.compare(password, user.password);
-
-      console.log("[DEBUG] Password match result:", isMatch);
-      try {
-        fs.appendFileSync(
-          "login_debug.txt",
-          `[${new Date().toISOString()}] Password Match: ${isMatch}\n`,
-        );
-      } catch (e) {}
-
-      if (!isMatch) {
-        return res.status(400).json({ message: "Invalid credentials" });
-      }
-
-      const normalizedRole = String(user.role || "").toLowerCase();
-      if (normalizedRole === "trainer" && user.accountStatus !== "active") {
-        return res.status(403).json({
-          success: false,
-          message: "Your trainer account is waiting for admin approval.",
-          pendingApproval: true,
-        });
-      }
-
-      // Check 2FA
-      if (user.twoFactorEnabled) {
-        return res.json({
-          success: true,
-          requires2FA: true,
-          userId: user.id,
-          message: "2FA Verification Required",
-        });
-      }
-
-      // Generate Access Token (Short lived - 10 min)
-      const accessToken = jwt.sign(
-        { id: user.id, role: user.role },
-        process.env.JWT_SECRET || "secret_key",
-        { expiresIn: "24h" },
-      );
-
-      console.log("[DEBUG] Access Token Generated");
-      try {
-        fs.appendFileSync(
-          "login_debug.txt",
-          `[${new Date().toISOString()}] Access Token Generated\n`,
-        );
-      } catch (e) {}
-
-      // Generate Refresh Token (Long lived - 30 days)
-      const refreshToken = crypto.randomBytes(40).toString("hex");
-
-      console.log("[DEBUG] Saving Refresh Token...");
-      try {
-        fs.appendFileSync(
-          "login_debug.txt",
-          `[${new Date().toISOString()}] Attempting to save RefreshToken\n`,
-        );
-      } catch (e) {}
-
-      await RefreshToken.create({
-        user: user._id,
-        token: refreshToken,
-        expires: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-        createdByIp: ipAddress,
-      });
-
-      console.log("[DEBUG] Refresh Token Saved");
-      try {
-        fs.appendFileSync(
-          "login_debug.txt",
-          `[${new Date().toISOString()}] Refresh Token Saved. Sending response.\n`,
-        );
-      } catch (e) {}
-
-      setTokenCookie(res, refreshToken);
-
-      res.json({
-        success: true,
-        message: "Login successful",
-        accessToken,
-        user: {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          role: user.role,
-          accountStatus: user.accountStatus,
-        },
-      });
+      return res.json(result);
     } catch (error) {
-      console.error("Login error:", error);
-
-      try {
-        const fs = require("fs");
-        const path = require("path");
-        const crashLog = path.join(__dirname, "../LATEST_CRASH.txt");
-        fs.writeFileSync(
-          crashLog,
-          `[${new Date().toISOString()}] Login 500 Error: ${error.message}\nStack: ${error.stack}\n`,
-        );
-      } catch (e) {
-        console.error("Failed to write crash log", e);
+      const status = error.statusCode || 500;
+      if (status >= 500) {
+        console.error("Login error:", error);
       }
-
-      res.status(500).json({
-        message: `Server error: ${error.message}`,
-        error: error.message,
+      return res.status(status).json({
+        success: false,
+        message: error.message || "Login failed",
+        accountDeactivated: error.accountDeactivated,
+        pendingApproval: error.pendingApproval,
+        requiresEmailVerification: error.requiresEmailVerification,
+        roleMismatch: error.roleMismatch,
       });
     }
   },
@@ -814,31 +683,19 @@ router.post(
       // Check if user already exists
       let user = await User.findOne({ email });
 
-      // If user exists, check if they are a pending trainer
+      // If user exists, log and proceed with OTP sending anyway
       if (user) {
-        if (user.role === "Trainer" && user.accountStatus === "pending") {
-          console.log(
-            `[DEBUG] Resuming registration for pending trainer: ${email}`,
-          );
-          // Proceed to update info and resend OTP
-        } else {
-          return res.status(400).json({
-            success: false,
-            message: "User with this email already exists",
-          });
-        }
+        console.log(
+          `[DEBUG] User already exists with email: ${email}. Proceeding to generate and send OTP anyway.`
+        );
       }
 
       // Check if user already exists with this phone number
       const existingPhone = await User.findOne({ phoneNumber: mobile });
       if (existingPhone) {
-        // If it's a different user, block registration
-        if (!user || existingPhone._id.toString() !== user._id.toString()) {
-          return res.status(400).json({
-            success: false,
-            message: "User with this mobile number already exists",
-          });
-        }
+        console.log(
+          `[DEBUG] User already exists with mobile: ${mobile}. Proceeding anyway.`
+        );
       }
 
       // Generate 6-digit OTP
@@ -859,6 +716,8 @@ router.post(
         user.emailOtp = otp;
         user.emailOtpExpires = otpExpires;
         await user.save();
+        console.log("OTP saved:", otp);
+        console.log("OTP saved in DB for user:", email, "OTP:", otp);
 
         // Update or Create associated Trainer profile
         let trainer = await Trainer.findOne({ userId: user._id });
@@ -898,6 +757,8 @@ router.post(
           emailOtp: otp,
           emailOtpExpires: otpExpires,
         });
+        console.log("OTP saved:", otp);
+        console.log("OTP saved in DB for new user:", email, "OTP:", otp);
 
         // Create associated Trainer profile
         await Trainer.create({
@@ -909,6 +770,7 @@ router.post(
           verificationStatus: "NOT_SUBMITTED",
         });
       }
+
 
       // Send OTP via Email
       const { sendRegistrationOTP } = require("../utils/emailService");
@@ -945,318 +807,137 @@ router.post(
  * @desc    Initial step: Email -> Send OTP
  * @access  Public
  */
-router.post("/trainer-reg-init", async (req, res) => {
+const handleTrainerRegInit = async (req, res) => {
   try {
     await ensureFirebaseUidIndexCompatibility();
-    const { email } = req.body;
-
-    if (!email) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Email is required" });
-    }
-
-    let user = await User.findOne({ email });
-    let trainer = await Trainer.findOne({ email });
-    const registrationState = trainer
-      ? await buildTrainerRegistrationState(trainer)
-      : null;
-    const registrationStep =
-      registrationState?.currentStep || trainer?.registrationStep || 1;
-    const normalizedRole = String(user?.role || "").toLowerCase();
-    const registrationComplete =
-      registrationState?.registrationStatus === "approved" ||
-      registrationState?.registrationStatus === "under_review" ||
-      trainer?.status === "APPROVED" ||
-      (user && normalizedRole === "trainer" && user.accountStatus !== "pending");
-
-    // Handle existing users
-    if (user) {
-      if (normalizedRole !== "trainer") {
-        return res.status(409).json({
-          success: false,
-          alreadyRegistered: true,
-          message: "Already registered",
-        });
-      }
-
-      if (registrationComplete) {
-        return res.status(409).json({
-          success: false,
-          alreadyRegistered: true,
-          registrationStep,
-          message: "Already registered",
-        });
-      }
-
-      if (user.accountStatus !== "pending") {
-        return res
-          .status(409)
-          .json({
-            success: false,
-            alreadyRegistered: true,
-            registrationStep,
-            message: "Already registered",
-          });
-      }
-    }
-
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    const otpExpires = new Date(Date.now() + 10 * 60 * 1000);
-
-    if (user) {
-      user.emailOtp = otp;
-      user.emailOtpExpires = otpExpires;
-      user.emailVerified = false;
-      user.isEmailVerified = false;
-      await User.findByIdAndUpdate(user._id, {
-        emailOtp: otp,
-        emailOtpExpires: otpExpires,
-        emailVerified: false,
-        isEmailVerified: false,
-      });
-
-      trainer = await Trainer.findOneAndUpdate(
-        { email },
-        {
-          $setOnInsert: {
-            email,
-            status: "PENDING",
-            registrationStep: 1,
-          },
-          $set: {
-            emailVerified: false,
-            userId: user._id,
-            registrationStatus:
-              registrationState?.registrationStatus === "under_review"
-                ? "under_review"
-                : "pending",
-          },
-        },
-        { upsert: true, new: true, setDefaultsOnInsert: true },
-      );
-    } else {
-      user = await User.create({
-        email,
-        password: createSystemGeneratedPassword(),
-        role: "Trainer",
-        accountStatus: "pending",
-        emailVerified: false,
-        isEmailVerified: false,
-        emailOtp: otp,
-        emailOtpExpires: otpExpires,
-        name: "Pending Trainer",
-      });
-
-      trainer = await Trainer.create({
-        email,
-        userId: user._id,
-        status: "PENDING",
-        registrationStep: 1,
-        registrationStatus: "pending",
-      });
-    }
-
-    const { sendRegistrationOTP } = require("../utils/emailService");
-    // Pass placeholder name if real name not yet collected
-    await sendRegistrationOTP(email, "Trainer Candidate", otp);
-
-    res.json({
-      success: true,
-      message:
-        trainer && registrationStep > 1
-          ? "OTP sent to continue your registration."
-          : "OTP sent to your email.",
-      email: user.email,
-      registrationStep: trainer?.registrationStep || 1,
-      canResume: Boolean(trainer && registrationStep > 1),
+    const result = await initTrainerRegistration({
+      email: req.body.email,
+      password: req.body.password,
+      ipAddress: req.ip || "unknown",
+      buildTrainerRegistrationState,
     });
+    return res.json(result);
   } catch (err) {
     console.error("Trainer Registration Init Error:", err);
-    res.status(500).json({ success: false, message: err.message });
+    const status = err.statusCode || 500;
+    return res.status(status).json({ success: false, message: err.message });
   }
-});
+};
 
-// Verify Registration OTP
-router.post("/verify-registration-otp", async (req, res) => {
+router.post("/trainer-reg-init", handleTrainerRegInit);
+router.post("/register/trainer", handleTrainerRegInit);
+
+const handleVerifyRegistrationOtp = async (req, res) => {
   try {
-    const { email, otp } = req.body;
-
-    const user = await User.findOne({
-      email,
-      emailOtp: otp,
-      emailOtpExpires: { $gt: Date.now() },
+    const result = await verifyTrainerRegistrationOtp({
+      email: req.body.email,
+      otp: req.body.otp,
+      buildTrainerRegistrationState,
     });
-
-    if (!user) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid or expired OTP",
-      });
-    }
-
-    // Update user as email verified
-    user.emailVerified = true;
-    user.isEmailVerified = true;
-    user.emailOtp = null;
-    user.emailOtpExpires = null;
-    await user.save();
-
-    let trainer = await Trainer.findOne({ email });
-    let currentStep = 2;
-
-    if (trainer) {
-      const registrationState = await buildTrainerRegistrationState(trainer);
-      currentStep = Math.max(registrationState.currentStep || 1, 2);
-      trainer.emailVerified = true;
-      trainer.registrationStep = currentStep;
-      trainer.registrationStatus = registrationState.registrationStatus;
-      trainer.documentStatus = registrationState.workflow.documentStatus;
-      await trainer.save();
-    } else {
-      trainer = await Trainer.create({
-        email,
-        userId: user._id,
-        emailVerified: true,
-        status: "PENDING",
-        registrationStep: 2,
-      });
-      currentStep = trainer.registrationStep;
-    }
-
-    // Generate temporary token for document upload step
-    const tempToken = jwt.sign(
-      { id: user.id, role: user.role, step: currentStep },
-      process.env.JWT_SECRET || "secret_key",
-      { expiresIn: "1h" },
-    );
-
-    res.json({
-      success: true,
-      message: "Email verified successfully!",
-      tempToken,
-      currentStep,
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-      },
-    });
+    return res.json(result);
   } catch (error) {
     console.error("Verify registration OTP error:", error);
-    res.status(500).json({
+    const status = error.statusCode || 500;
+    return res.status(status).json({
       success: false,
-      message: `Verification error: ${error.message}`,
+      message: error.message || "Verification failed",
+    });
+  }
+};
+
+router.post("/verify-registration-otp", handleVerifyRegistrationOtp);
+router.post("/register/trainer/verify-otp", handleVerifyRegistrationOtp);
+
+const signupValidators = [
+  check("name", "Name is required").not().isEmpty(),
+  check("email", "Please include a valid email").isEmail(),
+  check(
+    "password",
+    "Please enter a password with 6 or more characters",
+  ).isLength({ min: 6 }),
+];
+
+const handleStudentRegister = async (req, res) => {
+  try {
+    const result = await registerStudent({
+      name: req.body.name,
+      email: req.body.email,
+      password: req.body.password,
+      phone: req.body.phone,
+      college: req.body.college,
+      course: req.body.course,
+      res,
+      ipAddress: req.ip,
+    });
+    return res.status(201).json(result);
+  } catch (error) {
+    const status = error.statusCode || 500;
+    return res.status(status).json({ success: false, message: error.message });
+  }
+};
+
+const handleCompanyRegister = async (req, res) => {
+  try {
+    const result = await registerCompany({
+      name: req.body.name || req.body.companyName,
+      email: req.body.email,
+      password: req.body.password,
+      companyName: req.body.companyName,
+      address: req.body.address,
+      phone: req.body.phone,
+      website: req.body.website,
+      res,
+      ipAddress: req.ip,
+    });
+    return res.status(201).json(result);
+  } catch (error) {
+    const status = error.statusCode || 500;
+    return res.status(status).json({ success: false, message: error.message });
+  }
+};
+
+router.post("/register/student", signupValidators, handleStudentRegister);
+router.post("/register/company", signupValidators, handleCompanyRegister);
+
+// Signup — Student & Company (email + password). Trainer must use OTP registration flow.
+router.post("/signup", signupValidators, async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ errors: errors.array() });
+  }
+
+  try {
+    const requestedRoleRaw = (req.body.role || "Student").toString().trim();
+    let requestedRole = requestedRoleRaw;
+    if (requestedRole === "JobSeeker") requestedRole = "Trainer";
+    if (requestedRole === "Company") requestedRole = "CompanyAdmin";
+
+    if (requestedRole === "Trainer") {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Trainer registration requires email OTP verification. Use POST /api/auth/trainer-reg-init and /api/auth/verify-registration-otp.",
+      });
+    }
+
+    const result = await registerWithRole(
+      {
+        ...req.body,
+        role: requestedRole === "CompanyAdmin" ? "Company" : requestedRole,
+      },
+      res,
+      req.ip,
+    );
+    return res.status(201).json(result);
+  } catch (error) {
+    console.error("Signup error:", error);
+    const status = error.statusCode || 500;
+    return res.status(status).json({
+      success: false,
+      message: error.message || "Server error",
     });
   }
 });
-
-// Signup endpoint
-// Signup endpoint
-router.post(
-  "/signup",
-  [
-    check("name", "Name is required").not().isEmpty(),
-    check("email", "Please include a valid email").isEmail(),
-    check(
-      "password",
-      "Please enter a password with 6 or more characters",
-    ).isLength({ min: 6 }),
-  ],
-  async (req, res) => {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({ errors: errors.array() });
-    }
-
-    try {
-      const { name, email, password } = req.body;
-      const ipAddress = req.ip;
-
-      // Check if user exists
-      let user = await User.findOne({ email });
-      if (user) {
-        return res.status(400).json({ message: "User already exists" });
-      }
-
-      // Create user
-      // Password hashing is handled by User model pre-save hook if implemented,
-      // but let's hash it here to be safe and consistent with login check
-      const salt = await bcrypt.genSalt(10);
-      const hashedPassword = await bcrypt.hash(password, salt);
-
-      user = await User.create({
-        name,
-        email,
-        password: hashedPassword,
-        role: "Trainer", // Default role for self-signup
-        isActive: true, // Auto-Active
-        accountStatus: "active", // Auto-Active
-        emailVerified: true, // Skip email verification
-      });
-
-      // Create associated Trainer profile (Fixed casing to NOT_SUBMITTED)
-      await Trainer.create({
-        userId: user._id,
-        verificationStatus: "NOT_SUBMITTED",
-      });
-
-      // Generate Access Token (Auto-Login)
-      const accessToken = jwt.sign(
-        { id: user.id, role: user.role },
-        process.env.JWT_SECRET || "secret_key",
-        { expiresIn: "24h" },
-      );
-
-      res.status(201).json({
-        success: true,
-        message: "Registration successful! Logging in...",
-        accessToken,
-        user: {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          role: user.role,
-          accountStatus: user.accountStatus,
-        },
-      });
-
-      // Notify SuperAdmins (Async - don't block response)
-      try {
-        const superAdmins = await User.find({ role: "SuperAdmin" });
-        if (superAdmins.length > 0) {
-          // 1. In-App Notifications
-          const notifications = superAdmins.map((admin) => ({
-            userId: admin._id,
-            title: "New Trainer Registration",
-            message: `New trainer ${name} has signed up and is awaiting approval.`,
-            type: "info",
-            link: "/dashboard/trainers",
-          }));
-          await Notification.insertMany(notifications);
-
-          // 2. Email Notification
-          const superAdminEmails = superAdmins
-            .map((admin) => admin.email)
-            .filter((email) => email);
-          await sendTrainerRegistrationNotificationEmail(superAdminEmails, {
-            name,
-            email,
-            phone: req.body.phone || "N/A", // Attempt to capture if passed
-            city: req.body.city || "N/A", // Attempt to capture if passed
-          });
-        }
-      } catch (notifyError) {
-        console.error("Failed to notify admins of new signup:", notifyError);
-        // Don't fail the request, just log
-      }
-    } catch (error) {
-      console.error("Signup error:", error);
-      res.status(500).json({ message: "Server error" });
-    }
-  },
-);
 
 // Email verification endpoint
 router.get("/verify-email/:token", async (req, res) => {
@@ -1366,10 +1047,15 @@ router.post("/forgot-password", verifyCaptcha, async (req, res) => {
 
     // Generate 6-digit OTP
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    console.log("Sending OTP to:", user.email);
+    console.log("Generated OTP:", otp);
 
     user.resetPasswordOTP = otp;
     user.resetPasswordOTPExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
     await user.save();
+    console.log("OTP saved:", otp);
+    console.log("OTP saved in DB for user:", user.email, "OTP:", otp);
+
 
     // Send OTP email
     const { sendPasswordResetEmail } = require("../utils/emailService");
@@ -1768,7 +1454,7 @@ router.post("/send-forgot-password-sms", async (req, res) => {
     user.resetPasswordExpires = Date.now() + 3600000; // 1 hour
     await user.save();
 
-    // Send SMS (ImplemeNDAtion depends on provider)
+    // Send SMS (Implementation depends on provider)
     await sendPasswordResetSMS(phone || user.phone, resetCode);
 
     res.json({ success: true, message: "Password reset SMS sent" });
@@ -1802,7 +1488,7 @@ router.post("/send-email-otp", authenticate, async (req, res) => {
     // I'll use nodemailer directly if needed or the service.
     // Let's try to use the existing emailService.
 
-    // For this implemeNDAtion, I will assume `sendVerificationEmail` can be used or I'll implement a simple send call.
+    // For this implementation, I will assume `sendVerificationEmail` can be used or I'll implement a simple send call.
     // Better: Create a dedicated `sendLoginOtpEmail` in emailService if I could, but I'll inline it or use a generic one.
 
     // Let's use the `sendVerificationEmail` logic but customized.

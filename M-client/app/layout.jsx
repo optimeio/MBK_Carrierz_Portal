@@ -60,7 +60,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={inter.className}>
+    <html lang="en" className={inter.className} data-scroll-behavior="smooth">
       <head>
         {/* DNS Prefetch + Preconnect for external resources */}
         <link rel="preconnect" href="https://fonts.googleapis.com" crossOrigin="" />
@@ -69,8 +69,11 @@ export default function RootLayout({ children }) {
         {API_URL && <link rel="preconnect" href={API_URL} crossOrigin="" />}
         {API_URL && <link rel="dns-prefetch" href={API_URL} />}
 
-        {/* Preload the logo to avoid layout shift on first paint */}
-        <link rel="preload" as="image" href="/logos/mbkz-64.png" />
+        {/* Removed explicit preload for the logo because Next's Image loader
+          uses transformed URLs (/_next/image) and the preload wasn't being
+          consumed, triggering a browser warning. If needed, preload the
+          exact transformed URL or let the browser fetch the favicon/icon.
+        */}
 
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
         <meta name="theme-color" content="#0c2438" />

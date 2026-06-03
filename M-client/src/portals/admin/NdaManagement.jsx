@@ -127,7 +127,7 @@ const NdaManagement = ({ compact = false }) => {
                 null;
             const hasAgreement = Boolean(agreementPath);
             const agreementAccepted = Boolean(
-                trainer.agreementAccepted ?? trainer.agreemeNDAccepted,
+                trainer.agreementAccepted ?? trainer.agreementAccepted,
             );
 
             return {

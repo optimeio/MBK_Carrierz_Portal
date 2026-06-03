@@ -49,7 +49,7 @@ const checkAndSendReminders = async () => {
                     userId: trainer.userId._id,
                     role: trainer.userId.role || 'Trainer',
                     title: 'Upcoming Training Reminder',
-                    message: `Reminder: You have a training for ${course?.title || 'TEST COURSE'} at ${college?.name} tomorrow, ${formattedDate} (${formattedTime}). CoNDAct SPOC: ${spocName} (${spocPhone})`,
+                    message: `Reminder: You have a training for ${course?.title || 'TEST COURSE'} at ${college?.name} tomorrow, ${formattedDate} (${formattedTime}). Contact SPOC: ${spocName} (${spocPhone})`,
                     type: 'Schedule',
                     link: '/trainer/schedule',
                     channels: ['in-app', 'email', 'whatsapp'],

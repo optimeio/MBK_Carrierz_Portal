@@ -1,25 +1,48 @@
 const nodemailer = require('nodemailer');
 
+const smtpUser = process.env.SMTP_USER || "mbktechnology8@gmail.com"; // Use env variable or fallback
+const smtpPass = (process.env.SMTP_PASS || "").replace(/\s+/g, "");
+
+// Email Configuration
 let transporter;
 
-if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
-    // Production/Real Email Configuration
+const isGmail = smtpUser.endsWith("@gmail.com") || (process.env.SMTP_HOST && process.env.SMTP_HOST.includes("gmail"));
+
+if (isGmail) {
     transporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
-        port: process.env.SMTP_PORT || 587,
-        secure: process.env.SMTP_SECURE === 'true', // true for 465, false for other ports
+        service: "gmail",
         auth: {
-            user: process.env.SMTP_USER,
-            pass: process.env.SMTP_PASS
-        }
+            user: smtpUser,
+            pass: smtpPass,
+        },
     });
 } else {
-    // Development: JSON Transport (logs to console)
-    console.log('⚠️ SMTP credentials not found. Using JSON transport for emails (check console/logs).');
     transporter = nodemailer.createTransport({
-        jsonTransport: true
+        host: process.env.SMTP_HOST || "smtp.gmail.com",
+        port: Number(process.env.SMTP_PORT) || 587,
+        secure: process.env.SMTP_SECURE === "true",
+        auth: {
+            user: smtpUser,
+            pass: smtpPass,
+        },
     });
 }
+
+console.log("Initializing Root Email Service with:", {
+    service: isGmail ? "gmail" : "custom host",
+    host: isGmail ? "smtp.gmail.com" : (process.env.SMTP_HOST || "smtp.gmail.com"),
+    user: smtpUser,
+    passLength: smtpPass ? smtpPass.length : 0,
+});
+
+// NOTE: Skipping eager transporter.verify() to avoid dumping raw SMTP errors
+// (e.g. 535 BadCredentials) at startup. Email delivery is validated on first send.
+if (!smtpPass || smtpPass.length === 0) {
+    console.warn("⚠️ No SMTP password configured — emails will not be sent.");
+} else {
+    console.log("📧 Root email service configured (delivery checked on first send).");
+}
+
 
 
 // Send verification email
@@ -102,7 +125,36 @@ const sendPasswordResetEmail = async (userEmail, userName, otp) => {
     }
 };
 
+// Send OTP email (generic)
+const sendOtpEmail = async (userEmail, otp) => {
+  const mailOptions = {
+    from: process.env.EMAIL_FROM || '"Antigravity System" <noreply@antigravity.com>',
+    to: userEmail,
+    subject: 'Your OTP Code - Antigravity System',
+    html: `
+      <h2>OTP Verification</h2>
+      <p>Your OTP is <strong>${otp}</strong>. It is valid for 5 minutes.</p>
+      <p>If you did not request this, please ignore this email.</p>
+      <hr/>
+      <p style="color:#666;font-size:12px;">This is an automated message, do not reply.</p>
+    `,
+  };
+
+  try {
+    const info = await transporter.sendMail(mailOptions);
+    console.log('OTP email sent:', info.messageId);
+    if (process.env.NODE_ENV !== 'production') {
+      console.log('Preview URL:', nodemailer.getTestMessageUrl(info));
+    }
+    return { success: true, messageId: info.messageId };
+  } catch (error) {
+    console.error('Error sending OTP email:', error);
+    throw error;
+  }
+};
+
 module.exports = {
     sendVerificationEmail,
-    sendPasswordResetEmail
+    sendPasswordResetEmail,
+    sendOtpEmail,
 };

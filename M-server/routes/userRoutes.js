@@ -168,10 +168,10 @@ router.post('/', authenticate, async (req, res) => {
         // Enforce Role Hierarchy
         if (requesterRole === 'SuperAdmin') {
             // SuperAdmin can create SPOCAdmin, Trainer, and other SuperAdmins
-            if (!['SPOCAdmin', 'Trainer', 'SuperAdmin', 'AccouNDAnt', 'Company'].includes(role)) {
+            if (!['SPOCAdmin', 'Trainer', 'SuperAdmin', 'Accountnt', 'Company'].includes(role)) {
                 return res.status(403).json({
                     success: false,
-                    message: 'Super Admin can only create valid roles (SPOC, Trainer, AccouNDAnt, Company, SuperAdmin).'
+                    message: 'Super Admin can only create valid roles (SPOC, Trainer, Accountnt, Company, SuperAdmin).'
                 });
             }
         } else if (requesterRole === 'SPOCAdmin' || requesterRole === 'CollegeAdmin') {

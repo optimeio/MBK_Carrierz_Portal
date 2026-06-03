@@ -58,6 +58,16 @@ const userSchema = new mongoose.Schema({
         type: String,
         trim: true,
     },
+    collegeName: {
+        type: String,
+        trim: true,
+        default: '',
+    },
+    courseName: {
+        type: String,
+        trim: true,
+        default: '',
+    },
     plainPassword: {
         type: String,
         default: null,

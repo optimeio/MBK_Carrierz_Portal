@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const userDepartmeNDAccessSchema = new mongoose.Schema({
+const userDepartmentAccessSchema = new mongoose.Schema({
     userId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
@@ -23,9 +23,9 @@ const userDepartmeNDAccessSchema = new mongoose.Schema({
     timestamps: true,
 });
 
-userDepartmeNDAccessSchema.index({ userId: 1, departmentId: 1 }, { unique: true });
+userDepartmentAccessSchema.index({ userId: 1, departmentId: 1 }, { unique: true });
 
-const UserDepartmeNDAccess = mongoose.model('UserDepartmeNDAccess', userDepartmeNDAccessSchema);
+const UserDepartmentAccess = mongoose.model('UserDepartmentAccess', userDepartmentAccessSchema);
 
-module.exports = UserDepartmeNDAccess;
+module.exports = UserDepartmentAccess;
 

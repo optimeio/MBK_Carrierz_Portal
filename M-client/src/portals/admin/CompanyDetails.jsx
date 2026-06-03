@@ -236,7 +236,7 @@ const CompanyDetails = () => {
             console.log('Saving college data:', data);
             let savedCollege;
             // Extract file from data (it's added to formData in modal)
-            const { studeNDAttendanceExcel, ...collegeData } = data;
+            const { studentAttendanceExcel, ...collegeData } = data;
 
             if (editingCollege) {
                 savedCollege = await api.put(`/colleges/${editingCollege._id}`, collegeData);
@@ -248,12 +248,12 @@ const CompanyDetails = () => {
             }
 
             // Handle Excel Upload if file exists
-            if (studeNDAttendanceExcel) {
+            if (studentAttendanceExcel) {
                 const collegeId = savedCollege._id || savedCollege.id; // Ensure we get ID
                 console.log('Uploading attendance excel for college:', collegeId);
                 
                 const formData = new FormData();
-                formData.append('file', studeNDAttendanceExcel); // 'file' matches backend middleware
+                formData.append('file', studentAttendanceExcel); // 'file' matches backend middleware
 
                 await api.post(`/colleges/${collegeId}/upload-attendance`, formData, {
                     headers: { 'Content-Type': 'multipart/form-data' }
@@ -666,9 +666,9 @@ const CompanyDetails = () => {
                                                                 </div>
                                                                     <div className="flex items-center space-x-2 ml-4">
                                                                     {/* Download Excel Option */}
-                                                                    {college.studeNDAttendanceExcelUrl && (
+                                                                    {college.studentAttendanceExcelUrl && (
                                                                         <a
-                                                                            href={`${FILE_BASE_URL}/uploads/trainer-documents/${college.studeNDAttendanceExcelUrl.split(/[\\/]/).pop()}?token=${localStorage.getItem('accessToken')}`}
+                                                                            href={`${FILE_BASE_URL}/uploads/trainer-documents/${college.studentAttendanceExcelUrl.split(/[\\/]/).pop()}?token=${localStorage.getItem('accessToken')}`}
                                                                             target="_blank"
                                                                             rel="noopener noreferrer"
                                                                             className="inline-flex items-center px-3 py-1.5 text-sm font-medium text-green-600 hover:bg-green-50 rounded-md transition-colors"

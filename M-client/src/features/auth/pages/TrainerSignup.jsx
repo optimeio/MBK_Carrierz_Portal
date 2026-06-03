@@ -73,7 +73,7 @@ const TrainerSignup = () => {
               Your account has been created and is waiting for Admin Approval.
             </p>
             <p className="mt-4 text-sm text-gray-500">
-              Please check back later or coNDAct support.
+              Please check back later or contact support.
             </p>
             <div className="mt-6">
               <Link

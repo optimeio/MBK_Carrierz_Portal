@@ -11,7 +11,7 @@ const WORKSPACE_ALLOWED_ROLES = new Set([
   "CollegeAdmin",
   "Trainer",
   "CompanyAdmin",
-  "AccouNDAnt",
+  "Accountnt",
 ]);
 
 const WORKSPACE_ALLOWED_CHANNELS = new Set([

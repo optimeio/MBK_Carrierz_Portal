@@ -11,17 +11,17 @@ import {
     BuildingLibraryIcon
 } from '@heroicons/react/24/outline';
 
-const AccouNDAntDashboard = () => {
+const AccountntDashboard = () => {
     const stats = [
-        { name: 'Salary Reports', stat: '12', icon: CurrencyRupeeIcon, color: 'bg-yellow-500', link: '/accouNDAnt/salary' },
-        { name: 'Bank Details', stat: 'View', icon: BuildingLibraryIcon, color: 'bg-indigo-500', link: '/accouNDAnt/bank-details' },
-        { name: 'Payment Status', stat: '₹ 4,50,000', icon: BanknotesIcon, color: 'bg-green-500', link: '/accouNDAnt/payments' },
-        { name: 'Monthly Reports', stat: 'View', icon: ChartBarIcon, color: 'bg-blue-500', link: '/accouNDAnt/financial-reports' },
+        { name: 'Salary Reports', stat: '12', icon: CurrencyRupeeIcon, color: 'bg-yellow-500', link: '/accountnt/salary' },
+        { name: 'Bank Details', stat: 'View', icon: BuildingLibraryIcon, color: 'bg-indigo-500', link: '/accountnt/bank-details' },
+        { name: 'Payment Status', stat: '₹ 4,50,000', icon: BanknotesIcon, color: 'bg-green-500', link: '/accountnt/payments' },
+        { name: 'Monthly Reports', stat: 'View', icon: ChartBarIcon, color: 'bg-blue-500', link: '/accountnt/financial-reports' },
     ];
 
     return (
         <div className="px-4 sm:px-6 lg:px-8 py-8">
-            <h1 className="text-2xl font-semibold text-gray-900">AccouNDAnt Dashboard</h1>
+            <h1 className="text-2xl font-semibold text-gray-900">Accountnt Dashboard</h1>
             <p className="mt-2 text-sm text-gray-700">Overview of financial activities and pending tasks.</p>
 
             <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -43,11 +43,11 @@ const AccouNDAntDashboard = () => {
             <div className="mt-8">
                 <h2 className="text-lg font-medium text-gray-900">Quick Actions</h2>
                 <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <Link href="/accouNDAnt/salary" className="block p-6 bg-white shadow rounded-lg hover:bg-gray-50 border border-transparent hover:border-blue-200 transition-all">
+                    <Link href="/accountnt/salary" className="block p-6 bg-white shadow rounded-lg hover:bg-gray-50 border border-transparent hover:border-blue-200 transition-all">
                         <h3 className="text-base font-semibold text-gray-900">Process Salary Reports</h3>
                         <p className="mt-1 text-sm text-gray-500">Calculate and approve monthly trainer salaries.</p>
                     </Link>
-                    <Link href="/accouNDAnt/payments" className="block p-6 bg-white shadow rounded-lg hover:bg-gray-50 border border-transparent hover:border-blue-200 transition-all">
+                    <Link href="/accountnt/payments" className="block p-6 bg-white shadow rounded-lg hover:bg-gray-50 border border-transparent hover:border-blue-200 transition-all">
                         <h3 className="text-base font-semibold text-gray-900">Payment Status</h3>
                         <p className="mt-1 text-sm text-gray-500">View payment history and update payment statuses.</p>
                     </Link>
@@ -57,4 +57,4 @@ const AccouNDAntDashboard = () => {
     );
 };
 
-export default AccouNDAntDashboard;
+export default AccountntDashboard;

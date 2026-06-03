@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { api } from '@/services/api';
 import { BuildingLibraryIcon, UserIcon, IdentificationIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 
-const AccouNDAntBankDetails = () => {
+const AccountntBankDetails = () => {
     const [trainers, setTrainers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
@@ -138,4 +138,4 @@ const AccouNDAntBankDetails = () => {
     );
 };
 
-export default AccouNDAntBankDetails;
+export default AccountntBankDetails;

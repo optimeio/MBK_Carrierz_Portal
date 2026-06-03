@@ -60,11 +60,11 @@ const SystemAccountModal = ({
     const emailRegex = /^[\w.-]+@([\w-]+\.)+[\w-]{2,4}$/;
 
     if (submissionData.email) {
-      // If email doesn't coNDAin @, auto-append domain
+      // If email doesn't contain @, auto-append domain
       if (!submissionData.email.includes("@")) {
         submissionData.email = `${submissionData.email}@mbkcarrierz.com`;
       } else {
-        // If it coNDAins @, validate it's a proper email format
+        // If it contains @, validate it's a proper email format
         if (!emailRegex.test(submissionData.email)) {
           alert("Please enter a valid email address (e.g., user@example.com)");
           return;
@@ -193,7 +193,7 @@ const SystemAccountModal = ({
                                 <option value="SuperAdmin">Super Admin</option>
                                 <option value="SPOCAdmin">SPOC</option>
                                 <option value="Trainer">Trainer</option>
-                                <option value="AccouNDAnt">AccouNDAnt</option>
+                                <option value="Accountnt">Accountnt</option>
                                 <option value="Company">Company</option>
                               </>
                             )}

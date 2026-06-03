@@ -8,10 +8,11 @@ const {
 
 const apiKey = (process.env.STREAM_CHAT_API_KEY || '').trim();
 const apiSecret = (process.env.STREAM_CHAT_API_SECRET || '').trim();
+const isStreamChatDisabled = String(process.env.DISABLE_STREAM_CHAT || '').trim() === '1';
 const announcementChannelId = process.env.STREAM_CHAT_ANNOUNCEMENT_CHANNEL_ID || 'portal-announcements';
 const CHAT_DISABLED_MESSAGE = 'Internal chat is temporarily unavailable right now. Please try again later.';
 
-const isStreamChatConfigured = () => Boolean(apiKey && apiSecret);
+const isStreamChatConfigured = () => !isStreamChatDisabled && Boolean(apiKey && apiSecret);
 
 const buildChatDisabledPayload = (user = null, message = CHAT_DISABLED_MESSAGE) => {
     const userId = String(user?._id || user?.id || '').trim();
@@ -79,7 +80,7 @@ const logStreamChatTelemetry = (level, fields = {}, options = {}) => {
     });
 };
 
-if (!apiKey || !apiSecret) {
+if (!isStreamChatDisabled && (!apiKey || !apiSecret)) {
     logStreamChatTelemetry('warn', {
         stage: 'stream_chat_credentials_missing',
         status: 'chat_setup',

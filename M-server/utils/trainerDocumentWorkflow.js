@@ -218,7 +218,7 @@ const resolveTrainerRegistrationStatus = (trainer = {}, summary = null) => {
   const workflowSummary = summary || evaluateTrainerDocumentWorkflow(trainer);
   const registrationStep = Number(trainer?.registrationStep || 1);
   const hasAgreementSubmission = Boolean(
-    (trainer?.agreementAccepted ?? trainer?.agreemeNDAccepted) &&
+    (trainer?.agreementAccepted ?? trainer?.agreementAccepted) &&
       trainer?.signature,
   );
   const hasFinalRegistrationSubmission =
@@ -249,7 +249,7 @@ const resolveTrainerResumeStep = (trainer = {}, summary = null) => {
   const currentStep = Math.max(Number(trainer?.registrationStep || 1), 1);
   const hasPersonalDetails = hasCompletedTrainerDetails(trainer);
   const hasAgreementSubmission = Boolean(
-    (trainer?.agreementAccepted ?? trainer?.agreemeNDAccepted) &&
+    (trainer?.agreementAccepted ?? trainer?.agreementAccepted) &&
       trainer?.signature,
   );
   const hasPassword = Boolean(trainer?.passwordHash);

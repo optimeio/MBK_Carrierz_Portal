@@ -150,7 +150,7 @@ const SettingsModal = ({ isOpen, onClose, onSave, user }) => {
                                                             <LockClosedIcon className="h-5 w-5 text-indigo-600 mt-0.5" />
                                                             <p className="text-xs text-indigo-800 leading-tight">
                                                                 Your account is <strong>Verified</strong>. Personal details are locked for security. 
-                                                                CoNDAct support for changes.
+                                                                Contact support for changes.
                                                             </p>
                                                         </div>
                                                     )}

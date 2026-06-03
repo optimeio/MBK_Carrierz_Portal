@@ -4,7 +4,7 @@ import React from 'react';
 import { GoogleMap, LoadScript, Marker } from '@react-google-maps/api';
 import { Card, Spin } from 'antd';
 
-const coNDAinerStyle = {
+const containerStyle = {
   width: '100%',
   height: '400px'
 };
@@ -36,7 +36,7 @@ const MapComponent = ({
     <Card title={title}>
       <LoadScript googleMapsApiKey={apiKey}>
         <GoogleMap
-          mapCoNDAinerStyle={coNDAinerStyle}
+          mapContainerStyle={containerStyle}
           center={center}
           zoom={zoom}
         >

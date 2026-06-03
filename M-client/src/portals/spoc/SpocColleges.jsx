@@ -217,7 +217,7 @@ const CompanyColleges = () => {
                                                 Principal
                                             </th>
                                             <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                                CoNDAct
+                                                Contact
                                             </th>
                                             <th scope="col" className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">
                                                 Students
@@ -239,7 +239,7 @@ const CompanyColleges = () => {
                                                 </td>
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{college.location}</td>
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{college.principal}</td>
-                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{college.coNDAct}</td>
+                                                <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{college.contact}</td>
                                                 <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{college.students}</td>
                                                 <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                                                     <button

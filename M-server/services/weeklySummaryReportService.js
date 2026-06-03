@@ -118,7 +118,7 @@ const sendWeeklySummaryReports = async (dateRef = dayjs()) => {
       }
 
       if (!recipientEmail) {
-        console.log(`[WEEKLY-REPORT] Skipped ${company.name}: no coNDAct email`);
+        console.log(`[WEEKLY-REPORT] Skipped ${company.name}: no contact email`);
         continue;
       }
 

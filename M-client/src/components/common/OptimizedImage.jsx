@@ -1,19 +1,6 @@
 import Image from 'next/image';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
-/**
- * OptimizedImage — Performance-first image component
- * ──────────────────────────────────────────────────
- * Features:
- *  - AVIF/WebP auto-format via Next.js image optimization
- *  - Lazy loading by default, priority (preload) for hero/banner images
- *  - Blur-up placeholder during load
- *  - Graceful error fallback to a branded placeholder
- *  - Responsive sizes attribute for correct srcset selection
- *  - Unoptimized passthrough for data: URIs and SVGs
- */
-
-// Neutral grey 1×1 blur placeholder (lightweight)
 const BLUR_DATA_URL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
@@ -30,9 +17,9 @@ export default function OptimizedImage({
   alt,
   width,
   height,
-  priority = false,      // Set true for hero/banner images — adds <link rel="preload">
-  fill = false,          // Set true to fill the parent container
-  sizes,                 // Responsive srcset hint, e.g. "(max-width: 768px) 100vw, 50vw"
+  priority = false,
+  fill = false,
+  sizes,
   quality = 80,
   className = '',
   style,
@@ -41,8 +28,13 @@ export default function OptimizedImage({
   onLoad,
   ...props
 }) {
-  const [imgSrc, setImgSrc] = useState(src || FALLBACK_SRC);
+  const [imgSrc, setImgSrc] = useState(src || fallbackSrc);
   const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    setImgSrc(src || fallbackSrc);
+    setIsLoaded(false);
+  }, [src, fallbackSrc]);
 
   const handleError = () => {
     if (imgSrc !== fallbackSrc) {
@@ -50,35 +42,33 @@ export default function OptimizedImage({
     }
   };
 
-  const handleLoad = (e) => {
+  const handleLoad = (event) => {
     setIsLoaded(true);
-    onLoad?.(e);
+    onLoad?.(event);
   };
 
-  // Skip Next.js optimization for data URIs and SVGs
   const unoptimized = isUnoptimizable(imgSrc);
-
   const wrapperStyle = fill
-    ? { position: 'relative', ...style }
+    ? { position: 'relative', overflow: 'hidden', ...style }
     : {
         position: 'relative',
         width: width ? `${width}px` : '100%',
-        height: height ? `${height}px` : 'auto',
+        aspectRatio: width && height ? `${width} / ${height}` : undefined,
+        minHeight: height ? `${height}px` : undefined,
         overflow: 'hidden',
         ...style,
       };
 
   return (
-    <div
-      className={`optimized-img-wrapper ${className}`}
-      style={wrapperStyle}
-    >
+    <div className={`optimized-img-wrapper ${className}`} style={wrapperStyle}>
       <Image
         src={imgSrc}
         alt={alt || ''}
         {...(fill ? { fill: true } : { width: width || 500, height: height || 300 })}
-        loading={priority ? 'eager' : 'lazy'}
         priority={priority}
+        loading={priority ? undefined : 'lazy'}
+        fetchPriority={priority ? 'high' : 'auto'}
+        decoding="async"
         placeholder={unoptimized ? 'empty' : 'blur'}
         blurDataURL={unoptimized ? undefined : BLUR_DATA_URL}
         quality={quality}

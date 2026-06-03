@@ -77,7 +77,7 @@ const normalizeAgreementState = (data) => {
   return {
     ...data,
     agreementAccepted: Boolean(
-      data.agreementAccepted ?? data.agreemeNDAccepted,
+      data.agreementAccepted ?? data.agreementAccepted,
     ),
   };
 };
@@ -269,6 +269,8 @@ async function handleSaveStep(email, step, data = {}) {
 const Step1 = ({ onComplete, onExistingStatusChange }) => {
   const [phase, setPhase] = useState("email"); // email | otp_sent
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -289,6 +291,16 @@ const Step1 = ({ onComplete, onExistingStatusChange }) => {
     setNotice("");
     setResumeTarget("");
     onExistingStatusChange?.(null);
+
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
     setLoading(true);
     try {
       const checkResponse = await checkTrainerEmail({ email });
@@ -325,7 +337,7 @@ const Step1 = ({ onComplete, onExistingStatusChange }) => {
         setResumeTarget(checkResponse.nextStepLabel || "");
       }
 
-      await registrationInit({ email });
+      await registrationInit({ email, password });
       setPhase("otp_sent");
       setCountdown(60);
     } catch (err) {
@@ -340,7 +352,7 @@ const Step1 = ({ onComplete, onExistingStatusChange }) => {
     setLoading(true);
     setError("");
     try {
-      await registrationInit({ email });
+      await registrationInit({ email, password });
       setCountdown(60);
     } catch (err) {
       setError(err.message || "Failed to resend OTP.");
@@ -377,8 +389,8 @@ const Step1 = ({ onComplete, onExistingStatusChange }) => {
             <Mail size={28} className="tr-form-icon" />
             <h3>Verify Your Email</h3>
             <p>
-              Enter your email address to receive a verification code and begin
-              registration.
+              Enter your email and password. We will send a verification code only
+              to that email address before you continue.
             </p>
           </div>
           {notice && (
@@ -408,6 +420,30 @@ const Step1 = ({ onComplete, onExistingStatusChange }) => {
               placeholder="your@email.com"
               required
               autoFocus
+            />
+          </div>
+          <div className="tr-field">
+            <label htmlFor="reg-step1-password">Password*</label>
+            <input
+              id="reg-step1-password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="At least 6 characters"
+              required
+              minLength={6}
+            />
+          </div>
+          <div className="tr-field">
+            <label htmlFor="reg-step1-confirm-password">Confirm Password*</label>
+            <input
+              id="reg-step1-confirm-password"
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="Repeat password"
+              required
+              minLength={6}
             />
           </div>
           <button type="submit" disabled={loading} className="tr-btn-primary">
@@ -1405,7 +1441,7 @@ const Step4 = ({
 }) => {
   const sigRef = useRef(null);
   const initialAgreementAccepted = Boolean(
-    regData?.agreementAccepted ?? regData?.agreemeNDAccepted,
+    regData?.agreementAccepted ?? regData?.agreementAccepted,
   );
   const acceptanceConditions = getAcceptanceConditions(agreementTemplate);
   const [acceptedConditions, setAcceptedConditions] = useState(() =>
@@ -2406,7 +2442,7 @@ const TrainerRegistration = () => {
         
         :root {
           --primary-blue: #174264;
-          --primary-green: #1D7B56;
+          --primary-orange: #F97316;
           --card-bg: #FFFFFF;
           --page-bg: #F8FAFC;
           --border-grey: #D9E0E3;
@@ -2441,8 +2477,8 @@ const TrainerRegistration = () => {
         .tr-resume-icon {
           font-size: 48px;
           margin-bottom: 20px;
-          background: rgba(29, 123, 86, 0.1);
-          color: var(--primary-green);
+          background: rgba(249, 115, 22, 0.1);
+          color: var(--primary-orange);
           width: 80px;
           height: 80px;
           display: flex;
@@ -2490,7 +2526,7 @@ const TrainerRegistration = () => {
         }
 
         .tr-resume-progress-head strong {
-          color: var(--primary-green);
+          color: var(--primary-orange);
           font-size: 15px;
         }
 
@@ -2505,7 +2541,7 @@ const TrainerRegistration = () => {
         .tr-resume-progress-bar span {
           display: block;
           height: 100%;
-          background: linear-gradient(90deg, #1D7B56 0%, #2ea46f 100%);
+          background: linear-gradient(90deg, #F97316 0%, #FB923C 100%);
           border-radius: inherit;
           transition: width 0.3s ease;
         }
@@ -2526,7 +2562,7 @@ const TrainerRegistration = () => {
         }
 
         .tr-resume-step-item.done {
-          color: var(--primary-green);
+          color: var(--primary-orange);
         }
 
         .tr-resume-step-item.next {
@@ -2548,8 +2584,8 @@ const TrainerRegistration = () => {
         }
 
         .tr-resume-step-item.done .tr-resume-step-mark {
-          background: rgba(29, 123, 86, 0.12);
-          color: var(--primary-green);
+          background: rgba(249, 115, 22, 0.12);
+          color: var(--primary-orange);
         }
 
         .tr-resume-step-item.next .tr-resume-step-mark {
@@ -2601,8 +2637,8 @@ const TrainerRegistration = () => {
         .tr-bg-pattern {
           position: absolute;
           inset: 0;
-          background-image: radial-gradient(circle at 20% 20%, rgba(233,30,99,0.08) 0%, transparent 50%),
-                            radial-gradient(circle at 80% 80%, rgba(103,58,183,0.08) 0%, transparent 50%);
+          background-image: radial-gradient(circle at 20% 20%, rgba(249,115,22,0.08) 0%, transparent 50%),
+                            radial-gradient(circle at 80% 80%, rgba(251,146,60,0.08) 0%, transparent 50%);
           pointer-events: none;
         }
 
@@ -2628,7 +2664,7 @@ const TrainerRegistration = () => {
         /* === BRAND PANEL === */
         .tr-brand-panel {
           flex: 0 0 320px;
-          background: var(--primary-blue);
+          background: linear-gradient(135deg, #F97316 0%, #EA580C 50%, #B45309 100%);
           color: var(--text-white);
           display: flex;
           flex-direction: column;
@@ -2705,7 +2741,7 @@ const TrainerRegistration = () => {
           transition: all 0.3s;
         }
         .tr-brand-step.active .tr-brand-step-icon {
-          background: var(--primary-green);
+          background: var(--primary-orange);
           color: white;
           box-shadow: 0 4px 10px rgba(0,0,0,0.2);
         }
@@ -2759,12 +2795,12 @@ const TrainerRegistration = () => {
           transition: all 0.3s;
         }
         .tr-step-node.active .tr-step-circle {
-          background: var(--primary-green);
+          background: var(--primary-orange);
           color: white;
-          box-shadow: 0 4px 12px rgba(29, 123, 86, 0.3);
+          box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
         }
         .tr-step-node.done .tr-step-circle {
-          background: var(--primary-green);
+          background: var(--primary-orange);
           color: white;
         }
         .tr-step-label {
@@ -2775,8 +2811,8 @@ const TrainerRegistration = () => {
           letter-spacing: 0.5px;
           white-space: nowrap;
         }
-        .tr-step-node.active .tr-step-label { color: var(--primary-green); }
-        .tr-step-node.done .tr-step-label { color: var(--primary-green); }
+        .tr-step-node.active .tr-step-label { color: var(--primary-orange); }
+        .tr-step-node.done .tr-step-label { color: var(--primary-orange); }
         .tr-step-line {
           flex: 1;
           height: 2px;
@@ -2785,7 +2821,7 @@ const TrainerRegistration = () => {
           margin-bottom: 18px;
           transition: background 0.3s;
         }
-        .tr-step-line.done { background: var(--primary-green); }
+        .tr-step-line.done { background: var(--primary-orange); }
 
         /* === FORM WRAPPER === */
         .tr-form-wrapper {
@@ -2809,7 +2845,7 @@ const TrainerRegistration = () => {
           line-height: 1.5;
         }
         .tr-form-icon {
-          color: var(--primary-green);
+          color: var(--primary-orange);
         }
         .tr-otp-icon-wrap {
           font-size: 40px;
@@ -2876,8 +2912,8 @@ const TrainerRegistration = () => {
         .tr-field input:focus,
         .tr-field select:focus {
           outline: none;
-          border-color: var(--primary-green);
-          box-shadow: 0 0 0 3px rgba(29, 123, 86, 0.1);
+          border-color: var(--primary-orange);
+          box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
         }
         .tr-field-row {
           display: flex;
@@ -2903,7 +2939,7 @@ const TrainerRegistration = () => {
           padding: 0;
           display: flex;
         }
-        .tr-pw-toggle:hover { color: var(--primary-green); }
+        .tr-pw-toggle:hover { color: var(--primary-orange); }
 
         /* OTP Input */
         .tr-otp-input {
@@ -2960,7 +2996,7 @@ const TrainerRegistration = () => {
           background: none;
           border: none;
           cursor: pointer;
-          color: var(--primary-green);
+          color: var(--primary-orange);
           font-weight: 600;
           font-size: 13px;
           display: flex;
@@ -2974,7 +3010,7 @@ const TrainerRegistration = () => {
         .tr-btn-primary {
           width: 100%;
           padding: 13px 20px;
-          background: var(--primary-green);
+          background: var(--primary-orange);
           color: white;
           border: none;
           border-radius: 12px;
@@ -2988,12 +3024,12 @@ const TrainerRegistration = () => {
           transition: all 0.2s;
           font-family: var(--font-inter, Inter), sans-serif;
           margin-top: 8px;
-          box-shadow: 0 4px 12px rgba(29, 123, 86, 0.15);
+          box-shadow: 0 4px 12px rgba(249, 115, 22, 0.15);
         }
         .tr-btn-primary:hover:not(:disabled) {
           transform: translateY(-1px);
-          background: #166347;
-          box-shadow: 0 6px 18px rgba(29, 123, 86, 0.25);
+          background: #EA580C;
+          box-shadow: 0 6px 18px rgba(249, 115, 22, 0.25);
         }
         .tr-btn-primary:disabled {
           opacity: 0.5;
@@ -3041,7 +3077,7 @@ const TrainerRegistration = () => {
           cursor: pointer;
           transition: all 0.2s;
         }
-        .tr-btn-outline:hover { border-color: var(--primary-green); color: var(--primary-green); }
+        .tr-btn-outline:hover { border-color: var(--primary-orange); color: var(--primary-orange); }
 
         /* === UPLOAD STEP === */
         .tr-upload-progress-bar-wrap {
@@ -3061,7 +3097,7 @@ const TrainerRegistration = () => {
         }
         .tr-upload-progress-bar {
           height: 100%;
-          background: var(--primary-green);
+          background: var(--primary-orange);
           border-radius: 8px;
           transition: width 0.4s ease;
         }
@@ -3189,14 +3225,14 @@ const TrainerRegistration = () => {
           max-width: 160px;
           text-overflow: ellipsis;
         }
-        .tr-file-label:hover { border-color: var(--primary-green); color: var(--primary-green); }
+        .tr-file-label:hover { border-color: var(--primary-orange); color: var(--primary-orange); }
         .tr-file-hidden { display: none; }
         .tr-doc-upload-btn {
           display: flex;
           align-items: center;
           gap: 4px;
           padding: 6px 12px;
-          background: var(--primary-green);
+          background: var(--primary-orange);
           color: white;
           border: none;
           border-radius: 8px;
@@ -3213,7 +3249,7 @@ const TrainerRegistration = () => {
           display: flex;
           align-items: center;
           gap: 6px;
-          color: var(--primary-green);
+          color: var(--primary-orange);
           font-weight: 600;
         }
         .tr-doc-hint-inline {
@@ -3233,7 +3269,7 @@ const TrainerRegistration = () => {
         }
         @keyframes trFadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-        .tr-camera-coNDAiner {
+        .tr-camera-container {
           display: flex;
           flex-direction: column;
           align-items: center;
@@ -3296,10 +3332,10 @@ const TrainerRegistration = () => {
           border: none;
         }
         .tr-camera-btn.capture {
-          background: var(--primary-green);
+          background: var(--primary-orange);
           color: white;
         }
-        .tr-camera-btn.capture:hover { background: #166347; }
+        .tr-camera-btn.capture:hover { background: #EA580C; }
         .tr-camera-btn.retake {
           background: #f1f5f9;
           color: #475569;
@@ -3561,5 +3597,3 @@ const TrainerRegistration = () => {
 };
 
 export default TrainerRegistration;
-
-

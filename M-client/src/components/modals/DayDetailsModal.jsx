@@ -154,7 +154,7 @@ const DayDetailsModal = ({ open, onClose, day, college, trainers = [], onVerify,
             doc.setTextColor(63, 81, 181); // Indigo color
             doc.text('Day Details Report', pageWidth / 2, 20, { align: 'center' });
 
-            // HorizoNDAl Line
+            // Horizontal Line
             doc.setDrawColor(200, 200, 200);
             doc.line(14, 25, pageWidth - 14, 25);
 

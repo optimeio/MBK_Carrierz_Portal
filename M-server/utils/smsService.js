@@ -6,6 +6,7 @@ const authToken = process.env.PLIVO_AUTH_TOKEN;
 const sourceNumber = process.env.PLIVO_SOURCE_NUMBER; // Global source number
 const senderId = process.env.PLIVO_SENDER_ID; // India DLT Header (e.g., ANTGRV)
 const dltEntityId = process.env.DLT_ENTITY_ID;
+const smsDisabled = String(process.env.DISABLE_SMS || "").trim() === "1";
 
 // Template IDs (These should ideally be in a DB or config)
 const DLT_TEMPLATES = {
@@ -16,10 +17,12 @@ const DLT_TEMPLATES = {
 let client;
 
 try {
-  if (authId && authToken) {
+  if (smsDisabled) {
+    console.log("SMS mock mode enabled. Plivo client will not be initialized.");
+  } else if (authId && authToken) {
     client = new plivo.Client(authId, authToken);
   } else {
-    console.warn("Plivo credentials missing. SMS service will be disabled.");
+    console.log("Plivo credentials missing. SMS mock mode enabled.");
   }
 } catch (error) {
   console.error("Error initializing Plivo client:", error);

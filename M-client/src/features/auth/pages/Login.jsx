@@ -8,8 +8,6 @@ import { useRouter } from 'next/navigation';
 
 import { User, Lock } from "lucide-react";
 import MSG91OTP from "@/features/auth/components/MSG91OTP";
-import { API_BASE_URL } from "@/services/api";
-import CaptchaBox from "@/components/common/CaptchaBox";
 import CTAButton from "@/components/common/CTAButton";
 import OptimizedImage from "@/components/common/OptimizedImage";
 import {
@@ -25,7 +23,6 @@ import { warmPortalDataBundle } from "@/utils/portalDataPrefetch";
 const Login = ({ specificRole, inModal = false, onSuccess }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [captcha, setCaptcha] = useState({ value: "", token: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [queryLoginType, setQueryLoginType] = useState("");
@@ -140,7 +137,7 @@ const Login = ({ specificRole, inModal = false, onSuccess }) => {
 
   // --- THEME STYLES (Kept from original) ---
   const styles = {
-    coNDAiner: {
+    container: {
       minHeight: "100vh",
       display: "flex",
       alignItems: "center",
@@ -155,12 +152,12 @@ const Login = ({ specificRole, inModal = false, onSuccess }) => {
     glassCard: {
       background: "rgba(255, 255, 255, 0.05)",
       backdropFilter: "blur(10px)",
-      border: "2px solid rgba(0, 255, 255, 0.3)",
+      border: "2px solid rgba(249, 115, 22, 0.3)",
       borderRadius: "20px",
       padding: "40px",
       width: "100%",
       maxWidth: "450px",
-      boxShadow: "0 0 15px rgba(0, 255, 255, 0.1)",
+      boxShadow: "0 0 15px rgba(249, 115, 22, 0.1)",
       color: "#ffffff",
     },
     title: {
@@ -170,10 +167,10 @@ const Login = ({ specificRole, inModal = false, onSuccess }) => {
       textAlign: "center",
       textTransform: "uppercase",
       letterSpacing: "1px",
-      textShadow: "0 0 10px rgba(0, 255, 255, 0.5)",
+      textShadow: "0 0 10px rgba(249, 115, 22, 0.5)",
       lineHeight: "1.2",
     },
-    inputCoNDAiner: {
+    inputContainer: {
       marginBottom: "1.5rem",
       position: "relative",
     },
@@ -207,7 +204,7 @@ const Login = ({ specificRole, inModal = false, onSuccess }) => {
       width: "100%",
       padding: "0.75rem",
       backgroundColor: "transparent",
-      border: "2px solid #00ffff",
+      border: "2px solid #f97316",
       color: "#ffffff",
       fontWeight: "bold",
       textTransform: "uppercase",
@@ -215,10 +212,10 @@ const Login = ({ specificRole, inModal = false, onSuccess }) => {
       cursor: "pointer",
       transition: "all 0.3s ease",
       marginTop: "1rem",
-      boxShadow: "0 0 10px rgba(0, 255, 255, 0.2)",
+      boxShadow: "0 0 10px rgba(249, 115, 22, 0.2)",
     },
     link: {
-      color: "#00ffff",
+      color: "#f97316",
       textDecoration: "none",
       fontSize: "0.875rem",
       transition: "color 0.3s ease",
@@ -227,7 +224,7 @@ const Login = ({ specificRole, inModal = false, onSuccess }) => {
   };
 
   if (inModal) {
-    styles.coNDAiner = {
+    styles.container = {
       minHeight: "auto",
       display: "block",
       padding: 0,
@@ -274,16 +271,16 @@ const Login = ({ specificRole, inModal = false, onSuccess }) => {
   }
 
   const handleInputFocus = (e) =>
-    (e.target.style.borderBottom = "1px solid #00ffff");
+    (e.target.style.borderBottom = "1px solid #f97316");
   const handleInputBlur = (e) =>
     (e.target.style.borderBottom = "1px solid rgba(255, 255, 255, 0.5)");
   const handleButtonEnter = (e) => {
-    e.currentTarget.style.backgroundColor = "rgba(0, 255, 255, 0.1)";
-    e.currentTarget.style.boxShadow = "0 0 20px rgba(0, 255, 255, 0.4)";
+    e.currentTarget.style.backgroundColor = "rgba(249, 115, 22, 0.1)";
+    e.currentTarget.style.boxShadow = "0 0 20px rgba(249, 115, 22, 0.4)";
   };
   const handleButtonLeave = (e) => {
     e.currentTarget.style.backgroundColor = "transparent";
-    e.currentTarget.style.boxShadow = "0 0 10px rgba(0, 255, 255, 0.2)";
+    e.currentTarget.style.boxShadow = "0 0 10px rgba(249, 115, 22, 0.2)";
   };
 
   const handleSubmit = async (e) => {
@@ -292,19 +289,11 @@ const Login = ({ specificRole, inModal = false, onSuccess }) => {
       setError("");
       setLoading(true);
 
-      // Auto-append domain if missing
-      let loginEmail = email;
-      if (!loginEmail.includes("@") && !loginEmail.includes("+")) {
-        // Don't append if it looks like phone
-        loginEmail = `${loginEmail}@mbkcarrierz.com`;
-      }
+      const loginEmail = email.trim().toLowerCase();
 
-      const userData = await login(
-        loginEmail,
-        password,
-        captcha.value,
-        captcha.token,
-      );
+      const userData = await login(loginEmail, password, {
+        expectedRole: loginType,
+      });
 
       // Redirect based on role
       await navigateAfterLogin(
@@ -339,7 +328,7 @@ const Login = ({ specificRole, inModal = false, onSuccess }) => {
   };
 
   return (
-    <div style={styles.coNDAiner}>
+    <div style={styles.container}>
       <div style={styles.glassCard}>
         <div className="flex flex-col items-center mb-6">
           <OptimizedImage
@@ -425,7 +414,7 @@ const Login = ({ specificRole, inModal = false, onSuccess }) => {
               tabIndex={-1}
               aria-hidden="true"
             />
-            <div style={styles.inputCoNDAiner}>
+            <div style={styles.inputContainer}>
               <label style={styles.label}>Email or Username :</label>
               <div style={{ position: "relative" }}>
                 <User style={{ ...styles.icon, top: "0.2rem" }} />
@@ -447,7 +436,7 @@ const Login = ({ specificRole, inModal = false, onSuccess }) => {
               </div>
             </div>
 
-            <div style={styles.inputCoNDAiner}>
+            <div style={styles.inputContainer}>
               <label style={styles.label}>Password :</label>
               <div style={{ position: "relative" }}>
                 <Lock style={{ ...styles.icon, top: "0.2rem" }} />
@@ -466,9 +455,7 @@ const Login = ({ specificRole, inModal = false, onSuccess }) => {
               </div>
             </div>
 
-            <CaptchaBox
-              onChange={({ value, token }) => setCaptcha({ value, token })}
-            />
+
 
             <div className="flex items-center justify-between mt-8 w-full">
               <CTAButton

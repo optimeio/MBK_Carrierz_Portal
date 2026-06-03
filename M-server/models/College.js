@@ -76,7 +76,7 @@ const collegeSchema = new mongoose.Schema({
         type: String,
         default: null,
     },
-    coNDActInfo: {
+    contactInfo: {
         type: String,
         default: null,
     },
@@ -102,7 +102,7 @@ const collegeSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Trainer',
     }],
-    studeNDAttendanceExcelUrl: {
+    studentAttendanceExcelUrl: {
         type: String,
         default: null,
     },

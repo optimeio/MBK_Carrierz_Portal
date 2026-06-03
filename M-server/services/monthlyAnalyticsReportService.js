@@ -116,7 +116,7 @@ const sendMonthlyAnalyticsReports = async (dateRef = dayjs()) => {
       }
 
       if (!recipientEmail) {
-        console.log(`[MONTHLY-REPORT] Skipped ${company.name}: no coNDAct email`);
+        console.log(`[MONTHLY-REPORT] Skipped ${company.name}: no contact email`);
         continue;
       }
 

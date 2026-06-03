@@ -186,13 +186,13 @@ export default function Orb({
     const ctnDom = useRef(null);
 
     useEffect(() => {
-        const coNDAiner = ctnDom.current;
-        if (!coNDAiner) return undefined;
+        const container = ctnDom.current;
+        if (!container) return undefined;
 
         const renderer = new Renderer({ alpha: true, premultipliedAlpha: false });
         const { gl } = renderer;
         gl.clearColor(0, 0, 0, 0);
-        coNDAiner.appendChild(gl.canvas);
+        container.appendChild(gl.canvas);
 
         const geometry = new Triangle(gl);
         const program = new Program(gl, {
@@ -215,8 +215,8 @@ export default function Orb({
 
         const resize = () => {
             const dpr = window.devicePixelRatio || 1;
-            const width = coNDAiner.clientWidth;
-            const height = coNDAiner.clientHeight;
+            const width = container.clientWidth;
+            const height = container.clientHeight;
             if (!width || !height) return;
 
             renderer.setSize(width * dpr, height * dpr);
@@ -238,7 +238,7 @@ export default function Orb({
         const rotationSpeed = 0.3;
 
         const handleMouseMove = (e) => {
-            const rect = coNDAiner.getBoundingClientRect();
+            const rect = container.getBoundingClientRect();
             const x = e.clientX - rect.left;
             const y = e.clientY - rect.top;
             const width = rect.width;
@@ -256,8 +256,8 @@ export default function Orb({
             targetHover = 0;
         };
 
-        coNDAiner.addEventListener('mousemove', handleMouseMove);
-        coNDAiner.addEventListener('mouseleave', handleMouseLeave);
+        container.addEventListener('mousemove', handleMouseMove);
+        container.addEventListener('mouseleave', handleMouseLeave);
 
         let rafId = 0;
         const update = (t) => {
@@ -290,16 +290,16 @@ export default function Orb({
         return () => {
             cancelAnimationFrame(rafId);
             window.removeEventListener('resize', resize);
-            coNDAiner.removeEventListener('mousemove', handleMouseMove);
-            coNDAiner.removeEventListener('mouseleave', handleMouseLeave);
-            if (gl.canvas.parentNode === coNDAiner) {
-                coNDAiner.removeChild(gl.canvas);
+            container.removeEventListener('mousemove', handleMouseMove);
+            container.removeEventListener('mouseleave', handleMouseLeave);
+            if (gl.canvas.parentNode === container) {
+                container.removeChild(gl.canvas);
             }
             gl.getExtension('WEBGL_lose_context')?.loseContext();
         };
     }, [hue, hoverIntensity, rotateOnHover, forceHoverState, backgroundColor]);
 
-    return <div ref={ctnDom} className="orb-coNDAiner" />;
+    return <div ref={ctnDom} className="orb-container" />;
 }
 
 function hslToRgb(h, s, l) {

@@ -1,23 +1,44 @@
 import mongoose from "mongoose";
 import net from 'net';
 
-const atlasUri = process.env.MONGO_URI?.trim();
-const localUri = process.env.MONGO_URI_LOCAL?.trim();
-const useLocalFirst = process.env.NODE_ENV !== "production" && Boolean(localUri);
-const mongoUri = useLocalFirst ? localUri : atlasUri || localUri;
-console.log("🔧 MongoDB configuration:", {
-  atlasUri: Boolean(atlasUri),
-  localUri: Boolean(localUri),
-  nodeEnv: process.env.NODE_ENV || "development",
-  selected: mongoUri === localUri ? "local" : mongoUri === atlasUri ? "atlas" : "none",
-});
-
-if (!mongoUri) {
-  console.error("❌ No MongoDB URI found – check .env");
-  process.exit(1);
-}
+const redactMongoUri = (uri = "") => {
+  try {
+    const normalized = uri.replace(/\s+/g, "");
+    const parsed = new URL(normalized);
+    if (parsed.username) parsed.username = "***";
+    if (parsed.password) parsed.password = "***";
+    return parsed.toString();
+  } catch {
+    return uri.replace(/(?<=\/\/)([^@]+)@/, "***@");
+  }
+};
 
 const connectToDatabase = async () => {
+  const atlasUri = process.env.MONGO_URI?.trim();
+  const localUri = process.env.MONGO_URI_LOCAL?.trim();
+  const useLocalFirst = process.env.NODE_ENV !== "production" && Boolean(localUri);
+  const mongoUri = useLocalFirst ? localUri : atlasUri || localUri;
+  const selectedMongoUri = mongoUri || null;
+  const selectedMongoSource = mongoUri === localUri ? "local" : mongoUri === atlasUri ? "atlas" : "none";
+
+  console.log("🔧 MongoDB configuration:", {
+    atlasUri: Boolean(atlasUri),
+    localUri: Boolean(localUri),
+    nodeEnv: process.env.NODE_ENV || "development",
+    selected: selectedMongoSource,
+    selectedUri: selectedMongoUri ? redactMongoUri(selectedMongoUri) : null,
+  });
+
+  if (!mongoUri) {
+    console.error("❌ No MongoDB URI found – check .env");
+    const allowOffline = (process.env.ALLOW_OFFLINE === '1') || (process.env.NODE_ENV !== 'production');
+    if (allowOffline) {
+      console.warn('⚠️ Continuing without MongoDB (offline mode enabled)');
+      return { mongoose: null, selectedMongoUri: null };
+    }
+    process.exit(1);
+  }
+
   console.log("🔌 Attempting MongoDB connection …");
 
   // Connection pool tuned for 70K users across 2 replicas (100 × 2 = 200 total connections)
@@ -62,14 +83,14 @@ const connectToDatabase = async () => {
       if (!reachable) {
         console.warn(`⚠️ MongoDB at ${host}:${port} appears unreachable; skipping mongoose connect (offline).`);
         const allowOffline = (process.env.ALLOW_OFFLINE === '1') || (process.env.NODE_ENV !== 'production');
-        if (allowOffline) return null;
+        if (allowOffline) return { mongoose: null, selectedMongoUri: mongoUri };
         // proceed to try mongoose.connect anyway (will likely fail)
       }
     }
 
     await mongoose.connect(mongoUri, connectOptions);
     console.log("✅ MongoDB connected successfully");
-    return mongoose;
+    return { mongoose, selectedMongoUri: mongoUri };
   } catch (err) {
     // Log a concise, helpful message for common connection failures
     const msg = err && err.message ? err.message : String(err);
@@ -81,14 +102,14 @@ const connectToDatabase = async () => {
       try {
         await mongoose.connect(localUri, connectOptions);
         console.log("✅ Local MongoDB connected");
-        return mongoose;
+        return { mongoose, selectedMongoUri: localUri };
       } catch (fallbackErr) {
         const fmsg = fallbackErr && fallbackErr.message ? fallbackErr.message : String(fallbackErr);
         console.warn(`❌ Local fallback also failed: ${fmsg}`);
         const allowOffline = (process.env.ALLOW_OFFLINE === '1') || (process.env.NODE_ENV !== 'production');
         if (allowOffline) {
           console.warn('⚠️ Continuing without MongoDB (offline mode enabled)');
-          return null;
+          return { mongoose: null, selectedMongoUri: localUri };
         }
         throw fallbackErr;
       }
@@ -98,7 +119,7 @@ const connectToDatabase = async () => {
     const allowOffline = (process.env.ALLOW_OFFLINE === '1') || (process.env.NODE_ENV !== 'production');
     if (allowOffline) {
       console.warn('⚠️ Continuing without MongoDB (offline mode enabled)');
-      return null;
+      return { mongoose: null, selectedMongoUri: mongoUri };
     }
 
     throw err;

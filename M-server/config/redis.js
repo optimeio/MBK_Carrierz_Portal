@@ -1,7 +1,10 @@
 const Redis = require("ioredis");
 
-const redisUrl = process.env.REDIS_URL || "redis://localhost:6379";
-const shouldDisableRedis = String(process.env.DISABLE_REDIS || "").trim() === "1";
+const rawRedisUrl = String(process.env.REDIS_URL || "").trim();
+const redisUrl = rawRedisUrl || "redis://localhost:6379";
+const shouldDisableRedis =
+  String(process.env.DISABLE_REDIS || "").trim() === "1" ||
+  (!rawRedisUrl && process.env.NODE_ENV !== "production");
 const TRANSIENT_ERROR_CODES = new Set([
   "ECONNRESET",
   "ENOTFOUND",

@@ -75,7 +75,7 @@ export const verifySubmission = (id, verificationData) => {
 
 /**
  * Upload attendance with image and signature (LEGACY - for trainers)
- * @param {FormData} formData - Form data coNDAining image, signature, and attendance details
+ * @param {FormData} formData - Form data containing image, signature, and attendance details
  */
 export const uploadAttendance = (formData) => {
     return api.post('/attendance/upload', formData, {

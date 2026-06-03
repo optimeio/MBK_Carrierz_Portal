@@ -91,7 +91,7 @@ router.get('/super-admin', authenticate, authorize('SuperAdmin'), async (req, re
             presentCount,
             absentCount,
             pendingApprovals,
-            receNDAttendance,
+            recentAttendance,
         ] = await Promise.all([
             Company.countDocuments(),
             countDistinctColleges(),
@@ -127,7 +127,7 @@ router.get('/super-admin', authenticate, authorize('SuperAdmin'), async (req, re
 
         const salaryDue = 0;
 
-        const receNDActivity = receNDAttendance.map(att => {
+        const recentActivity = recentAttendance.map(att => {
             const trainerName = att.trainerId?.userId?.name || 'Unknown Trainer';
             const collegeName = att.collegeId?.name || 'Unknown College';
             const action = att.checkOutTime 
@@ -145,8 +145,8 @@ router.get('/super-admin', authenticate, authorize('SuperAdmin'), async (req, re
         });
 
         // If no activities, show default message
-        if (receNDActivity.length === 0) {
-            receNDActivity.push({
+        if (recentActivity.length === 0) {
+            recentActivity.push({
                 id: 1,
                 user: 'System',
                 action: 'No recent trainer activity',
@@ -166,7 +166,7 @@ router.get('/super-admin', authenticate, authorize('SuperAdmin'), async (req, re
                     { title: 'Pending Approvals', value: pendingApprovals, change: '0', changeType: 'neutral' },
                     { title: 'Salary Due Summary', value: `₹${salaryDue}`, change: '+0%', changeType: 'neutral' },
                 ],
-                receNDActivity
+                recentActivity
             }
         });
     } catch (error) {
@@ -196,7 +196,7 @@ router.get('/spoc', authenticate, authorize('SPOCAdmin', 'CollegeAdmin'), async 
                         { name: 'Pending Verifications', stat: '0', iconType: 'pending' },
                         { name: 'Attendance Summary', stat: '0/0', iconType: 'attendance' }
                     ],
-                    receNDActivity: []
+                    recentActivity: []
                 }
             });
         }
@@ -249,7 +249,7 @@ router.get('/spoc', authenticate, authorize('SPOCAdmin', 'CollegeAdmin'), async 
                     { name: 'Pending Verifications', stat: pendingVerifications.toString(), iconType: 'pending' },
                     { name: 'Attendance Summary', stat: `${presentToday}/${absentToday}`, iconType: 'attendance' }
                 ],
-                receNDActivity: [
+                recentActivity: [
                     { id: 1, type: 'status', content: `Dashboard loaded for ${company.name}`, date: 'Just now' }
                 ]
             }

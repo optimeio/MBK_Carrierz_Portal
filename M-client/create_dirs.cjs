@@ -16,7 +16,7 @@ const directories = [
   'portals/admin',
   'portals/trainer',
   'portals/spoc',
-  'portals/accouNDAnt',
+  'portals/accountnt',
   'portals/company'
 ];
 

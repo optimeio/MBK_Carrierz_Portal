@@ -108,7 +108,7 @@ export const getTrainerProfile = (query = "") =>
 
 /**
  * Upload a document for a trainer
- * @param {FormData} formData - CoNDAins file, trainerId, documentType
+ * @param {FormData} formData - Contains file, trainerId, documentType
  */
 export const uploadDocument = (formData) =>
   api.post("/trainer-documents/upload", formData, { skipAuth: true });

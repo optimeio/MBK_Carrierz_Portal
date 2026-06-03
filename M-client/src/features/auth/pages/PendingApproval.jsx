@@ -33,7 +33,7 @@ const PendingApproval = () => {
                     <p className="mt-2 text-center text-sm text-gray-600">
                         Your account is currently awaiting Super Admin approval.
                         <br />
-                        Please wait for confirmation or coNDAct support.
+                        Please wait for confirmation or contact support.
                     </p>
                 </div>
                 <div>

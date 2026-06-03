@@ -7297,7 +7297,7 @@ const tests = [
             getTrainerByIdWithUserLoader: async () => ({
               _id: "TRN-REVIEW-1",
               agreementAccepted: false,
-              agreemeNDAccepted: false,
+              agreementAccepted: false,
               signature: null,
               passwordHash: null,
               userId: { _id: "USER-REVIEW-1", role: "Trainer" },

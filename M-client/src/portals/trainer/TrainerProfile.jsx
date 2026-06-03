@@ -156,7 +156,7 @@ const DocumentCard = memo(function DocumentCard({
 
         {/* Main Content (Centered) */}
         <div className="flex-1 flex flex-col items-center justify-center px-6 pb-6 text-center">
-          {/* Icon CoNDAiner */}
+          {/* Icon Container */}
           <div
             className={`w-20 h-20 rounded-full flex items-center justify-center mb-4 transition-all duration-500 ${
               isApproved || isUploaded
@@ -593,7 +593,7 @@ const TrainerProfile = () => {
                 title={<span className="font-bold">Profile Locked</span>}
                 description={
                   workflowStatus === "approved"
-                    ? "Your profile information has been verified and is now locked. Please coNDAct support if you need to update these details."
+                    ? "Your profile information has been verified and is now locked. Please contact support if you need to update these details."
                     : "Your profile is currently under review, so profile changes are temporarily locked."
                 }
                 type="info"
@@ -1011,7 +1011,7 @@ const TrainerProfile = () => {
               rules={[
                 { required: true, message: "Please input your full name!" },
               ]}
-              tooltip="CoNDAct support to change name if locked"
+              tooltip="Contact support to change name if locked"
             >
               <Input disabled={profile?.profileCompletedOnce} size="large" />
             </Form.Item>

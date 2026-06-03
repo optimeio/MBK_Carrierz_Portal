@@ -4,7 +4,7 @@ const getDashboardRouteForRole = (role) => {
   if (role === "SuperAdmin") return "/dashboard";
   if (role === "SPOCAdmin" || role === "CollegeAdmin") return "/spoc/dashboard";
   if (role === "Trainer") return "/trainer/dashboard";
-  if (role === "AccouNDAnt") return "/accouNDAnt/dashboard";
+  if (role === "Accountnt") return "/accountnt/dashboard";
   return "/dashboard";
 };
 

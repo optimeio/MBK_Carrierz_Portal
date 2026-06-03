@@ -156,8 +156,8 @@ const ComplaintDetails = () => {
                     </>
                 )}
                 
-                {/* Admin Actions - Hide for AccouNDAnt (Read Only) or Trainer (Own View - separate page usually but good safety) */}
-                {currentUser?.role !== 'AccouNDAnt' && currentUser?.role !== 'Trainer' && (
+                {/* Admin Actions - Hide for Accountnt (Read Only) or Trainer (Own View - separate page usually but good safety) */}
+                {currentUser?.role !== 'Accountnt' && currentUser?.role !== 'Trainer' && (
                 <div className="mt-8 bg-white p-6 rounded-lg shadow-sm border border-gray-100">
                     <h3 className="text-lg font-semibold mb-4 text-gray-800">Admin Actions</h3>
                     

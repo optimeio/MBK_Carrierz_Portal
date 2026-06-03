@@ -13,7 +13,29 @@ import { API_BASE_URL } from "@/services/api";
 let sharedInitialCaptchaPromise = null;
 
 const fetchCaptchaData = async () => {
-  const response = await fetch(`${API_BASE_URL}/captcha?${Date.now()}`, {
+  let url = "/api/captcha";
+  if (typeof window !== "undefined" && typeof API_BASE_URL !== "undefined") {
+    const isAbsolute = /^https?:\/\//i.test(API_BASE_URL);
+    if (isAbsolute) {
+      const currentHost = window.location.hostname;
+      try {
+        const apiHost = new URL(API_BASE_URL).hostname;
+        // If accessed via local network IP (mobile) but API is configured with 'localhost',
+        // force a relative path to let Next.js proxy route it to the host machine.
+        if (currentHost !== "localhost" && currentHost !== "127.0.0.1" && (apiHost === "localhost" || apiHost === "127.0.0.1")) {
+          url = "/api/captcha";
+        } else {
+          url = `${API_BASE_URL}/captcha`;
+        }
+      } catch {
+        url = `${API_BASE_URL}/captcha`;
+      }
+    } else {
+      url = `${API_BASE_URL}/captcha`;
+    }
+  }
+
+  const response = await fetch(`${url}?${Date.now()}`, {
     method: "GET",
     credentials: "include",
   });
@@ -29,7 +51,10 @@ const fetchCaptchaData = async () => {
 
 const getSharedInitialCaptcha = () => {
   if (!sharedInitialCaptchaPromise) {
-    sharedInitialCaptchaPromise = fetchCaptchaData().finally(() => {
+    sharedInitialCaptchaPromise = fetchCaptchaData().catch((err) => {
+      console.error("Shared initial captcha fetch failed:", err);
+      throw err;
+    }).finally(() => {
       sharedInitialCaptchaPromise = null;
     });
   }

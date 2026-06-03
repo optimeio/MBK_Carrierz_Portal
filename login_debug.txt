@@ -286,3 +286,14 @@
 [2025-12-09T05:48:52.308Z] User Found: ID=693286d1c5391aa15163fc8c, Role=SuperAdmin, EmailVerified=true, HasPass=true
 [2025-12-09T05:52:44.114Z] Login Attempt: Email=super.admin@test.com, PasswordProvided=true
 [2025-12-09T05:52:44.117Z] User Found: ID=6937b9091987270e2e078626, Role=SuperAdmin, EmailVerified=true, HasPass=true
+[2026-06-02T13:00:58.772Z] Login Attempt: Email=mohammedsukhel@gmail.com, PasswordProvided=true
+[2026-06-02T13:00:58.807Z] User Found: ID=6a1ed2c25f89f0e0c6b3a7cf, Role=Trainer, EmailVerified=false, HasPass=true
+[2026-06-02T13:00:58.813Z] Comparing password...
+[2026-06-02T13:00:59.105Z] Password Match: false
+[2026-06-03T11:28:53.693Z] Login Attempt: Email=test1780485222231@example.com, PasswordProvided=true
+[2026-06-03T11:28:53.693Z] User Found: ID=6a200c6679d8a6af1abd4141, Role=Student, EmailVerified=true, HasPass=true
+[2026-06-03T11:28:53.694Z] Comparing password...
+[2026-06-03T11:28:53.761Z] Password Match: true
+[2026-06-03T11:28:53.762Z] Access Token Generated
+[2026-06-03T11:28:53.763Z] Attempting to save RefreshToken
+[2026-06-03T11:28:53.815Z] Refresh Token Saved. Sending response.

@@ -44,11 +44,11 @@ export default function MobileBottomNav() {
       { name: "Check-In", href: "/spoc/attendance", icon: Clock },
       { name: "More", href: "/spoc/trainers", icon: MoreHorizontal },
     ],
-    AccouNDAnt: [
-      { name: "Home", href: "/accouNDAnt/dashboard", icon: Home },
-      { name: "Salary", href: "/accouNDAnt/salary", icon: CreditCard },
-      { name: "Payments", href: "/accouNDAnt/payments", icon: Clock },
-      { name: "More", href: "/accouNDAnt/documents", icon: MoreHorizontal },
+    Accountnt: [
+      { name: "Home", href: "/accountnt/dashboard", icon: Home },
+      { name: "Salary", href: "/accountnt/salary", icon: CreditCard },
+      { name: "Payments", href: "/accountnt/payments", icon: Clock },
+      { name: "More", href: "/accountnt/documents", icon: MoreHorizontal },
     ],
     Trainer: [
       { name: "Home", href: "/trainer/dashboard", icon: Home },

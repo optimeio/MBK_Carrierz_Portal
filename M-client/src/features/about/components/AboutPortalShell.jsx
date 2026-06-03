@@ -21,6 +21,7 @@ export default function AboutPortalShell({ children }) {
 
         <nav className={styles.portalNav} aria-label="About page navigation">
           <Link href="/">Home</Link>
+          <Link href="/about#courses">Courses</Link>
           <Link href="/about" aria-current="page">About</Link>
           <Link href="/?login=true">Portal Login</Link>
         </nav>

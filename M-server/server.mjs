@@ -17,6 +17,7 @@ import healthCheck from "./middleware/healthCheck.js";
 import routes from "./routes/index.mjs";
 import { createRequire } from "module";
 import { connectToDatabase } from './config/database.mjs';
+import socketManager from './services/socketManager.mjs';
 
 // CommonJS require bridge (for CJS-only packages)
 const require = createRequire(import.meta.url);
@@ -132,16 +133,22 @@ const corsOriginHandler = (origin, callback) => {
 };
 
 const app = express();
-const server = http.createServer(app);
+let server = null;
+let io = null;
+
+const sanitizeRequestInput = (req, res, next) => {
+  for (const key of ['body', 'params', 'headers', 'query']) {
+    if (req[key]) {
+      mongoSanitize.sanitize(req[key]);
+    }
+  }
+  next();
+};
 
 // Initialize Socket.io
-const io = new Server(server, {
-  cors: {
-    origin: corsOriginHandler,
-    methods: ["GET", "POST"],
-    credentials: true,
-  },
-});
+// Socket.io will be initialized after the HTTP server is created in startServer().
+// The `io` variable declared above will be assigned inside startServer():
+//   io = new Server(server, { ... })
 
 app.use(cors({
   origin: corsOriginHandler,
@@ -155,11 +162,11 @@ app.use(compression({
   }
 }));
 app.use(helmet());
-app.use(mongoSanitize());
 app.use(rateLimiter);
 app.use(requestLogger);
 app.use(express.json({ limit: '10mb' }));   // Uploads use Multer streams; 10MB is enough for JSON
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(sanitizeRequestInput);
 app.use(cookieParser());
 app.set("trust proxy", 1);
 
@@ -183,7 +190,8 @@ app.use(session({
   cookie: {
     secure: isProduction,
     httpOnly: true,
-    sameSite: "lax",
+    sameSite: isProduction ? "none" : "lax",
+    path: "/",
     maxAge: 24 * 60 * 60 * 1000, // 24 hours
   },
 }));
@@ -244,12 +252,19 @@ process.on('unhandledRejection', (err) => {
 // Graceful shutdown handling
 const shutdown = async (signal) => {
   console.log(`🛑 ${signal}: Graceful shutdown initiated...`);
-  server.close(async () => {
-    console.log('HTTP server closed.');
+  if (server) {
+    server.close(async () => {
+      console.log('HTTP server closed.');
+      await mongoose.connection.close();
+      console.log('MongoDB connection closed.');
+      process.exit(0);
+    });
+  } else {
+    console.log('HTTP server was not running.');
     await mongoose.connection.close();
     console.log('MongoDB connection closed.');
     process.exit(0);
-  });
+  }
   setTimeout(() => {
     console.error('Forcing exit after 10s timeout...');
     process.exit(1);
@@ -258,21 +273,74 @@ const shutdown = async (signal) => {
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5003;
+const HOST = process.env.HOST || "localhost";
+const PROTOCOL = process.env.NODE_ENV === "production" ? "https" : "http";
+const SERVER_URL = `${PROTOCOL}://${HOST}:${PORT}`;
+const FRONTEND_HOST = process.env.FRONTEND_HOST || "localhost";
+const FRONTEND_PORT = process.env.FRONTEND_PORT || 3000;
+const FRONTEND_PROTOCOL = process.env.FRONTEND_PROTOCOL || "http";
+const FRONTEND_URL = `${FRONTEND_PROTOCOL}://${FRONTEND_HOST}:${FRONTEND_PORT}`;
 
-const startServer = async () => {
+const redactUri = (uri = "") => {
   try {
-    await connectToDatabase();
-    server.listen(PORT, () => {
-      console.log(`🚀 Server running on ${PORT}`);
+    const parsed = new URL(uri);
+    if (parsed.username) parsed.username = "***";
+    if (parsed.password) parsed.password = "***";
+    return parsed.toString();
+  } catch {
+    return uri.replace(/(?<=\/\/)([^@]+)@/, "***@");
+  }
+};
+
+const printStartupBanner = (backendUrl, mongoUri) => {
+  console.log("====================================================");
+  console.log(`🚀 Backend: ${backendUrl}`);
+  console.log(`🌐 Frontend: ${FRONTEND_URL}`);
+  if (mongoUri) {
+    console.log(`🗄️ MongoDB: ${redactUri(mongoUri)}`);
+  } else {
+    console.log("🗄️ MongoDB: not configured or running in offline mode");
+  }
+  console.log("====================================================");
+};
+
+const startServer = async (port = Number(process.env.PORT) || 5003) => {
+  try {
+    const dbContext = await connectToDatabase();
+
+    server = http.createServer(app);
+    io = new Server(server, {
+      cors: {
+        origin: corsOriginHandler,
+        methods: ["GET", "POST"],
+        credentials: true,
+      },
+    });
+
+    server.on("error", (err) => {
+      if (err.code === "EADDRINUSE") {
+        console.log(`⚠️ Port ${port} is busy. Trying ${port + 1}...`);
+        startServer(port + 1);
+        return;
+      }
+      console.error(err);
+      process.exit(1);
+    });
+
+    server.listen(port, () => {
+      const backendUrl = `${PROTOCOL}://${HOST}:${port}`;
+      console.log(`🚀 Server running at ${backendUrl}`);
+      printStartupBanner(backendUrl, dbContext?.selectedMongoUri ?? null);
 
       // Keep-alive tuning — prevents Nginx 502 errors under load.
       // keepAliveTimeout must be > Nginx's keepalive_timeout (default 75s).
       server.keepAliveTimeout = 65_000;
-      server.headersTimeout  = 66_000;
+      server.headersTimeout = 66_000;
 
       // Start the Event-Driven Background Workers
       startAnalyticsWorker();
+      socketManager.init(io);
     });
   } catch (error) {
     console.error('❌ Failed to start server due to MongoDB connection issue:', error);
@@ -281,7 +349,3 @@ const startServer = async () => {
 };
 
 startServer();
-
-// Socket.io connection handler
-import socketManager from './services/socketManager.mjs';
-socketManager.init(io);

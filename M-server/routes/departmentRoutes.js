@@ -158,7 +158,7 @@ const defaultPermissionsByRole = (role) => {
     const normalizedRole = normalizeRole(role);
     if (normalizedRole === 'superadmin' || normalizedRole === 'admin') return [...FULL_PERMISSIONS];
     if (normalizedRole === 'trainer') return ['view', 'attendance'];
-    if (normalizedRole === 'accouNDAnt') return ['view', 'finance'];
+    if (normalizedRole === 'accountnt') return ['view', 'finance'];
     if (normalizedRole === 'companyadmin' || normalizedRole === 'company' || normalizedRole === 'spocadmin' || normalizedRole === 'collegeadmin') {
         return ['view', 'edit'];
     }
@@ -310,7 +310,7 @@ const canAccessCollege = (user, college) => {
         return collegeIds.includes(toId(college?._id));
     }
 
-    if (role === 'trainer' || role === 'accouNDAnt') return false;
+    if (role === 'trainer' || role === 'accountnt') return false;
 
     return false;
 };

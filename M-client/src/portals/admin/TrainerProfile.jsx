@@ -116,7 +116,7 @@ const DocPreview = ({ doc, label, handleVerifyDoc }) => (
                      <img 
                          src={getDocumentUrl(doc.filePath)} 
                          alt="Doc" 
-                         className="h-32 object-coNDAin rounded shadow-sm"
+                         className="h-32 object-contain rounded shadow-sm"
                      />
                  ) : (
                      <DocumentTextIcon className="h-16 w-16 text-gray-400" />
@@ -186,7 +186,7 @@ const TrainerProfile = () => {
                     present: 0,
                     absent: 0,
                     totalDays: 0,
-                    perceNDAge: 0
+                    percentage: 0
                 }
             });
         } catch (err) {

@@ -64,7 +64,7 @@ function LegacyNavbar() {
       <nav id="navbar">
         <div className="container nav-content">
           <Link href="/" className="logo" onClick={(event) => handleNavClick(event, 'home')}>
-            <img src="https://i.ibb.co/4wmJCKRq/training.png" alt="MBK Logo" className="logo-img" />
+            <img src="/training.png" alt="MBK Logo" className="logo-img" />
             <div className="logo-text">
               <span>MBK TECHNOLOGY</span>
               <div className="tagline">Skills to Success</div>

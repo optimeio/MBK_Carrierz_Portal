@@ -190,9 +190,9 @@ const SpocDashboard = () => {
     return buildStatsFromBundle(fallbackResourceMap, null);
   }, [fallbackResourceMap, portalDashboard, resourceMap]);
 
-  const receNDActivity = useMemo(() => {
-    if (Array.isArray(portalDashboard?.receNDActivity) && portalDashboard.receNDActivity.length) {
-      return portalDashboard.receNDActivity;
+  const recentActivity = useMemo(() => {
+    if (Array.isArray(portalDashboard?.recentActivity) && portalDashboard.recentActivity.length) {
+      return portalDashboard.recentActivity;
     }
 
     return [
@@ -203,7 +203,7 @@ const SpocDashboard = () => {
         date: "Just now",
       },
     ];
-  }, [portalDashboard?.receNDActivity]);
+  }, [portalDashboard?.recentActivity]);
 
   const handleSync = async () => {
     try {
@@ -304,7 +304,7 @@ const SpocDashboard = () => {
             <h2 className="text-lg font-bold text-gray-900">Recent Activity</h2>
           </div>
           <ul role="list" className="divide-y divide-gray-50">
-            {receNDActivity.map((activity) => (
+            {recentActivity.map((activity) => (
               <li
                 key={activity.id}
                 className="px-6 py-4 hover:bg-gray-50 transition-colors"
@@ -324,7 +324,7 @@ const SpocDashboard = () => {
               </li>
             ))}
           </ul>
-          {receNDActivity.length > 0 && (
+          {recentActivity.length > 0 && (
             <div className="px-6 py-3 bg-gray-50 text-center">
               <button className="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
                 View Full Log

@@ -17,7 +17,6 @@ import {
   verifyResetOTP,
   resetPassword,
 } from "@/services/api";
-import CaptchaBox from "@/components/common/CaptchaBox";
 import "@/features/auth/components/login.css";
 import { getDashboardRouteByRole } from "@/utils/authRoles";
 import { prefetchPortalRoutes } from "@/utils/portalPrefetch";
@@ -39,14 +38,11 @@ const LoginModal = ({ isOpen, onClose }) => {
 
   // Login State
   const [formData, setFormData] = useState({
-    username: "",
+    email: "",
     password: "",
-    captcha: "",
   });
-  const [loginCaptchaToken, setLoginCaptchaToken] = useState("");
 
-  // Refs for Captcha components
-  const loginCaptchaRef = useRef(null);
+  // Ref for Reset Captcha component
   const resetCaptchaRef = useRef(null);
 
   const [loading, setLoading] = useState(false);
@@ -95,13 +91,6 @@ const LoginModal = ({ isOpen, onClose }) => {
     setError("");
   };
 
-  // Helper to refresh login captcha
-  const refreshLoginCaptcha = () => {
-    if (loginCaptchaRef.current) {
-      loginCaptchaRef.current.refresh();
-    }
-  };
-
   // Helper to refresh reset captcha
   const refreshResetCaptcha = () => {
     if (resetCaptchaRef.current) {
@@ -119,48 +108,6 @@ const LoginModal = ({ isOpen, onClose }) => {
   }, [isOpen, authLoading, currentUser, router]);
 
   if (!isOpen) return null;
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
-
-    try {
-      // Auto-append domain logic
-      let loginEmail = formData.username;
-      if (!loginEmail.includes("@") && !loginEmail.includes("+")) {
-        loginEmail = `${loginEmail}@mbkcarrierz.com`;
-      }
-
-      console.log("[LoginModal] Attempting login:", {
-        email: loginEmail,
-        captcha: formData.captcha,
-      });
-
-      // Call auth context login with captcha and captcha token
-      const userData = await login(
-        loginEmail,
-        formData.password,
-        formData.captcha,
-        loginCaptchaToken,
-      );
-
-      onClose();
-      await navigateAfterLogin(
-        getDashboardRouteByRole(userData.role, userData.email),
-        userData.role,
-        userData.email,
-      );
-    } catch (err) {
-      console.error("Login Error:", err);
-      setError(err.message || "Invalid username or password.");
-      refreshLoginCaptcha();
-      setFormData((prev) => ({ ...prev, captcha: "" }));
-      setLoginCaptchaToken("");
-    } finally {
-      setLoading(false);
-    }
-  };
 
   // Password Reset Handlers
   const handleForgotPasswordClick = () => {
@@ -181,6 +128,27 @@ const LoginModal = ({ isOpen, onClose }) => {
     setResetStep(1);
     setResetError("");
     setResetSuccess("");
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      const loginEmail = formData.email.trim().toLowerCase();
+      const userData = await login(loginEmail, formData.password);
+      onClose();
+      await navigateAfterLogin(
+        getDashboardRouteByRole(userData.role, userData.email),
+        userData.role,
+        userData.email,
+      );
+    } catch (err) {
+      console.error("Login Error:", err);
+      setError(err.message || "Invalid email or password.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSendOTP = async (e) => {
@@ -259,7 +227,7 @@ const LoginModal = ({ isOpen, onClose }) => {
 
   return (
     <div className="login-modal-overlay">
-      <div className="login-modal-coNDAiner">
+      <div className="login-modal-container">
         <button
           className="login-modal-close"
           onClick={onClose}
@@ -295,19 +263,19 @@ const LoginModal = ({ isOpen, onClose }) => {
 
                 <form className="login-form" onSubmit={handleSubmit}>
                   <div className="login-input-group">
-                    <label htmlFor="username" className="login-input-label">
-                      Username
+                    <label htmlFor="email" className="login-input-label">
+                        Email Address
                     </label>
                     <div className="login-input-wrapper">
                       <UserIcon className="login-input-icon" />
                       <input
-                        id="username"
-                        type="text"
-                        name="username"
-                        autoComplete="username"
+                          id="email"
+                          type="email"
+                          name="email"
+                          autoComplete="email"
                         className="login-input"
-                        placeholder="Enter username"
-                        value={formData.username}
+                          placeholder="Enter your email"
+                          value={formData.email}
                         onChange={handleChange}
                         required
                       />
@@ -363,19 +331,7 @@ const LoginModal = ({ isOpen, onClose }) => {
                     </div>
                   </div>
 
-                  {/* Login Captcha */}
-                  <div className="login-input-group">
-                    <label className="login-input-label">Captcha</label>
-                    {!isFlipped && (
-                      <CaptchaBox
-                        ref={loginCaptchaRef}
-                        onChange={({ value, token }) => {
-                          setFormData((prev) => ({ ...prev, captcha: value }));
-                          setLoginCaptchaToken(token);
-                        }}
-                      />
-                    )}
-                  </div>
+
 
                   <div className="login-options">
                     <a
@@ -400,7 +356,7 @@ const LoginModal = ({ isOpen, onClose }) => {
                 </form>
 
                 <p className="login-register-text">
-                  New Student / Trainer?{" "}
+                  New user?{' '}
                   <a
                     href="/#register-section"
                     onClick={(e) => {

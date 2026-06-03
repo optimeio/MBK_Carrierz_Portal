@@ -6,12 +6,15 @@ import { AuthProvider } from '@/context/AuthContext';
 import { PortalDataProvider } from '@/context/PortalDataContext';
 import RouteLoadingOverlay from '@/components/common/RouteLoadingOverlay';
 import AppToaster from './AppToaster';
-import PageTransition from './PageTransition';
 import QueryProvider from './QueryProvider';
 import AnalyticsTracker from '@/components/common/AnalyticsTracker';
 
 const HeavyProviders = dynamic(() => import('./HeavyProviders'), {
   loading: () => <RouteLoadingOverlay />,
+});
+
+const PageTransition = dynamic(() => import('./PageTransition'), {
+  loading: () => null,
 });
 
 const PUBLIC_ROUTES = new Set([
@@ -48,8 +51,8 @@ export default function Providers({ children }) {
 
   const appContent = (
     <>
-      {!isPortalRoute ? <RouteLoadingOverlay /> : null}
-      <PageTransition>{children}</PageTransition>
+      {!isPortalRoute && !isPublicRoute ? <RouteLoadingOverlay /> : null}
+      {isPublicRoute ? children : <PageTransition>{children}</PageTransition>}
     </>
   );
 

@@ -1332,7 +1332,7 @@ useEffect(() => {
                                         </button>
                                     </div>
                                     
-                                    {/* HorizoNDAl Scroll List */}
+                                    {/* Horizontal Scroll List */}
                                     <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide py-1">
                                         {tempScheduleList.map((item, idx) => (
                                             <div key={idx} className="flex-none w-64 bg-white p-3 rounded-lg border border-gray-200 shadow-sm flex flex-col relative group">

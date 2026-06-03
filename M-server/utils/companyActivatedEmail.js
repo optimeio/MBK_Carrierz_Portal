@@ -1,4 +1,4 @@
-function companyActivatedEmail({ companyName, adminName, coNDActEmail }) {
+function companyActivatedEmail({ companyName, adminName, contactEmail }) {
   return `
   <div style="font-family:Arial, sans-serif; background:#f4f6f9; padding:30px;">
     <div style="max-width:650px; margin:auto; background:#ffffff; border-radius:12px; padding:30px; box-shadow:0 10px 25px rgba(0,0,0,0.05);">
@@ -20,7 +20,7 @@ function companyActivatedEmail({ companyName, adminName, coNDActEmail }) {
       </p>
 
       <div style="background:#f1f5f9; padding:15px; border-radius:8px; margin:20px 0;">
-        <p><strong>Company CoNDAct Email:</strong> ${coNDActEmail}</p>
+        <p><strong>Company Contact Email:</strong> ${contactEmail}</p>
       </div>
 
       <p>

@@ -555,7 +555,7 @@ const TrainerSchedule = ({ initialSelectedMonth }) => {
     
     // Student Attendance States
     const [students, setStudents] = useState([]);
-    const [studeNDAttendance, setStudeNDAttendance] = useState({}); // { studentId: true/false }
+    const [studentAttendance, setStudentAttendance] = useState({}); // { studentId: true/false }
     const [fetchingStudents, setFetchingStudents] = useState(false);
     const studentsCacheRef = useRef(new Map());
     const refreshInFlightRef = useRef(false);
@@ -1127,7 +1127,7 @@ const TrainerSchedule = ({ initialSelectedMonth }) => {
             syllabus: actionableSchedule.subject || '' // Pre-fill with existing subject if available
         });
         setStudents([]);
-        setStudeNDAttendance({});
+        setStudentAttendance({});
         setLocationStatus({
             detected: false,
             details: null,
@@ -1144,14 +1144,14 @@ const TrainerSchedule = ({ initialSelectedMonth }) => {
         const normalizedCollegeId = String(collegeId || '').trim();
         if (!normalizedCollegeId) {
             setStudents([]);
-            setStudeNDAttendance({});
+            setStudentAttendance({});
             return;
         }
 
         const cachedStudents = studentsCacheRef.current.get(normalizedCollegeId);
         if (cachedStudents) {
             setStudents(cachedStudents.students);
-            setStudeNDAttendance(cachedStudents.attendance);
+            setStudentAttendance(cachedStudents.attendance);
             setAttendanceData(prev => ({
                 ...prev,
                 studentsPresent: cachedStudents.counts.present,
@@ -1168,7 +1168,7 @@ const TrainerSchedule = ({ initialSelectedMonth }) => {
                 studentsCacheRef.current.set(normalizedCollegeId, preparedStudents);
 
                 setStudents(preparedStudents.students);
-                setStudeNDAttendance(preparedStudents.attendance);
+                setStudentAttendance(preparedStudents.attendance);
                 setAttendanceData(prev => ({
                     ...prev,
                     studentsPresent: preparedStudents.counts.present,
@@ -1186,7 +1186,7 @@ const TrainerSchedule = ({ initialSelectedMonth }) => {
     }, [processCollegeStudents]);
 
     const handleStudentCheck = useCallback((studentId) => {
-        setStudeNDAttendance(prev => {
+        setStudentAttendance(prev => {
             const nextStudentPresence = !prev[studentId];
             const newState = { ...prev, [studentId]: nextStudentPresence };
 
@@ -1270,7 +1270,7 @@ const TrainerSchedule = ({ initialSelectedMonth }) => {
                     rollNo: s.rollNo,
                     registerNo: s.registerNo,
                     name: s.name,
-                    status: studeNDAttendance[s._id] ? 'Present' : 'Absent'
+                    status: studentAttendance[s._id] ? 'Present' : 'Absent'
                 }));
                 formData.append('studentList', JSON.stringify(studentList));
             }
@@ -1958,7 +1958,7 @@ const TrainerSchedule = ({ initialSelectedMonth }) => {
                     onClose={closeCheckInModal}
                     selectedSchedule={selectedSchedule}
                     setAttendanceData={setAttendanceData}
-                    studentAttendance={studeNDAttendance}
+                    studentAttendance={studentAttendance}
                     students={students}
                 />
             )}

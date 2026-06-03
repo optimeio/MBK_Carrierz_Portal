@@ -1147,7 +1147,7 @@ const resetTrainerSubmissionProgress = async ({
 
   trainer.signature = null;
   trainer.agreementAccepted = false;
-  trainer.agreemeNDAccepted = false;
+  trainer.agreementAccepted = false;
   trainer.agreementDate = null;
   trainer.passwordHash = null;
   trainer.registrationStep = 3;
@@ -1416,7 +1416,7 @@ const verifyDocumentFeed = async ({
 
 const getTrainerReviewGate = (trainer = {}) => {
   const hasAgreementSubmission = Boolean(
-    (trainer.agreementAccepted ?? trainer.agreemeNDAccepted) && trainer.signature,
+    (trainer.agreementAccepted ?? trainer.agreementAccepted) && trainer.signature,
   );
   const hasPassword = Boolean(trainer.passwordHash);
 

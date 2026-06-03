@@ -274,7 +274,7 @@ const runTrainerOnboardingReminders = async () => {
       registrationStatus: "pending",
       status: { $ne: "APPROVED" },
     }).select(
-      "_id userId email firstName lastName mobile phone city cityId qualification specialization experience address documents agreementAccepted agreemeNDAccepted signature passwordHash registrationStatus registrationStep status verificationStatus registrationReminderState",
+      "_id userId email firstName lastName mobile phone city cityId qualification specialization experience address documents agreementAccepted agreementAccepted signature passwordHash registrationStatus registrationStep status verificationStatus registrationReminderState",
     );
 
     for (const trainer of trainers) {

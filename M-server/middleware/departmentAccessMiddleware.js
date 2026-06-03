@@ -38,7 +38,7 @@ const authorizeDepartmentPermission = (requiredPermission = 'view') => async (re
 
         if (access && hasPermission(access.permissions || [], requiredPermission)) {
             req.departmentAccess = access;
-            req.departmeNDAccess = access;
+            req.departmentAccess = access;
             return next();
         }
 
@@ -59,9 +59,9 @@ const authorizeDepartmentPermission = (requiredPermission = 'view') => async (re
     }
 };
 
-const authorizeDepartmeNDAccess = authorizeDepartmentPermission('view');
+const authorizeDepartmentAccess = authorizeDepartmentPermission('view');
 
 module.exports = {
-    authorizeDepartmeNDAccess,
+    authorizeDepartmentAccess,
     authorizeDepartmentPermission,
 };

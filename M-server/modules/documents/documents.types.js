@@ -49,7 +49,7 @@ const VALID_NOTIFICATION_ROLES = Object.freeze([
   "CollegeAdmin",
   "SPOCAdmin",
   "Trainer",
-  "AccouNDAnt",
+  "Accountnt",
   "Student",
 ]);
 

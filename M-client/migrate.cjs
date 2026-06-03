@@ -23,7 +23,7 @@ function getNewPath(relativeToSrc) {
   if (p.startsWith('pages/superadmin/')) return p.replace('pages/superadmin/', 'portals/admin/');
   if (p.startsWith('pages/trainer/')) return p.replace('pages/trainer/', 'portals/trainer/');
   if (p.startsWith('pages/SPOC/')) return p.replace('pages/SPOC/', 'portals/spoc/');
-  if (p.startsWith('pages/accouNDAnt/')) return p.replace('pages/accouNDAnt/', 'portals/accouNDAnt/');
+  if (p.startsWith('pages/accountnt/')) return p.replace('pages/accountnt/', 'portals/accountnt/');
   if (p.startsWith('pages/company/')) return p.replace('pages/company/', 'portals/company/');
   if (p.startsWith('pages/auth/')) return p.replace('pages/auth/', 'features/auth/pages/');
   // Account for non-JS files under pages/ too

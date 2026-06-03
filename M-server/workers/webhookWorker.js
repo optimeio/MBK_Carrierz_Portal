@@ -27,10 +27,25 @@ const processEvent = async (event) => {
 const startWorker = async () => {
   console.log("🚀 Webhook Worker started");
   const redis = getRedisClient();
+  const redisDisabled = String(process.env.DISABLE_REDIS || "").trim() === "1";
 
-  // Wait for Redis to be ready
+  if (redisDisabled) {
+    console.warn("[WebhookWorker] Redis disabled via DISABLE_REDIS=1. Worker will not start.");
+    return;
+  }
+
+  if (!redis) {
+    console.error("[WebhookWorker] Redis client not available. Worker will not start.");
+    return;
+  }
+
+  const startTime = Date.now();
   while (redis.status !== "ready") {
-    await new Promise(r => setTimeout(r, 1000));
+    if (Date.now() - startTime > 30000) {
+      console.error("[WebhookWorker] Redis did not become ready after 30s. Worker will not start.");
+      return;
+    }
+    await new Promise((r) => setTimeout(r, 1000));
   }
 
   console.log("✅ Worker connected to Redis... Listening for events.");

@@ -66,8 +66,8 @@ const canAccessCollegeByCompany = ({ user, college }) => {
             return collegeIds.includes(toIdString(college?._id));
         }
 
-        const scopeMatched = Array.isArray(user?.departmeNDAccess)
-            && user.departmeNDAccess.some((scope) => scopeMatchesCollege(scope, college));
+        const scopeMatched = Array.isArray(user?.departmentAccess)
+            && user.departmentAccess.some((scope) => scopeMatchesCollege(scope, college));
         if (scopeMatched) return true;
 
         const userEmail = String(user?.email || '').toLowerCase();
@@ -77,7 +77,7 @@ const canAccessCollegeByCompany = ({ user, college }) => {
         return false;
     }
 
-    const companyScopedRoles = new Set(['companyadmin', 'company', 'accouNDAnt', 'spocadmin']);
+    const companyScopedRoles = new Set(['companyadmin', 'company', 'accountnt', 'spocadmin']);
 
     if (!companyScopedRoles.has(role)) return true;
 
@@ -120,8 +120,8 @@ const resolveVisibleDepartments = ({ user, college, requestedDepartment, salaryD
         return { visibleDepartments: allDepartments, requestedAllowed };
     }
 
-    const scopes = Array.isArray(user?.departmeNDAccess)
-        ? user.departmeNDAccess.filter((scope) => scopeMatchesCollege(scope, college))
+    const scopes = Array.isArray(user?.departmentAccess)
+        ? user.departmentAccess.filter((scope) => scopeMatchesCollege(scope, college))
         : [];
 
     if (role === 'companyadmin' || role === 'company' || role === 'spocadmin' || role === 'collegeadmin') {
@@ -140,7 +140,7 @@ const resolveVisibleDepartments = ({ user, college, requestedDepartment, salaryD
         }
     }
 
-    if (role === 'accouNDAnt') {
+    if (role === 'accountnt') {
         const salaryDepartmentValues = Array.isArray(salaryDepartments)
             ? salaryDepartments.map((dep) => String(dep || '').trim()).filter(Boolean)
             : parseDepartments(salaryDepartments);

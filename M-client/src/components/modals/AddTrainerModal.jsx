@@ -79,7 +79,7 @@ const AddTrainerModal = ({ isOpen, onClose, onTrainerAdded }) => {
       const data = response.city ? response : response.data; // Handle potential axios vs fetch structure difference
 
       // Re-fetch or manually append? Service usually returns response.data
-      // Let's assume response.data coNDAins { success: true, city: ... } from backend
+      // Let's assume response.data contains { success: true, city: ... } from backend
       if (data.success || data.city) {
         const newCity = data.city || data;
         setCities([...cities, newCity]);

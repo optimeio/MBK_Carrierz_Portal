@@ -55,7 +55,7 @@ router.post('/upload', authenticate, authorize(['SuperAdmin', 'SPOCAdmin']), (re
             let rollNo = getVal(row, 'Student RollNo', 'Student Roll No', 'RollNo', 'Roll Number', 'Roll #', 'Roll No');
             let registerNo = getVal(row, 'RegisterNo', 'Register Number', 'Reg No', 'Registration No', 'Reg Number', 'Student Register No', 'Univ Reg No');
             let name = getVal(row, 'StudentName', 'Student Name', 'Name', 'Name of Student', 'Student');
-            let phone = getVal(row, 'Phone', 'Mobile', 'Cell', 'PhoneNumber', 'CoNDAct No', 'Student Phone');
+            let phone = getVal(row, 'Phone', 'Mobile', 'Cell', 'PhoneNumber', 'Contact No', 'Student Phone');
             let email = getVal(row, 'Email', 'E-mail', 'Mail', 'Student Email');
 
             // --- Auto-Correction Heuristic ---
@@ -112,7 +112,7 @@ router.post('/upload', authenticate, authorize(['SuperAdmin', 'SPOCAdmin']), (re
             await Student.bulkWrite(studentsToUpsert);
             
             // Always save file reference if at least one student processed
-            college.studeNDAttendanceExcelUrl = req.file.filename; 
+            college.studentAttendanceExcelUrl = req.file.filename; 
             await college.save();
         } else {
             console.log('[UPLOAD FAIL] No valid rows found. Sample keys:', Object.keys(rows[0] || {}));
@@ -148,7 +148,7 @@ router.delete('/clean/:collegeId', authenticate, authorize(['SuperAdmin']), asyn
         const result = await Student.deleteMany({ collegeId });
         
         // Also clear the file reference from college
-        await College.findByIdAndUpdate(collegeId, { $unset: { studeNDAttendanceExcelUrl: 1 } });
+        await College.findByIdAndUpdate(collegeId, { $unset: { studentAttendanceExcelUrl: 1 } });
 
         res.json({ success: true, message: `Deleted ${result.deletedCount} students. List cleared.` });
     } catch (error) {

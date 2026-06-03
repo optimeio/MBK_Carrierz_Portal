@@ -9,7 +9,7 @@ const notificationSchema = new mongoose.Schema({
     role: {
         type: String,
         required: true,
-        enum: ['SuperAdmin', 'CompanyAdmin', 'CollegeAdmin', 'SPOCAdmin', 'Trainer', 'AccouNDAnt', 'Student']
+        enum: ['SuperAdmin', 'CompanyAdmin', 'CollegeAdmin', 'SPOCAdmin', 'Trainer', 'Accountnt', 'Student']
     },
     title: {
         type: String,

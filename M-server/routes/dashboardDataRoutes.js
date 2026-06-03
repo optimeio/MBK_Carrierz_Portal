@@ -106,7 +106,7 @@ const normalizeTrainerAgreementFields = (trainer) => {
     typeof trainer.toObject === "function" ? trainer.toObject() : { ...trainer };
   const documents = plainTrainer.documents || {};
   const agreementAccepted = Boolean(
-    plainTrainer.agreementAccepted ?? plainTrainer.agreemeNDAccepted,
+    plainTrainer.agreementAccepted ?? plainTrainer.agreementAccepted,
   );
   const ndaAgreementPdf =
     plainTrainer.ndaAgreementPdf ||
@@ -123,7 +123,7 @@ const normalizeTrainerAgreementFields = (trainer) => {
   return {
     ...plainTrainer,
     agreementAccepted,
-    agreemeNDAccepted: agreementAccepted,
+    agreementAccepted: agreementAccepted,
     ndaAgreementPdf: ndaAgreementPdf || ndaAgreement || null,
     ntaAgreementPdf: ndaAgreementPdf || ndaAgreement || null,
     NDAAgreementPdf: ndaAgreementPdf || ndaAgreement || null,
@@ -399,7 +399,7 @@ const buildSuperAdminDashboardResponse = async () => {
   ]);
 
   const salaryDue = 0;
-  const receNDActivity = recentAttendance.map((attendance) => {
+  const recentActivity = recentAttendance.map((attendance) => {
     const trainerName = attendance.trainerId?.userId?.name || "Unknown Trainer";
     const collegeName = attendance.collegeId?.name || "Unknown College";
     const action = attendance.checkOutTime
@@ -414,8 +414,8 @@ const buildSuperAdminDashboardResponse = async () => {
     };
   });
 
-  if (receNDActivity.length === 0) {
-    receNDActivity.push({
+  if (recentActivity.length === 0) {
+    recentActivity.push({
       id: "activity-empty",
       user: "System",
       action: "No recent trainer activity",
@@ -470,7 +470,7 @@ const buildSuperAdminDashboardResponse = async () => {
           changeType: "neutral",
         },
       ],
-      receNDActivity,
+      recentActivity,
     },
   };
 };
@@ -491,7 +491,7 @@ const buildSpocDashboardResponse = async (userId) => {
           { name: "Pending Verifications", stat: "0", iconType: "pending" },
           { name: "Attendance Summary", stat: "0/0", iconType: "attendance" },
         ],
-        receNDActivity: [],
+        recentActivity: [],
       },
     };
   }
@@ -560,7 +560,7 @@ const buildSpocDashboardResponse = async (userId) => {
           iconType: "attendance",
         },
       ],
-      receNDActivity: [
+      recentActivity: [
         {
           id: 1,
           type: "status",
@@ -748,7 +748,7 @@ const buildNdaRecordsResponse = async () => {
       ...enriched,
       ...normalizedAgreement,
       agreementAccepted: normalizedAgreement.agreementAccepted,
-      agreemeNDAccepted: normalizedAgreement.agreementAccepted,
+      agreementAccepted: normalizedAgreement.agreementAccepted,
       agreementDate: trainer.agreementDate,
       ndaAgreementPdf: normalizedAgreement.ndaAgreementPdf,
       ntaAgreementPdf: normalizedAgreement.ndaAgreementPdf,
@@ -883,7 +883,7 @@ const buildTrainerProfileResponse = async (userId) => {
       documentProgress: workflow.documentProgress,
       documentChecklist: workflow.checklist,
       agreementAccepted: normalizedTrainer.agreementAccepted,
-      agreemeNDAccepted: normalizedTrainer.agreementAccepted,
+      agreementAccepted: normalizedTrainer.agreementAccepted,
       ndaAgreementPdf: normalizedTrainer.ndaAgreementPdf,
       ntaAgreementPdf: normalizedTrainer.ndaAgreementPdf,
       NDAAgreementPdf: normalizedTrainer.ndaAgreementPdf,

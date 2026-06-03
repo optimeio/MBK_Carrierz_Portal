@@ -200,7 +200,7 @@ const hasTrainerDocumentWorkspaceAccess = (trainer = {}) => {
 
 const hasCompletedNdaAgreementStep = (trainer = {}) => {
   const hasAcceptedAgreement =
-    (trainer?.agreementAccepted ?? trainer?.agreemeNDAccepted) !== false;
+    (trainer?.agreementAccepted ?? trainer?.agreementAccepted) !== false;
   const hasSignedAgreement = Boolean(trainer?.signature);
   const hasAgreementFile = Boolean(
     trainer?.ndaAgreementPdf ||

@@ -183,7 +183,7 @@ const CollegeDepartments = () => {
                 </button>
               )}
 
-              {role === 'accouNDAnt' && hasPermission(department.permissions, 'finance') && (
+              {role === 'accountnt' && hasPermission(department.permissions, 'finance') && (
                 <button
                   type="button"
                   onClick={(event) => {

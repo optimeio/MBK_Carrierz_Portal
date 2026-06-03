@@ -53,7 +53,7 @@ const companySchema = new mongoose.Schema({
     email: {
         type: String,
         unique: true,
-        sparse: true, // Allows null values while maiNDAining uniqueness
+        sparse: true, // Allows null values while maintaining uniqueness
         default: null,
     },
     phone: {
@@ -61,6 +61,10 @@ const companySchema = new mongoose.Schema({
         default: null,
     },
     address: {
+        type: String,
+        default: null,
+    },
+    website: {
         type: String,
         default: null,
     },
